@@ -1,0 +1,20 @@
+version: "3.9"
+
+services:
+  roche-demo:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: roche-demo
+    restart: unless-stopped
+    ports:
+      - "8890:8888"           # Access Jupyter at http://<server-ip>:8890
+    volumes:
+      - ${LINUX_CLIENT_MOUNT:-/mnt/sbx}:/data        # Roche BAM/VCF dataset
+      - ./genome-reports:/workspace
+    networks:
+      - roche-network         # Attach to the new isolated network
+
+networks:
+  roche-network:
+    driver: bridge
