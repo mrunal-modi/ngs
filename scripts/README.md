@@ -4,15 +4,32 @@ This directory contains generic, reusable scripts for deploying and managing the
 
 ## Configuration
 
-All scripts read configuration from `backend/.env` file. You can customize behavior by editing `backend/.env`:
+Scripts read configuration from two sources:
+
+1. **`backend/config.yaml`** - Primary configuration (NFS server, paths, options)
+2. **`backend/.env`** - Docker orchestration (container user IDs, ports)
+
+### Example backend/config.yaml
+
+```yaml
+# NFS Mount Configuration
+nfs:
+  server: "172.200.204.100"                    # VAST NFS server IP
+  export_path: "/your-user/jupyter-notebooks"  # NFS export path
+  mount_options: "vers=3,nconnect=32,..."      # NFS mount options
+
+# Jupyter Configuration
+jupyter:
+  workspace_path: "/mnt/your-user/jupyter-notebooks"  # Local mount point
+```
+
+### Example backend/.env
 
 ```bash
-# Example backend/.env
-JUPYTER_WORKSPACE_PATH=/mnt/your-user/jupyter-notebooks
+# Container user/group (must match NFS mount ownership)
 JUPYTER_UID=5225
 JUPYTER_GID=2000
-NFS_SERVER=172.200.204.100
-NFS_EXPORT=/your-user/jupyter-notebooks
+JUPYTER_WORKSPACE_PATH=/mnt/your-user/jupyter-notebooks
 ```
 
 ## Available Scripts
@@ -20,9 +37,10 @@ NFS_EXPORT=/your-user/jupyter-notebooks
 ### NFS Management
 
 - **`mount-nfs.sh`** - Mount VAST NFS for Jupyter workspace
-  - Reads config from `backend/.env` and `backend/config.yaml`
+  - Reads NFS server, export path, and mount options from `backend/config.yaml`
+  - Reads local mount point from `backend/.env` (JUPYTER_WORKSPACE_PATH)
   - Creates mount point if needed
-  - Uses VAST-optimized mount options
+  - Uses VAST-optimized mount options from config
 
 - **`umount-nfs.sh`** - Unmount VAST NFS
   - Safely unmounts the NFS directory
@@ -77,22 +95,45 @@ Scripts specific to backend services (not generic deployment) are in `backend/sc
 
 ## Making Scripts Work for Your Environment
 
-1. Copy `backend/sample.env` to `backend/.env`
-2. Edit `backend/.env` with your paths and IDs:
+1. **Copy and edit config.yaml** (primary configuration):
+   ```bash
+   cp backend/config.sample.yaml backend/config.yaml
+   nano backend/config.yaml
+   ```
+   Update the NFS section:
+   ```yaml
+   nfs:
+     server: "YOUR_VAST_NFS_IP"              # Your VAST data path VIP
+     export_path: "/YOUR_USER/jupyter-notebooks"
+
+   jupyter:
+     workspace_path: "/mnt/YOUR_USER/jupyter-notebooks"
+   ```
+
+2. **Copy and edit .env** (Docker orchestration):
+   ```bash
+   cp backend/sample.env backend/.env
+   nano backend/.env
+   ```
+   Update user IDs to match NFS ownership:
    ```bash
    JUPYTER_WORKSPACE_PATH=/mnt/YOUR_USER/jupyter-notebooks
    JUPYTER_UID=YOUR_UID  # Run: id -u
    JUPYTER_GID=YOUR_GID  # Run: id -g
    ```
-3. Copy `backend/config.sample.yaml` to `backend/config.yaml`
-4. Edit `backend/config.yaml` with your VAST environment:
-   ```yaml
-   vast:
-     nfs_ip: "YOUR_VAST_IP"
-   jupyter:
-     workspace_path: "/YOUR_USER/jupyter-notebooks"
+
+3. **Copy secrets.yaml**:
+   ```bash
+   cp backend/secrets.sample.yaml backend/secrets.yaml
+   nano backend/secrets.yaml
    ```
-5. Run `make run` and everything should work!
+
+4. **Run and enjoy**:
+   ```bash
+   make run
+   ```
+
+Everything is now configured from `backend/config.yaml` - one central source of truth!
 
 ## Troubleshooting
 

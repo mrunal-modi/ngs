@@ -54,3 +54,15 @@ jupyter:
   workspace_path: "/mnt/mmodi/jupyter-notebooks"  # UPDATE: Path on host where VAST NFS is mounted
                                                    # Use "./jupyter-notebooks" for local development
                                                    # This path is mounted as /workspace inside the Jupyter container
+
+# NFS Mount Configuration (for mounting VAST views)
+nfs:
+  server: "172.200.204.100"                       # UPDATE: VAST NFS server IP (data path VIP)
+  export_path: "/mmodi/jupyter-notebooks"         # UPDATE: NFS export path (matches views.jupyter_notebooks.path)
+  mount_options: "vers=3,nconnect=32,remoteports=172.200.204.100-172.200.204.110,spread_reads,spread_writes,rdma"
+                                                  # VAST-optimized NFS mount options
+                                                  # - vers=3: NFS version 3
+                                                  # - nconnect=32: Multiple TCP connections for parallel I/O
+                                                  # - remoteports: VAST data path port range
+                                                  # - spread_reads/writes: VAST-specific load balancing
+                                                  # - rdma: RDMA support if available

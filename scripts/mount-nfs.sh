@@ -4,16 +4,25 @@
 #
 # This script mounts the VAST view to enable multiprotocol access (NFS + S3)
 #
-# Configuration (via backend/.env or backend/config.yaml):
-#   - JUPYTER_WORKSPACE_PATH: Local mount point
-#   - NFS_SERVER: VAST NFS server IP (from config.yaml: vast.nfs_ip)
-#   - NFS_EXPORT: NFS export path (from config.yaml: jupyter.workspace_path on VAST)
+# Configuration (reads from backend/config.yaml):
+#   - nfs.server: VAST NFS server IP
+#   - nfs.export_path: NFS export path
+#   - nfs.mount_options: NFS mount options
+#   - jupyter.workspace_path: Local mount point (from backend/.env)
 #
 # Usage:
 #   ./scripts/mount-nfs.sh
 #
 
 set -e
+
+# Simple YAML parser function
+parse_yaml() {
+    local file=$1
+    local key=$2
+    # Extract value for a key, handling quotes and whitespace
+    grep "^[[:space:]]*${key}:" "$file" | head -n 1 | sed 's/^[[:space:]]*[^:]*:[[:space:]]*//' | sed 's/[[:space:]]*#.*//' | tr -d '"' | tr -d "'"
+}
 
 # Load environment from backend/.env if it exists
 if [ -f "backend/.env" ]; then
@@ -22,28 +31,22 @@ fi
 
 # Load NFS configuration from config.yaml if it exists
 if [ -f "backend/config.yaml" ]; then
-    # Extract NFS server from config.yaml (vast.nfs_ip)
+    # Extract NFS configuration from nfs section
     if [ -z "$NFS_SERVER" ]; then
-        NFS_SERVER=$(grep -A 5 "^vast:" backend/config.yaml | grep "nfs_ip:" | awk '{print $2}' | tr -d '"' | tr -d "'")
+        NFS_SERVER=$(parse_yaml "backend/config.yaml" "server")
     fi
-    # Extract NFS export path from config.yaml (jupyter.workspace_path)
     if [ -z "$NFS_EXPORT" ]; then
-        NFS_EXPORT=$(grep -A 5 "^jupyter:" backend/config.yaml | grep "workspace_path:" | awk '{print $2}' | tr -d '"' | tr -d "'")
+        NFS_EXPORT=$(parse_yaml "backend/config.yaml" "export_path")
+    fi
+    if [ -z "$NFS_OPTIONS" ]; then
+        NFS_OPTIONS=$(parse_yaml "backend/config.yaml" "mount_options")
     fi
 fi
 
-# Configuration with defaults
+# Configuration with defaults (only used if not in config.yaml)
 MOUNT_PATH="${JUPYTER_WORKSPACE_PATH:-/mnt/mmodi/jupyter-notebooks}"
 NFS_SERVER="${NFS_SERVER:-172.200.204.100}"
 NFS_EXPORT="${NFS_EXPORT:-/mmodi/jupyter-notebooks}"
-
-# VAST-optimized NFS mount options
-# These options are optimized for VAST performance:
-#   - vers=3: NFS version 3
-#   - nconnect=32: Multiple TCP connections for parallel I/O
-#   - remoteports: VAST data path port range
-#   - spread_reads/writes: VAST-specific for load balancing
-#   - rdma: RDMA support if available
 NFS_OPTIONS="${NFS_OPTIONS:-vers=3,nconnect=32,remoteports=172.200.204.100-172.200.204.110,spread_reads,spread_writes,rdma}"
 
 echo ""
