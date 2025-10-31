@@ -27,9 +27,15 @@ RUN pip install --no-cache-dir -r /tmp/requirements.txt
 # Copy config loader
 COPY config.py /home/jovyan/config.py
 
-# Copy example notebooks
+# Copy example notebooks (these will be copied to NFS on startup)
 COPY examples/ /home/jovyan/examples/
 RUN chown -R jovyan:users /home/jovyan/examples
+
+# Copy startup scripts
+COPY copy-examples.sh /usr/local/bin/copy-examples.sh
+COPY entrypoint.sh /usr/local/bin/entrypoint.sh
+RUN chmod +x /usr/local/bin/copy-examples.sh && \
+    chmod +x /usr/local/bin/entrypoint.sh
 
 # Create work directory with correct permissions (will be mounted over by NFS)
 RUN mkdir -p /home/jovyan/work && \
@@ -43,6 +49,7 @@ WORKDIR /home/jovyan/work
 # Expose notebook port
 EXPOSE 8888
 
+# Use custom entrypoint to copy examples before starting Jupyter
 # Start JupyterLab with no token (demo-friendly)
-# Use ServerApp instead of NotebookApp for JupyterLab
-CMD ["start-notebook.sh", "--ServerApp.token=''", "--ServerApp.password=''"]
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+CMD ["--ServerApp.token=''", "--ServerApp.password=''"]
