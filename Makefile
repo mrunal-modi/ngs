@@ -1,4 +1,4 @@
-.PHONY: help start start-backend start-jupyter start-all stop restart logs build clean cleanup status shell shell-api shell-jupyter exec config-check check-nfs-mount auto-mount-nfs run rebuild mount-nfs umount-nfs fix-nfs-permissions setup-examples check-jupyter diagnose
+.PHONY: help start start-backend start-jupyter start-all stop restart logs build clean cleanup status shell shell-api shell-jupyter exec config-check check-nfs-mount auto-mount-nfs run rebuild mount-nfs umount-nfs fix-nfs-permissions check-jupyter diagnose
 
 # Load environment variables from .env file
 ifneq (,$(wildcard ./.env))
@@ -49,9 +49,9 @@ help:
 	@echo "  make mount-nfs           - Mount VAST NFS for Jupyter notebooks"
 	@echo "  make umount-nfs          - Unmount VAST NFS"
 	@echo "  make fix-nfs-permissions - Fix NFS ownership to match Jupyter container user"
-	@echo "  make setup-examples      - Copy example notebooks to NFS workspace"
 	@echo "  make check-jupyter       - Comprehensive Jupyter setup diagnostics"
 	@echo "  make diagnose            - Alias for check-jupyter"
+	@echo "  (Note: Example notebooks are auto-copied by Jupyter container on startup)"
 	@echo ""
 	@echo "  DEBUGGING:"
 	@echo "  make shell-api        - Open shell in API container"
@@ -245,7 +245,8 @@ check-jupyter:
 	@./scripts/check-jupyter-setup.sh
 
 # Quick run: rebuild and start (recommended after git pull)
-run: config-check auto-mount-nfs fix-nfs-permissions setup-examples
+# Note: Example notebooks are now auto-copied by the Jupyter container on startup
+run: config-check auto-mount-nfs fix-nfs-permissions
 	@echo "=== Rebuilding and starting services ==="
 	docker-compose --profile backend build
 	docker-compose --profile backend up -d
