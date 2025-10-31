@@ -1,7 +1,7 @@
 /**
  * App definitions for VAST Demo Stack
  */
-import { Database, Server, FileText, BarChart3, FolderOpen, Camera, DollarSign, Code } from 'lucide-react';
+import { Database, Server, FileText, BarChart3, FolderOpen, Camera, DollarSign, Code, BookOpen } from 'lucide-react';
 import type { ReactElement } from 'react';
 
 export interface AppDefinition {
@@ -87,6 +87,15 @@ export const vastApps: AppDefinition[] = [
     icon: <FolderOpen size={18} />,
     path: '/s3/browse',
     color: '#f97316',
+    showInSidebar: true,
+  },
+  {
+    id: 'jupyter',
+    title: 'Jupyter Notebooks',
+    description: 'Interactive Python environment with VAST SDK',
+    icon: <BookOpen size={18} />,
+    path: '/jupyter',
+    color: '#f59e0b',
     showInSidebar: true,
   },
   {

@@ -50,6 +50,6 @@ WORKDIR /home/jovyan/work
 EXPOSE 8888
 
 # Use custom entrypoint to copy examples before starting Jupyter
-# Start JupyterLab with no token (demo-friendly)
+# Start JupyterLab with no token (demo-friendly) and allow iframe embedding
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
-CMD ["--ServerApp.token=''", "--ServerApp.password=''"]
+CMD ["--ServerApp.token=''", "--ServerApp.password=''", "--ServerApp.allow_origin='*'", "--ServerApp.disable_check_xsrf=True"]
