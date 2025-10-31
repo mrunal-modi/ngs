@@ -38,8 +38,15 @@ Browser → Jupyter (server:8890) → Trino (direct via Docker network:8080) →
 
 **Trino Connection Flow:**
 ```
-Jupyter Notebook → trino Python client → Trino Server (port 8080) → VAST Connector → VAST S3 endpoint
+Jupyter Notebook → trino Python client → Trino Server (port 8080) → VAST Connector
+                                                                         ├─ Control Path: VAST Database API (metadata, query pushdowns)
+                                                                         └─ Data Path: S3 protocol (filtered data transfer)
 ```
+
+**How VAST Connector Works:**
+1. **Control Path**: Sends SQL filters to VAST Database API → determines which 32KB column chunks to read
+2. **Data Path**: Uses S3 protocol to retrieve only the filtered chunks (500x less data than scanning full Parquet files)
+3. This hybrid approach combines smart query pushdowns with efficient S3 data transfer
 
 ## Repository Structure
 
