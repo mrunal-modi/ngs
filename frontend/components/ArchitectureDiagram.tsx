@@ -117,16 +117,17 @@ graph TB
   }, [mermaidCode]);
 
   return (
-    <div className="w-full p-6 bg-card border border-border rounded-lg">
-      <h3 className="text-lg font-semibold mb-4">Architecture</h3>
+    <div className="w-full p-4 bg-card border border-border rounded-lg">
+      <h3 className="text-sm font-semibold mb-3">Architecture</h3>
       {loading ? (
-        <div className="text-center p-8">
-          <div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full mx-auto mb-4"></div>
-          <div className="text-muted-foreground">Loading diagram...</div>
+        <div className="text-center p-4">
+          <div className="animate-spin h-6 w-6 border-4 border-primary border-t-transparent rounded-full mx-auto mb-2"></div>
+          <div className="text-xs text-muted-foreground">Loading diagram...</div>
         </div>
       ) : (
         <div
           className="flex justify-center overflow-x-auto"
+          style={{ maxHeight: '400px' }}
           dangerouslySetInnerHTML={{ __html: diagramSvg }}
         />
       )}
