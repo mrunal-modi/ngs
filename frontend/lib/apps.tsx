@@ -1,7 +1,7 @@
 /**
  * App definitions for VAST Demo Stack
  */
-import { Database, Server, FileText, BarChart3, FolderOpen } from 'lucide-react';
+import { Database, Server, FileText, BarChart3, FolderOpen, Camera, DollarSign } from 'lucide-react';
 import type { ReactElement } from 'react';
 
 export interface AppDefinition {
@@ -37,10 +37,26 @@ export const vastApps: AppDefinition[] = [
     children: [
       {
         id: 'vastpy-list-views',
-        title: 'List Views',
-        description: 'List all storage views',
+        title: 'Views',
+        description: 'Browse all storage views',
         icon: <FileText size={18} />,
         path: '/vastpy/list-views',
+        color: '#10b981',
+      },
+      {
+        id: 'vastpy-snapshots',
+        title: 'Snapshots',
+        description: 'Browse storage snapshots',
+        icon: <Camera size={18} />,
+        path: '/vastpy/snapshots',
+        color: '#10b981',
+      },
+      {
+        id: 'vastpy-chargeback',
+        title: 'Chargeback',
+        description: 'View quotas and usage for chargeback',
+        icon: <DollarSign size={18} />,
+        path: '/vastpy/chargeback',
         color: '#10b981',
       },
     ],

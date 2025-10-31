@@ -10,6 +10,14 @@ from typing import List, Optional
 import os
 from pathlib import Path
 import pysam
+import logging
+
+# Import modular VASTPY API routers
+from vastpy_api import views_router, snapshots_router, quotas_router
+
+# Configure logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
 
 app = FastAPI(
     title="VAST Demo Stack API",
@@ -29,6 +37,11 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Register modular VASTPY API routers
+app.include_router(views_router, prefix="/api/vastpy", tags=["VASTPY Views"])
+app.include_router(snapshots_router, prefix="/api/vastpy", tags=["VASTPY Snapshots"])
+app.include_router(quotas_router, prefix="/api/vastpy", tags=["VASTPY Quotas"])
 
 # Configuration
 DATA_PATH = Path("/data")  # VAST mount point in container
@@ -248,70 +261,9 @@ async def get_bam_coverage(
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error reading coverage: {str(e)}")
 
-# Demo endpoints for VASTPY and Trino
-@app.get("/api/vastpy/views")
-async def get_vastpy_views(
-    page: int = Query(1, ge=1, description="Page number"),
-    page_size: int = Query(20, ge=1, le=100, description="Items per page"),
-    search: str = Query("", description="Search term for name or path"),
-    protocol: str = Query("", description="Filter by protocol (NFS, S3, SMB)")
-):
-    """
-    Get VAST storage views with pagination and filtering (mock data for demo)
-
-    In production, this would use vastpy:
-    from vastpy import VASTClient
-    client = VASTClient(user='...', password='...', address='...')
-    views = client.views.get()
-    """
-    # Generate mock data (50 views for demonstration)
-    all_views = []
-    protocols = ["NFS", "S3", "SMB", "NFS+S3"]
-    view_types = ["genomics", "imaging", "backup", "analytics", "ml-training", "archive", "scratch", "home", "projects", "datasets"]
-
-    for i in range(50):
-        view_name = f"{view_types[i % len(view_types)]}-{i+1:03d}"
-        all_views.append({
-            "id": i + 1,
-            "name": view_name,
-            "path": f"/{view_types[i % len(view_types)]}/{view_name}",
-            "size": (i + 1) * 1099511627776,  # Incrementing TB sizes
-            "protocol": protocols[i % len(protocols)],
-            "created": f"2024-{(i % 12) + 1:02d}-{(i % 28) + 1:02d}",
-            "quota_gb": (i + 1) * 1000,
-            "policy": f"policy_{(i % 5) + 1}"
-        })
-
-    # Apply filters
-    filtered_views = all_views
-
-    # Search filter
-    if search:
-        search_lower = search.lower()
-        filtered_views = [
-            v for v in filtered_views
-            if search_lower in v["name"].lower() or search_lower in v["path"].lower()
-        ]
-
-    # Protocol filter
-    if protocol:
-        filtered_views = [v for v in filtered_views if v["protocol"] == protocol]
-
-    # Pagination
-    total = len(filtered_views)
-    start_idx = (page - 1) * page_size
-    end_idx = start_idx + page_size
-    paginated_views = filtered_views[start_idx:end_idx]
-
-    return {
-        "views": paginated_views,
-        "pagination": {
-            "page": page,
-            "page_size": page_size,
-            "total": total,
-            "total_pages": (total + page_size - 1) // page_size
-        }
-    }
+# ============================================================================
+# TRINO ENDPOINTS (Query Engine for Analytics)
+# ============================================================================
 
 @app.get("/api/trino/catalogs")
 async def get_trino_catalogs():
@@ -345,186 +297,9 @@ async def get_trino_catalogs():
         ]
     }
 
-if __name__ == "__main__":
-    import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8000)
-
 # ============================================================================
-# VASTPY ENDPOINTS (VAST Management API)
+# S3 ENDPOINTS (VAST Object Storage)
 # ============================================================================
-
-class VASTView(BaseModel):
-    """VAST storage view information"""
-    id: int
-    name: str
-    path: str
-    policy: Optional[str] = None
-    protocols: Optional[List[str]] = []
-
-@app.get("/api/vastpy/views")
-async def list_vast_views():
-    """
-    List all VAST storage views using VASTPY SDK
-    
-    Requires environment variables:
-    - VAST_USER
-    - VAST_PASSWORD
-    - VAST_ADDRESS
-    """
-    try:
-        from vastpy import VASTClient
-        from config import config
-        
-        if not config.is_vast_configured():
-            return {
-                "error": "VAST not configured",
-                "message": "Set VAST_USER, VAST_PASSWORD, and VAST_ADDRESS environment variables",
-                "views": []
-            }
-        
-        # Initialize VAST client
-        address = config.VAST_ADDRESS.replace('https://', '').replace('http://', '')
-        client = VASTClient(
-            user=config.VAST_USER,
-            password=config.VAST_PASSWORD,
-            address=address
-        )
-        
-        # Get views
-        views_data = client.views.get()
-        
-        # Format response
-        views = []
-        for view in views_data:
-            views.append({
-                "id": view.get('id'),
-                "name": view.get('name', 'N/A'),
-                "path": view.get('path', ''),
-                "policy": view.get('policy_name'),
-                "protocols": view.get('protocols', []),
-            })
-        
-        return {
-            "total": len(views),
-            "views": views
-        }
-        
-    except ImportError:
-        raise HTTPException(
-            status_code=503,
-            detail="vastpy library not installed. Run: pip install vastpy"
-        )
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error fetching VAST views: {str(e)}")
-
-class CreateViewRequest(BaseModel):
-    """Request model for creating a VAST view"""
-    name: str
-    path: str
-    protocols: Optional[List[str]] = ["NFS"]
-    policy_id: Optional[int] = None
-    s3_bucket_name: Optional[str] = None
-
-@app.post("/api/vastpy/views")
-async def create_vast_view(view_request: CreateViewRequest):
-    """
-    Create a new VAST storage view
-
-    Example body:
-    {
-        "name": "my-view",
-        "path": "/my-data",
-        "protocols": ["NFS", "SMB"],
-        "policy_id": 1
-    }
-    """
-    try:
-        from vastpy import VASTClient
-        from config import config
-
-        if not config.is_vast_configured():
-            raise HTTPException(
-                status_code=503,
-                detail="VAST not configured. Set VAST_USER, VAST_PASSWORD, and VAST_ADDRESS environment variables"
-            )
-
-        # Initialize VAST client
-        address = config.VAST_ADDRESS.replace('https://', '').replace('http://', '')
-        client = VASTClient(
-            user=config.VAST_USER,
-            password=config.VAST_PASSWORD,
-            address=address
-        )
-
-        # Prepare view data
-        view_data = {
-            "name": view_request.name,
-            "path": view_request.path,
-            "protocols": view_request.protocols,
-        }
-
-        if view_request.policy_id:
-            view_data["policy_id"] = view_request.policy_id
-
-        if view_request.s3_bucket_name:
-            view_data["s3_bucket_name"] = view_request.s3_bucket_name
-
-        # Create view
-        result = client.views.post(**view_data)
-
-        return {
-            "message": "View created successfully",
-            "view": result
-        }
-
-    except ImportError:
-        raise HTTPException(
-            status_code=503,
-            detail="vastpy library not installed. Run: pip install vastpy"
-        )
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error creating VAST view: {str(e)}")
-
-@app.delete("/api/vastpy/views/{view_id}")
-async def delete_vast_view(view_id: int):
-    """
-    Delete a VAST storage view by ID
-
-    Example: DELETE /api/vastpy/views/123
-    """
-    try:
-        from vastpy import VASTClient
-        from config import config
-
-        if not config.is_vast_configured():
-            raise HTTPException(
-                status_code=503,
-                detail="VAST not configured. Set VAST_USER, VAST_PASSWORD, and VAST_ADDRESS environment variables"
-            )
-
-        # Initialize VAST client
-        address = config.VAST_ADDRESS.replace('https://', '').replace('http://', '')
-        client = VASTClient(
-            user=config.VAST_USER,
-            password=config.VAST_PASSWORD,
-            address=address
-        )
-
-        # Delete view
-        client.views.delete(view_id)
-
-        return {
-            "message": f"View {view_id} deleted successfully",
-            "view_id": view_id
-        }
-
-    except ImportError:
-        raise HTTPException(
-            status_code=503,
-            detail="vastpy library not installed. Run: pip install vastpy"
-        )
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error deleting VAST view: {str(e)}")
 
 @app.post("/api/s3/upload")
 async def upload_file_to_s3(
@@ -743,102 +518,6 @@ async def download_s3_object(
         raise HTTPException(status_code=500, detail=f"S3 error: {str(e)}")
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error downloading object: {str(e)}")
-
-
-# ============================================================================
-# TRINO ENDPOINTS (VASTDB Catalog Queries)
-# ============================================================================
-
-class TrinoCatalog(BaseModel):
-    """Trino catalog information"""
-    catalog_name: str
-
-class TrinoSchema(BaseModel):
-    """Trino schema information"""
-    schema_name: str
-
-@app.get("/api/trino/catalogs")
-async def list_trino_catalogs():
-    """
-    List all Trino catalogs
-    
-    Requires environment variables:
-    - TRINO_HOST
-    - TRINO_PORT (default: 8080)
-    - TRINO_USER (default: admin)
-    """
-    try:
-        import trino
-        from config import config
-        
-        if not config.is_trino_configured():
-            return {
-                "error": "Trino not configured",
-                "message": "Set TRINO_HOST environment variable",
-                "catalogs": []
-            }
-        
-        # Connect to Trino
-        conn = trino.dbapi.connect(
-            host=config.TRINO_HOST,
-            port=config.TRINO_PORT,
-            user=config.TRINO_USER,
-        )
-        
-        cursor = conn.cursor()
-        cursor.execute("SHOW CATALOGS")
-        catalogs = [{"catalog_name": row[0]} for row in cursor.fetchall()]
-        cursor.close()
-        conn.close()
-        
-        return {
-            "total": len(catalogs),
-            "catalogs": catalogs
-        }
-        
-    except ImportError:
-        raise HTTPException(
-            status_code=503,
-            detail="trino library not installed. Run: pip install trino"
-        )
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error fetching Trino catalogs: {str(e)}")
-
-@app.get("/api/trino/schemas")
-async def list_trino_schemas(catalog: str = Query(..., description="Catalog name")):
-    """
-    List schemas in a Trino catalog
-    
-    Example: /api/trino/schemas?catalog=vast
-    """
-    try:
-        import trino
-        from config import config
-        
-        if not config.is_trino_configured():
-            raise HTTPException(status_code=503, detail="Trino not configured")
-        
-        conn = trino.dbapi.connect(
-            host=config.TRINO_HOST,
-            port=config.TRINO_PORT,
-            user=config.TRINO_USER,
-            catalog=catalog,
-        )
-        
-        cursor = conn.cursor()
-        cursor.execute("SHOW SCHEMAS")
-        schemas = [{"schema_name": row[0]} for row in cursor.fetchall()]
-        cursor.close()
-        conn.close()
-        
-        return {
-            "catalog": catalog,
-            "total": len(schemas),
-            "schemas": schemas
-        }
-        
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error fetching schemas: {str(e)}")
 
 if __name__ == "__main__":
     import uvicorn
