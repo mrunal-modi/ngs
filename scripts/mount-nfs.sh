@@ -26,7 +26,9 @@ parse_yaml() {
 
 # Load environment from backend/.env if it exists
 if [ -f "backend/.env" ]; then
-    export $(grep -v '^#' backend/.env | xargs)
+    set -a
+    source <(grep -v '^#' backend/.env | grep -v '^$' | sed 's/#.*//')
+    set +a
 fi
 
 # Load NFS configuration from config.yaml if it exists
