@@ -248,8 +248,8 @@ check-jupyter:
 # Note: Example notebooks are now auto-copied by the Jupyter container on startup
 run: config-check auto-mount-nfs fix-nfs-permissions
 	@echo "=== Rebuilding and starting services ==="
-	docker-compose --profile backend build
-	docker-compose --profile backend up -d
+	docker-compose --profile all build
+	docker-compose --profile all up -d
 	@echo ""
 	@echo "✓ All services started successfully!"
 	@echo "  [1/5] nginx       (API Gateway)  → http://localhost:$(API_GATEWAY_PORT)"
