@@ -246,11 +246,11 @@ run: config-check auto-mount-nfs
 	docker-compose --profile backend build
 	docker-compose --profile backend up -d
 	@echo ""
-	@echo "✓ Services started successfully!"
-	@echo "  Nginx Gateway: http://localhost:$(API_GATEWAY_PORT)"
-	@echo "  VASTPY API: http://localhost:$(VASTPY_PORT)"
-	@echo "  Trino SQL: http://localhost:$(TRINO_PORT)"
-	@echo "  Jupyter: http://localhost:$(JUPYTER_PORT)"
+	@echo "✓ Backend services started successfully!"
+	@echo "  [1/4] backend-nginx    (API Gateway)  → http://localhost:$(API_GATEWAY_PORT)"
+	@echo "  [2/4] backend-vastpy   (VAST API)     → http://localhost:$(VASTPY_PORT)"
+	@echo "  [3/4] backend-trino    (SQL Engine)   → http://localhost:$(TRINO_PORT)"
+	@echo "  [4/4] backend-jupyter  (Notebooks)    → http://localhost:$(JUPYTER_PORT)"
 	@echo ""
 	@echo "Unified API access via nginx gateway:"
 	@echo "  http://localhost/api/vastpy/*"

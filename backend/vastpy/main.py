@@ -12,8 +12,8 @@ from pathlib import Path
 import pysam
 import logging
 
-# Import modular VASTPY routers
-from vastpy import views_router, snapshots_router, quotas_router
+# Import modular VASTPY routers (renamed to 'routers' to avoid conflict with vastpy SDK)
+from routers import views_router, snapshots_router, quotas_router
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
