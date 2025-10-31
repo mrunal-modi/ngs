@@ -89,9 +89,8 @@ You can also run scripts directly:
 Scripts specific to backend services (not generic deployment) are in `backend/scripts/`:
 
 - `load-secrets.sh` - Load secrets into backend containers
-- `fix-jupyter-mounts.sh` - Troubleshoot Jupyter mount issues
-- `diagnose-jupyter-config.sh` - Diagnose configuration problems
-- `cleanup-nfs-mount.sh` - Clean up stray config files
+
+**Note:** Old troubleshooting scripts (`fix-jupyter-mounts.sh`, `diagnose-jupyter-config.sh`, `cleanup-nfs-mount.sh`) have been replaced by the comprehensive `check-jupyter-setup.sh` script above.
 
 ## Making Scripts Work for Your Environment
 

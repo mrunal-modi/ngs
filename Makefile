@@ -1,4 +1,4 @@
-.PHONY: help start start-backend start-jupyter start-all stop restart logs build clean cleanup status shell shell-api shell-jupyter exec config-check check-nfs-mount auto-mount-nfs run rebuild mount-nfs umount-nfs fix-mounts fix-nfs-permissions setup-examples check-jupyter diagnose clean-nfs
+.PHONY: help start start-backend start-jupyter start-all stop restart logs build clean cleanup status shell shell-api shell-jupyter exec config-check check-nfs-mount auto-mount-nfs run rebuild mount-nfs umount-nfs fix-nfs-permissions setup-examples check-jupyter diagnose
 
 # Load environment variables from backend/.env file
 ifneq (,$(wildcard ./backend/.env))
@@ -50,8 +50,8 @@ help:
 	@echo "  make umount-nfs          - Unmount VAST NFS"
 	@echo "  make fix-nfs-permissions - Fix NFS ownership to match Jupyter container user"
 	@echo "  make setup-examples      - Copy example notebooks to NFS workspace"
-	@echo "  make fix-mounts          - Fix Jupyter mount issues (troubleshooting)"
-	@echo "  make diagnose            - Diagnose configuration problems"
+	@echo "  make check-jupyter       - Comprehensive Jupyter setup diagnostics"
+	@echo "  make diagnose            - Alias for check-jupyter"
 	@echo ""
 	@echo "  DEBUGGING:"
 	@echo "  make shell-api        - Open shell in API container"
@@ -118,7 +118,7 @@ check-nfs-mount:
 		fi; \
 		if [ -d ./jupyter-notebooks ]; then \
 			echo "⚠️  WARNING: Local ./jupyter-notebooks directory exists!"; \
-			echo "   Run: make fix-mounts"; \
+			echo "   This may conflict with NFS mount. Consider removing it."; \
 		fi; \
 	else \
 		echo ""; \
@@ -299,16 +299,7 @@ mount-nfs:
 umount-nfs:
 	@./scripts/umount-nfs.sh
 
-# Fix Jupyter mount issues (first-time setup / troubleshooting)
-fix-mounts:
-	@./backend/scripts/fix-jupyter-mounts.sh
-
-# Diagnose Jupyter configuration issues
+# Diagnose Jupyter setup (replaces old fix-mounts, diagnose, clean-nfs)
 diagnose:
-	@./backend/scripts/diagnose-jupyter-config.sh
-
-# Clean up NFS mount (remove stray config files)
-clean-nfs:
-	@./backend/scripts/cleanup-nfs-mount.sh
-
-.PHONY: mount-nfs umount-nfs fix-mounts diagnose clean-nfs
+	@echo "ℹ️  The diagnose command now uses check-jupyter for comprehensive diagnostics"
+	@$(MAKE) check-jupyter
