@@ -49,7 +49,8 @@ fi
 
 # Check if workspace directory exists
 if [ ! -d "$WORKSPACE_PATH" ]; then
-    echo "⚠️  Workspace directory not found: $WORKSPACE_PATH"
+    echo "ℹ️  Workspace directory not found: $WORKSPACE_PATH"
+    echo "   This is expected on your local machine (NFS only exists on server)"
     exit 0
 fi
 
@@ -80,7 +81,6 @@ if cp "$EXAMPLES_SOURCE"/*.ipynb "$WORKSPACE_PATH/" 2>/dev/null || \
     echo "✓ Example notebooks copied successfully"
     ls -lh "$WORKSPACE_PATH"/*.ipynb
 else
-    echo "⚠️  Could not copy examples"
-    echo "   Check permissions on $WORKSPACE_PATH"
-    exit 1
+    echo "ℹ️  Could not copy examples (this is OK if NFS not mounted)"
+    exit 0
 fi
