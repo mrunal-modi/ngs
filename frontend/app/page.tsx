@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Database, Server, CheckCircle, XCircle } from 'lucide-react';
+import ArchitectureDiagram from '@/components/ArchitectureDiagram';
 
 export default function HomePage() {
   const [health, setHealth] = useState<any>(null);
@@ -96,6 +97,11 @@ export default function HomePage() {
               </div>
             </div>
           </Link>
+        </div>
+
+        {/* Architecture Diagram */}
+        <div className="mt-8">
+          <ArchitectureDiagram />
         </div>
 
         {/* Quick Start */}

@@ -33,25 +33,51 @@ npm run dev
 
 ## Architecture
 
-```
-Your Laptop                          Server (via VPN)
-┌─────────────────────┐            ┌──────────────────────────┐
-│ Next.js Frontend    │            │ Docker: vast-api         │
-│ localhost:3000      │───HTTP────>│ :8000                    │
-│                     │   VPN      │ ├─ config.yaml           │
-│ .env.local:         │            │ └─ secrets.yaml          │
-│ - API_URL only      │            │                          │
-└─────────────────────┘            │ Docker: vast-jupyter     │
-                                    │ :8890                    │
-                                    └──────────┬───────────────┘
-                                               │
-                                               v
-                                    ┌──────────────────────┐
-                                    │  VAST Storage        │
-                                    │  - Management API    │
-                                    │  - S3 Endpoint       │
-                                    │  - Trino Queries     │
-                                    └──────────────────────┘
+```mermaid
+graph TB
+    subgraph laptop["Your Laptop"]
+        frontend["Next.js Frontend<br/>localhost:3000<br/><br/>.env.local:<br/>- API_URL only"]
+    end
+
+    subgraph server["Server (via VPN)"]
+        subgraph docker["Docker Containers"]
+            api["vast-api<br/>:8000<br/>(FastAPI)"]
+            jupyter["vast-jupyter<br/>:8890<br/>(Notebooks)"]
+        end
+
+        subgraph host["Host Filesystem<br/>backend/"]
+            config["config.yaml<br/>(gitignored)"]
+            secrets["secrets.yaml<br/>(gitignored)"]
+        end
+    end
+
+    subgraph vast["VAST Storage"]
+        mgmt["Management API<br/>(VASTPY)"]
+        s3["S3 Endpoint<br/>(boto3)"]
+        trino["Trino Queries<br/>(SQL)"]
+    end
+
+    frontend -->|HTTP<br/>via VPN| api
+    api -.->|mounts| config
+    api -.->|mounts| secrets
+    jupyter -.->|mounts| config
+    jupyter -.->|mounts| secrets
+
+    api --> mgmt
+    api --> s3
+    api --> trino
+    jupyter --> mgmt
+    jupyter --> s3
+    jupyter --> trino
+
+    style laptop fill:#e1f5ff
+    style server fill:#fff4e1
+    style vast fill:#f0f0f0
+    style frontend fill:#4CAF50,color:#fff
+    style api fill:#2196F3,color:#fff
+    style jupyter fill:#FF9800,color:#fff
+    style config fill:#FFC107
+    style secrets fill:#F44336,color:#fff
 ```
 
 ## Features
