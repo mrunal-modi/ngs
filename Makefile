@@ -1,4 +1,4 @@
-.PHONY: help start start-backend start-jupyter start-all stop restart logs build clean cleanup status shell shell-api shell-jupyter exec config-check check-nfs-mount auto-mount-nfs run rebuild mount-nfs umount-nfs fix-mounts fix-nfs-permissions setup-examples diagnose clean-nfs
+.PHONY: help start start-backend start-jupyter start-all stop restart logs build clean cleanup status shell shell-api shell-jupyter exec config-check check-nfs-mount auto-mount-nfs run rebuild mount-nfs umount-nfs fix-mounts fix-nfs-permissions setup-examples check-jupyter diagnose clean-nfs
 
 # Load environment variables from backend/.env file
 ifneq (,$(wildcard ./backend/.env))
@@ -240,12 +240,15 @@ fix-nfs-permissions:
 setup-examples:
 	@./scripts/setup-examples.sh
 
+# Check Jupyter setup and diagnose issues
+check-jupyter:
+	@./scripts/check-jupyter-setup.sh
+
 # Quick run: rebuild and start (recommended after git pull)
-run: config-check auto-mount-nfs fix-nfs-permissions
+run: config-check auto-mount-nfs fix-nfs-permissions setup-examples
 	@echo "=== Rebuilding and starting services ==="
 	docker-compose --profile backend build
 	docker-compose --profile backend up -d
-	@$(MAKE) setup-examples
 	@echo ""
 	@echo "✓ All services started successfully!"
 	@echo "  [1/5] nginx       (API Gateway)  → http://localhost:$(API_GATEWAY_PORT)"
