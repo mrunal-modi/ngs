@@ -144,6 +144,45 @@ All services run in Docker containers on the same network, enabling:
 - **Trino** → SQL queries on VAST data via VastDB connector
 - **Jupyter** → Interactive analysis using both VASTPY and Trino
 
+### API Gateway (Nginx)
+
+The nginx gateway provides a **unified entry point** for the frontend using **path-based routing**:
+
+**How it works:**
+```javascript
+// Frontend makes requests to single base URL
+const API_URL = process.env.NEXT_PUBLIC_API_URL  // http://10.143.11.111
+
+// VASTPY requests
+fetch(`${API_URL}/api/vastpy/views`)
+// → nginx sees path "/api/vastpy/views"
+// → routes to vastpy:8000
+
+// Trino requests
+fetch(`${API_URL}/api/trino/v1/query`)
+// → nginx sees path "/api/trino/v1/query"
+// → routes to trino:8080
+```
+
+**Key benefits:**
+- Frontend only needs ONE URL (no port numbers)
+- Client chooses PATH (not port): `/api/vastpy/*` or `/api/trino/*`
+- Backend services (ports 8000, 8080) are hidden from frontend
+- Standard REST API pattern - easy to add authentication layer later
+
+**Nginx configuration:** [backend/nginx/nginx.conf](backend/nginx/nginx.conf)
+
+```nginx
+location /api/vastpy/ {
+    proxy_pass http://vastpy_backend/api/vastpy/;  # → vastpy:8000
+}
+
+location /api/trino/ {
+    rewrite ^/api/trino/(.*) /$1 break;
+    proxy_pass http://trino_backend;                # → trino:8080
+}
+```
+
 ## Features
 
 ### ✅ VASTPY Integration (Modular Service)
