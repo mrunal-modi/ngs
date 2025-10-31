@@ -1,5 +1,5 @@
 # Environment configuration (contains sensitive paths and settings)
-.env
+backend/.env
 frontend/.env.local
 frontend/.env.production.local
 frontend/.env.development.local

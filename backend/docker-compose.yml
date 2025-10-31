@@ -4,15 +4,15 @@ services:
   # Backend API Service (FastAPI)
   api:
     build:
-      context: ./backend/api
+      context: ./api
       dockerfile: Dockerfile
     container_name: ${CONTAINER_NAME:-vast-api}
     restart: unless-stopped
     ports:
       - "${API_PORT:-8000}:8000"               # Access API at http://<server-ip>:8000
     volumes:
-      - ./backend/config.yaml:/app/config.yaml:ro      # Non-sensitive config
-      - ./backend/secrets.yaml:/app/secrets.yaml:ro    # VAST credentials (gitignored)
+      - ./config.yaml:/app/config.yaml:ro      # Non-sensitive config
+      - ./secrets.yaml:/app/secrets.yaml:ro    # VAST credentials (gitignored)
     networks:
       - app-network
     profiles:
@@ -22,7 +22,7 @@ services:
   # Jupyter Notebook Service
   jupyter:
     build:
-      context: ./backend/jupyter
+      context: ./jupyter
       dockerfile: Dockerfile
     container_name: ${JUPYTER_CONTAINER_NAME:-vast-jupyter}
     restart: unless-stopped
@@ -33,8 +33,8 @@ services:
       # Set NFS_MOUNT_PATH in .env to point to your VAST NFS mount
       # DO NOT use local ./jupyter-notebooks - notebooks must be on NFS mount to be accessible via S3
       - ${NFS_MOUNT_PATH:-./jupyter-notebooks}:/workspace
-      - ./backend/config.yaml:/etc/vast/config.yaml:ro      # Config (outside workspace)
-      - ./backend/secrets.yaml:/etc/vast/secrets.yaml:ro    # Secrets (outside workspace)
+      - ./config.yaml:/etc/vast/config.yaml:ro      # Config (outside workspace)
+      - ./secrets.yaml:/etc/vast/secrets.yaml:ro    # Secrets (outside workspace)
     networks:
       - app-network
     profiles:

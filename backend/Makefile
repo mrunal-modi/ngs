@@ -93,24 +93,12 @@ config-check:
 			df -h "$(NFS_MOUNT_PATH)" | tail -n 1; \
 		else \
 			echo "⚠️  NFS mount NOT found at $(NFS_MOUNT_PATH)"; \
-			echo ""; \
-			echo "To mount VAST storage, run:"; \
-			echo ""; \
-			echo "  sudo mount -t nfs -o vers=3,nconnect=32,remoteports=172.200.204.100-172.200.204.110,spread_reads,spread_writes,rdma \\"; \
-			echo "    172.200.204.100:/mmodi/jupyter-notebooks $(NFS_MOUNT_PATH)"; \
-			echo ""; \
-			echo "Or to skip NFS and use local storage:"; \
-			echo "  1. Remove or comment out NFS_MOUNT_PATH in .env"; \
-			echo "  2. Run 'make run' again"; \
-			echo ""; \
+			echo "   Run: make mount-nfs"; \
 			exit 1; \
 		fi; \
 		if [ -d ./jupyter-notebooks ]; then \
-			echo ""; \
 			echo "⚠️  WARNING: Local ./jupyter-notebooks directory exists!"; \
-			echo "   This should NOT exist when using NFS mount."; \
-			echo "   Run './scripts/fix-jupyter-mounts.sh' to clean up."; \
-			echo ""; \
+			echo "   Run: make fix-mounts"; \
 		fi; \
 	else \
 		echo ""; \
@@ -232,3 +220,29 @@ rebuild: config-check
 	@echo "  Jupyter: http://localhost:$(JUPYTER_PORT)"
 	@echo ""
 	@echo "To view Jupyter token: make logs | grep token"
+
+# ============================================================================
+# NFS Mount Management
+# ============================================================================
+
+# Mount VAST NFS for Jupyter notebooks
+mount-nfs:
+	@./scripts/mount-nfs.sh
+
+# Unmount VAST NFS
+umount-nfs:
+	@./scripts/umount-nfs.sh
+
+# Fix Jupyter mount issues (first-time setup / troubleshooting)
+fix-mounts:
+	@./scripts/fix-jupyter-mounts.sh
+
+# Diagnose Jupyter configuration issues
+diagnose:
+	@./scripts/diagnose-jupyter-config.sh
+
+# Clean up NFS mount (remove stray config files)
+clean-nfs:
+	@./scripts/cleanup-nfs-mount.sh
+
+.PHONY: mount-nfs umount-nfs fix-mounts diagnose clean-nfs

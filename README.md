@@ -4,30 +4,66 @@
 
 Modern web application for data analysis with VAST storage systems. Features dynamic view management, S3 file operations, Trino queries, and interactive Jupyter notebooks.
 
+## Repository Structure
+
+```
+vast-demo-stack/
+├── backend/              ← SERVER: Run on Linux server via SSH
+│   ├── api/              # FastAPI application
+│   ├── jupyter/          # Jupyter notebook container
+│   ├── scripts/          # Mount, troubleshooting scripts
+│   ├── Makefile          # make run, make stop, etc.
+│   └── docker-compose.yml
+│
+├── frontend/             ← LAPTOP: Run on your local machine
+│   ├── app/              # Next.js pages
+│   ├── components/       # React components
+│   └── package.json      # npm run dev
+│
+└── README.md             # This file
+```
+
 ## Quick Start
 
+### Backend (Server)
+
+SSH to your server and run:
+
 ```bash
-# Clone
+# Clone repository
 git clone https://github.com/mrunal-modi/vast-demo-stack.git
-cd vast-demo-stack
+cd vast-demo-stack/backend
 
-# First run - auto-copies config templates
+# Configure environment
+cp sample.env .env
+cp config.yaml.sample config.yaml
+cp secrets.yaml.sample secrets.yaml
+# Edit config.yaml and secrets.yaml with your VAST settings
+
+# Mount NFS (if using multiprotocol)
+make mount-nfs
+
+# Start services
 make run
+```
 
-# Edit auto-created configs with your settings
-nano backend/config.yaml   # Update IPs and endpoints
-nano backend/secrets.yaml  # Add passwords and keys
+### Frontend (Laptop)
 
-# Run again with your settings
-make run
+On your local machine:
 
-# Start frontend (on your laptop)
-cd frontend
+```bash
+cd vast-demo-stack/frontend
 npm install
+
+# Configure API URL
 cp .env.local.example .env.local
-nano .env.local  # Set API_URL
+# Edit .env.local to set NEXT_PUBLIC_API_URL=http://your-server:8000
+
+# Start development server
 npm run dev
 ```
+
+Open http://localhost:3000
 
 ---
 
