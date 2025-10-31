@@ -72,6 +72,8 @@ services:
     container_name: ${JUPYTER_CONTAINER_NAME:-vast-jupyter}
     restart: unless-stopped
     user: "${JUPYTER_UID:-1001}:${JUPYTER_GID:-100}"  # Match NFS mount ownership
+    group_add:
+      - users                                    # Add users group for /home/jovyan access
     ports:
       - "${JUPYTER_PORT:-8888}:8888"           # Access Jupyter at http://<server-ip>:8888
     environment:
