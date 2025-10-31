@@ -65,7 +65,7 @@ export default function ListViewsPage() {
       if (protocolFilter) params.append('protocol', protocolFilter);
 
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/vast/views?${params}`
+        `${process.env.NEXT_PUBLIC_API_URL || ''}/api/vast/views?${params}`
       );
 
       if (!response.ok) throw new Error('Failed to fetch views');

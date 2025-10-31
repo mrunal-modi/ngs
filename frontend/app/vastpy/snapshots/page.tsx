@@ -62,7 +62,7 @@ export default function SnapshotsPage() {
       if (viewPathFilter) params.append('view_path', viewPathFilter);
 
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/vast/snapshots?${params}`
+        `${process.env.NEXT_PUBLIC_API_URL || ''}/api/vast/snapshots?${params}`
       );
 
       if (!response.ok) throw new Error('Failed to fetch snapshots');

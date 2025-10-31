@@ -16,7 +16,7 @@ export default function HomePage() {
 
   const checkHealth = async () => {
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/`);
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || ''}/`);
       const data = await response.json();
       setHealth(data);
     } catch (error) {

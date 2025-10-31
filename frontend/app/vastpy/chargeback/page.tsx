@@ -63,7 +63,7 @@ export default function ChargebackPage() {
       if (searchTerm) params.append('search', searchTerm);
 
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/vast/quotas?${params}`
+        `${process.env.NEXT_PUBLIC_API_URL || ''}/api/vast/quotas?${params}`
       );
 
       if (!response.ok) throw new Error('Failed to fetch quotas');

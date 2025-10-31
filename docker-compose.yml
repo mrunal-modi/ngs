@@ -108,7 +108,10 @@ services:
     ports:
       - "${FRONTEND_PORT:-3000}:3000"          # Access frontend at http://<server-ip>:3000
     environment:
-      - NEXT_PUBLIC_API_URL=http://nginx:80
+      # IMPORTANT: NEXT_PUBLIC_* vars are embedded in browser JavaScript at build time
+      # For client-side requests, this must be the externally accessible URL
+      # Use empty string to default to same-origin (relative URLs)
+      - NEXT_PUBLIC_API_URL=
     networks:
       - app-network
     profiles:

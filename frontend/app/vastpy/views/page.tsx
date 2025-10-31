@@ -26,7 +26,7 @@ export default function VASTViewsPage() {
   const [newViewPath, setNewViewPath] = useState('');
   const [newViewProtocols, setNewViewProtocols] = useState<string[]>(['NFS']);
 
-  const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+  const API_URL = process.env.NEXT_PUBLIC_API_URL || '';
 
   const fetchViews = async () => {
     setLoading(true);
