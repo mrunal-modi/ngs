@@ -1,469 +1,465 @@
 # VAST Demo Stack
 
-**Full-stack data analysis platform with Next.js frontend, FastAPI backend, and Jupyter notebooks - optimized for VAST RDMA storage**
+**Full-stack data platform with Next.js frontend, FastAPI backend, and Jupyter notebooks for VAST storage**
 
-This project provides a complete web application for bioinformatics data analysis with high-performance access to VAST storage systems. It features a modern Next.js frontend, FastAPI backend for data access, and Jupyter notebooks for interactive analysis.
+Modern web application for data analysis with VAST storage systems. Features dynamic view management, S3 file operations, Trino queries, and interactive Jupyter notebooks.
 
-## Architecture Overview
+## Quick Start
+
+**TL;DR**: See [QUICKSTART.md](QUICKSTART.md) for a complete step-by-step guide.
+
+```bash
+# Clone
+git clone https://github.com/mrunal-modi/vast-demo-stack.git
+cd vast-demo-stack
+
+# Configure (edit with your credentials)
+cd backend
+cp secrets.sample.yaml secrets.yaml
+nano secrets.yaml
+
+# Start backend
+cd ..
+make start-backend
+
+# Start frontend (on your laptop)
+cd frontend
+npm install
+cp .env.local.example .env.local
+nano .env.local  # Set API_URL
+npm run dev
+```
+
+---
+
+## Architecture
 
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│                    YOUR LAPTOP (Local Development)               │
-│                                                                  │
-│  ┌────────────────────────────────────────────────────────┐    │
-│  │  Next.js Frontend (localhost:3000)                      │    │
-│  │  - File browser, data visualization                     │    │
-│  │  - Runs in development mode with hot reload             │    │
-│  └──────────────────────┬──────────────────────────────────┘    │
-│                         │                                        │
-└─────────────────────────┼────────────────────────────────────────┘
-                          │
-                          │ HTTP API calls over VPN
-                          │
-┌─────────────────────────▼────────────────────────────────────────┐
-│              LAB SERVER (via VPN, with VAST access)              │
-│                                                                  │
-│  ┌────────────────────────────────────────────────────────┐    │
-│  │  Docker Containers                                      │    │
-│  │                                                         │    │
-│  │  ┌─────────────────┐  ┌──────────────────────────┐    │    │
-│  │  │  FastAPI        │  │  Jupyter Notebook        │    │    │
-│  │  │  Backend        │  │  Server                  │    │    │
-│  │  │  Port: 8000     │  │  Port: 8890              │    │    │
-│  │  └────────┬────────┘  └──────────┬───────────────┘    │    │
-│  └───────────┼────────────────────────┼───────────────────┘    │
-│              │                        │                         │
-│  ┌───────────▼────────────────────────▼───────────────────┐    │
-│  │  VAST Storage Mount (/mnt/mmodi/sbx)                   │    │
-│  │  - NGS data (BAM, VCF files)                           │    │
-│  │  - RDMA optimized, multi-path NFS                      │    │
-│  └─────────────────────────────────────────────────────────┘    │
-└──────────────────────────────────────────────────────────────────┘
+Your Laptop                          Server (via VPN)
+┌─────────────────────┐            ┌──────────────────────────┐
+│ Next.js Frontend    │            │ Docker: vast-api         │
+│ localhost:3000      │───HTTP────>│ :8000                    │
+│                     │   VPN      │ ├─ config.yaml           │
+│ .env.local:         │            │ └─ secrets.yaml          │
+│ - API_URL only      │            │                          │
+└─────────────────────┘            │ Docker: vast-jupyter     │
+                                    │ :8890                    │
+                                    └──────────┬───────────────┘
+                                               │
+                                               v
+                                    ┌──────────────────────┐
+                                    │  VAST Storage        │
+                                    │  - Management API    │
+                                    │  - S3 Endpoint       │
+                                    │  - Trino Queries     │
+                                    └──────────────────────┘
 ```
+
+## Features
+
+### ✅ VASTPY Integration
+- **List Views** - Browse all storage views
+- **Create Views** - Dynamically create new views via web UI
+- **Manage Storage** - No hardcoded paths needed
+- **API-First** - All operations via VAST Management API
+
+### ✅ S3 File Operations
+- **Upload Files** - Direct uploads to VAST S3 buckets
+- **List Buckets** - Browse all S3 buckets
+- **List Objects** - View files in buckets
+- **Backend APIs Ready** - Frontend UI coming soon
+
+### ✅ Trino Integration
+- **List Catalogs** - Browse all Trino catalogs
+- **View Schemas** - Explore database schemas
+- **Query Interface** - Interactive two-panel layout
+
+### ✅ Jupyter Notebooks
+- **Same Examples** - VASTPY and Trino examples matching web UI
+- **Interactive Analysis** - Data science environment
+- **Persistent Workspace** - Your notebooks are saved
+
+### ✅ Security
+- **YAML Configuration** - Follows cosmos-labs pattern
+- **No Secrets in Frontend** - Only API URL on laptop
+- **Credentials on Server** - All passwords in `backend/secrets.yaml`
+- **VPN Required** - Backend only accessible via VPN
+
+---
 
 ## Components
 
 | Component | Location | Purpose | Access |
 |-----------|----------|---------|--------|
 | **Frontend** | Your laptop | Web UI for data exploration | `http://localhost:3000` |
-| **Backend API** | Server (Docker) | Data access API | `http://server-ip:8000` |
+| **Backend API** | Server (Docker) | VAST/Trino/S3 APIs | `http://server-ip:8000` |
 | **Jupyter** | Server (Docker) | Interactive analysis | `http://server-ip:8890` |
-| **VAST Storage** | Server mount | Data source | `/mnt/mmodi/sbx` |
+| **VAST Storage** | Data center | Storage system | Via VAST APIs |
+
+---
+
+## Configuration
+
+### YAML-Based (Recommended)
+
+**`backend/config.yaml`** (Committed to Git):
+```yaml
+vast:
+  address: "192.168.1.100"  # VAST VMS IP
+  user: "admin"
+
+s3:
+  endpoint: "https://192.168.1.100:9000"
+
+trino:
+  host: "localhost"
+  port: 8080
+```
+
+**`backend/secrets.yaml`** (Gitignored - **DO NOT COMMIT**):
+```yaml
+# VAST credentials
+vast_password: "your-password"
+
+# S3 credentials
+s3_access_key: "your-access-key"
+s3_secret_key: "your-secret-key"
+```
+
+### Legacy NFS Mount (Optional)
+
+If you have VAST storage NFS-mounted on your server (e.g., `/mnt/mmodi/sbx`), you can configure it in `backend/config.yaml`:
+
+```yaml
+data:
+  mount_path: "/mnt/mmodi/sbx"  # Path where VAST is NFS-mounted on server
+```
+
+**Note**: This is **optional** and only needed if you're using the file browser features (`/api/files` endpoints). The VASTPY and S3 features use the Management API and S3 protocol directly - **no NFS mount required**!
+
+---
 
 ## Prerequisites
 
-### On Server (with VAST access)
+### Server Requirements
 - Docker and Docker Compose installed
-- VAST storage mounted (e.g., `/mnt/mmodi/sbx`)
+- Network access to VAST Management API
 - Ports 8000 and 8890 accessible via VPN
+- **(Optional)** VAST storage NFS-mounted for file browser features
 
-### On Your Laptop (for frontend development)
+### Laptop Requirements
 - Node.js 18+ installed
 - VPN access to server
 - Git
 
-## Quick Start
+---
 
-### Server Setup (One-Time)
+## Setup Guide
 
-**1. Clone repository on server:**
+### 1. Server Setup
+
+**Clone repository:**
 ```bash
 ssh user@your-server-ip
-git clone https://github.com/your-username/vast-demo-stack.git
+git clone https://github.com/mrunal-modi/vast-demo-stack.git
 cd vast-demo-stack
 ```
 
-**2. Configure environment:**
+**Configure credentials:**
 ```bash
-cp sample.env .env
-nano .env
+cd backend
+cp secrets.sample.yaml secrets.yaml
+nano secrets.yaml
 ```
 
-Edit `.env` with your configuration:
-```bash
-# Container Names
-CONTAINER_NAME=vast-api
-JUPYTER_CONTAINER_NAME=vast-jupyter
-NETWORK_NAME=vast-network
-
-# Ports
-API_PORT=8000
-JUPYTER_PORT=8890
-
-# VAST mount path on this server
-LINUX_CLIENT_MOUNT=/mnt/mmodi/sbx
+Fill in your VAST credentials:
+```yaml
+vast_password: "your-actual-password"
+s3_access_key: "your-actual-access-key"
+s3_secret_key: "your-actual-secret-key"
 ```
 
-**3. Start backend services:**
+**Update config (if needed):**
 ```bash
+nano config.yaml
+```
+
+Update IP addresses to match your environment:
+```yaml
+vast:
+  address: "your-vast-vms-ip"
+
+s3:
+  endpoint: "https://your-vast-ip:9000"
+```
+
+**Start backend:**
+```bash
+cd ..
 make start-backend
 ```
 
-This starts:
-- FastAPI backend at `http://server-ip:8000`
-- Jupyter notebook at `http://server-ip:8890`
-
-**4. Verify backend is running:**
+**Verify:**
 ```bash
 curl http://localhost:8000/
 # Should return: {"status":"healthy",...}
 ```
 
-The backend is now running on the server and ready to accept connections from your laptop!
+### 2. Frontend Setup (Your Laptop)
 
-### Laptop Setup (Frontend Development)
-
-**1. Clone repository on your laptop:**
+**Navigate to frontend:**
 ```bash
-git clone https://github.com/your-username/vast-demo-stack.git
-cd vast-demo-stack/frontend
-```
-
-**2. Install dependencies:**
-```bash
+cd frontend
 npm install
 ```
 
-**3. Configure API connection:**
+**Configure API URL:**
 ```bash
 cp .env.local.example .env.local
 nano .env.local
 ```
 
-Set your server's IP address:
+Set your server's IP:
 ```bash
 NEXT_PUBLIC_API_URL=http://your-server-ip:8000
 ```
 
-Examples:
-- Direct IP: `http://192.168.1.100:8000`
-- VPN hostname: `http://lab-server.vpn.company.com:8000`
-
-**4. Connect to VPN** (if required)
-
-**5. Start frontend dev server:**
+**Start frontend:**
 ```bash
 npm run dev
 ```
 
-**6. Open browser:**
+**Open browser:**
 ```
 http://localhost:3000
 ```
 
-You should see the VAST Demo Stack interface with connection status!
+---
 
-## Daily Development Workflow
+## API Endpoints
 
-### Starting Your Day
+### VASTPY (View Management)
+- `GET /api/vastpy/views` - List all views
+- `POST /api/vastpy/views` - Create new view
+- `DELETE /api/vastpy/views/{id}` - Delete view
 
-**On Server (if not already running):**
-```bash
-ssh user@server-ip
-cd vast-demo-stack
-make start-backend
-```
+### S3 (File Operations)
+- `POST /api/s3/upload` - Upload files
+- `GET /api/s3/buckets` - List buckets
+- `GET /api/s3/objects` - List objects in bucket
 
-**On Your Laptop:**
-```bash
-# 1. Connect to VPN (if required)
+### Trino (Database Queries)
+- `GET /api/trino/catalogs` - List catalogs
+- `GET /api/trino/schemas` - List schemas in catalog
 
-# 2. Start frontend
-cd vast-demo-stack/frontend
-npm run dev
+### File Browser (Optional - Requires NFS Mount)
+- `GET /api/files` - List files in mounted path
+- `GET /api/files/search` - Search files
+- `GET /api/bam/stats` - Get BAM file statistics
 
-# 3. Open browser to http://localhost:3000
-```
-
-### Stopping Services
-
-**On Server:**
-```bash
-make stop
-```
-
-**On Laptop:**
-- Just press `Ctrl+C` in the terminal running `npm run dev`
-
-## Available Commands
-
-### Server Commands (via Makefile)
-
-```bash
-# Start backend services (API + Jupyter)
-make start-backend
-
-# Start only Jupyter notebook
-make start-jupyter
-
-# Stop all services
-make stop
-
-# View logs
-make logs
-
-# Rebuild containers
-make build
-
-# Open shell in API container
-make shell-api
-
-# Open shell in Jupyter container
-make shell-jupyter
-
-# Show status
-make status
-
-# Full cleanup
-make cleanup
-```
-
-Run `make help` for full command list.
-
-### Frontend Commands
-
-```bash
-cd frontend
-
-# Development server with hot reload
-npm run dev
-
-# Production build
-npm run build
-
-# Start production server
-npm run start
-
-# Lint code
-npm run lint
-```
-
-## Project Structure
-
-```
-vast-demo-stack/
-├── backend/                      # Backend services
-│   ├── main.py                   # FastAPI application
-│   ├── requirements.txt          # Python dependencies
-│   ├── Dockerfile.api            # API container definition
-│   └── Dockerfile.jupyter        # Jupyter container definition
-├── frontend/                     # Next.js frontend
-│   ├── app/                      # Next.js pages
-│   ├── components/               # React components
-│   ├── lib/                      # Utilities and API client
-│   ├── package.json              # Node dependencies
-│   └── README.md                 # Frontend documentation
-├── jupyter-notebooks/            # Persistent notebooks
-├── docker-compose.yml            # Multi-service orchestration
-├── Makefile                      # Server command shortcuts
-├── .env                          # Server configuration (gitignored)
-├── sample.env                    # Configuration template
-├── ARCHITECTURE.md               # Detailed architecture docs
-└── README.md                     # This file
-```
-
-## Features
-
-### Current Features
-
-**Frontend:**
-- Real-time connection status monitoring
-- File browser with directory navigation
-- File search with pattern/extension filtering
-- BAM file statistics viewer
-- Responsive design (mobile + desktop)
-
-**Backend API:**
-- `/` - Health check endpoint
-- `/api/files` - List files in directory
-- `/api/files/search` - Search files by pattern
-- `/api/bam/stats` - Get BAM file statistics
-- `/api/bam/coverage` - Get coverage data for regions
-
-**Jupyter:**
-- Interactive Python environment
-- Pre-installed bioinformatics tools (samtools, bcftools, mosdepth)
-- Python packages (pysam, biopython, pandas, matplotlib)
-- Direct access to VAST data
-
-### Planned Features
-- [ ] Coverage visualization charts
-- [ ] Multi-file comparison
-- [ ] VCF file analysis
-- [ ] Data export functionality
-- [ ] User authentication
-- [ ] Dark mode
-- [ ] File upload capabilities
-
-## API Documentation
-
-Once the backend is running, visit:
-- **Interactive API docs:** `http://server-ip:8000/docs`
-- **OpenAPI schema:** `http://server-ip:8000/openapi.json`
-
-## Troubleshooting
-
-### Frontend can't connect to backend
-
-**Problem:** Connection error in browser
-
-**Solutions:**
-1. Verify VPN is connected
-2. Check backend is running:
-   ```bash
-   curl http://server-ip:8000/
-   ```
-3. Verify `.env.local` has correct server IP
-4. Check firewall allows port 8000
-5. Restart frontend dev server
-
-### Backend can't access VAST data
-
-**Problem:** `data_path_exists: false` in health check
-
-**Solutions:**
-1. Verify VAST mount on server:
-   ```bash
-   ls /mnt/mmodi/sbx
-   ```
-2. Check `.env` has correct `LINUX_CLIENT_MOUNT` path
-3. Restart backend services:
-   ```bash
-   make stop
-   make start-backend
-   ```
-
-### Port already in use
-
-**Problem:** "port 8000 is already allocated"
-
-**Solutions:**
-1. Change port in `.env`:
-   ```bash
-   API_PORT=8001
-   ```
-2. Or stop conflicting service:
-   ```bash
-   docker ps
-   docker stop <container-id>
-   ```
-
-### Jupyter notebook can't access data
-
-**Problem:** Files not visible in Jupyter
-
-**Solution:** Data is mounted at `/data` in the container:
-```python
-# In Jupyter notebook
-import os
-os.listdir('/data')
-```
-
-## Security Notes
-
-**Current Setup (Development/Demo):**
-- ⚠️ No authentication on Jupyter or API
-- ⚠️ Ports exposed without TLS
-- ⚠️ Suitable for development/demos only
-
-**Production Hardening Checklist:**
-- [ ] Enable Jupyter token/password authentication
-- [ ] Add API authentication (JWT, API keys)
-- [ ] Use reverse proxy with TLS/HTTPS
-- [ ] Bind ports to `127.0.0.1` (use SSH tunnels for access)
-- [ ] Implement rate limiting
-- [ ] Add input validation and sanitization
-- [ ] Use Docker secrets for credentials
-- [ ] Regular security updates
-
-## Performance Optimization
-
-### VAST Storage Configuration
-
-The backend is optimized for VAST RDMA storage. If your server mount uses optimal settings:
-
-```bash
-# Example /etc/fstab entry
-vast-vip:/export /mnt/mmodi/sbx nfs vers=3,proto=rdma,nconnect=8,ro 0 0
-```
-
-Benefits:
-- **RDMA:** Low-latency direct memory access
-- **nconnect=8:** 8 parallel connections
-- **Multi-path:** Load balancing across VIP pool
-- **Result:** 20-50 GB/s throughput for large files
-
-## Multi-Deployment Pattern
-
-You can run multiple instances of this stack on the same server:
-
-```bash
-# Clone 1: NGS Analysis
-cd ~/ngs-analysis
-git clone <repo>
-# Edit .env: API_PORT=8000, JUPYTER_PORT=8890
-make start-backend
-
-# Clone 2: Variant Analysis
-cd ~/variant-analysis
-git clone <repo>
-# Edit .env: API_PORT=8001, JUPYTER_PORT=8891
-make start-backend
-```
-
-Each instance can:
-- Use the same VAST data mount
-- Share the same Docker network (for inter-container communication)
-- Run independently with unique ports
-
-## Documentation
-
-- **[ARCHITECTURE.md](ARCHITECTURE.md)** - Detailed architecture and design patterns
-- **[frontend/README.md](frontend/README.md)** - Frontend development guide
-- **API Documentation** - `http://server-ip:8000/docs` (when backend is running)
-
-## Tech Stack
-
-### Frontend
-- Next.js 14 (React framework)
-- TypeScript
-- Tailwind CSS + shadcn/ui components
-- Radix UI (accessible components)
-- Lucide React (icons)
-- Recharts (data visualization)
-
-### Backend
-- FastAPI (Python web framework)
-- Uvicorn (ASGI server)
-- Pydantic (data validation)
-- pysam (BAM file handling)
-- biopython
-
-### Infrastructure
-- Docker & Docker Compose
-- Jupyter Notebook
-- VAST Data RDMA storage
-
-## Contributing
-
-1. Create feature branch
-2. Make changes
-3. Test locally (frontend + backend)
-4. Submit pull request
-
-## License
-
-[Add your license here]
-
-## Support
-
-For issues or questions:
-1. Check documentation in `ARCHITECTURE.md`
-2. Review troubleshooting section above
-3. Check server logs: `make logs`
-4. Check frontend console (F12 in browser)
-5. Open GitHub issue
+**API Documentation**: Visit `http://server-ip:8000/docs` for interactive API docs.
 
 ---
 
-**Happy analyzing! 🧬**
+## Common Commands
+
+### Backend
+```bash
+make start-backend    # Start API and Jupyter
+make stop             # Stop all containers
+make logs             # View logs
+make build            # Rebuild containers
+make restart-backend  # Quick restart
+```
+
+### Frontend
+```bash
+npm run dev          # Development server
+npm run build        # Production build
+npm run start        # Run production build
+```
+
+### Docker
+```bash
+docker ps                      # List running containers
+docker logs vast-api           # View API logs
+docker exec -it vast-api bash  # Shell into container
+```
+
+---
+
+## Troubleshooting
+
+### Backend Issues
+
+**"VAST not configured":**
+- Check `backend/secrets.yaml` exists and has credentials
+- Verify `backend/config.yaml` has correct IP addresses
+- Restart: `make stop && make start-backend`
+
+**Can't access Jupyter:**
+- Get token: `docker logs vast-jupyter`
+- Access: `http://server-ip:8890/?token=<token>`
+
+### Frontend Issues
+
+**Can't connect to backend:**
+- Test backend: `curl http://server-ip:8000/`
+- Check `frontend/.env.local` has correct API_URL
+- Verify VPN is connected
+
+**Sidebar not showing:**
+- Check browser console (F12) for errors
+- Verify `npm install` completed
+- Clear cache and reload
+
+---
+
+## Configuration Files Reference
+
+### Backend Files
+
+| File | Purpose | Committed? |
+|------|---------|-----------|
+| `backend/config.yaml` | Non-sensitive config (IPs, ports) | ✅ Yes |
+| `backend/secrets.yaml` | Passwords and keys | ❌ No (gitignored) |
+| `backend/secrets.sample.yaml` | Template for secrets | ✅ Yes |
+| `backend/config.py` | YAML loader | ✅ Yes |
+| `backend/main.py` | API endpoints | ✅ Yes |
+
+### Frontend Files
+
+| File | Purpose | Committed? |
+|------|---------|-----------|
+| `frontend/.env.local` | API URL only | ❌ No (gitignored) |
+| `frontend/.env.local.example` | Template | ✅ Yes |
+
+### Docker Files
+
+| File | Purpose |
+|------|---------|
+| `.env` | Docker container settings (ports, names) |
+| `docker-compose.yml` | Container orchestration |
+
+---
+
+## Security Best Practices
+
+✅ **DO:**
+- Store credentials in `backend/secrets.yaml`
+- Use VPN for server access
+- Keep `secrets.yaml` gitignored
+- Review `.gitignore` before committing
+
+❌ **DON'T:**
+- Commit `secrets.yaml` to Git
+- Put credentials in frontend code
+- Expose backend API publicly
+- Use default passwords in production
+
+---
+
+## Development
+
+### Adding a New Page
+
+1. **Create page file:**
+   ```bash
+   mkdir -p frontend/app/vastpy/quotas
+   cp frontend/app/vastpy/views/page.tsx frontend/app/vastpy/quotas/page.tsx
+   ```
+
+2. **Update sidebar** (`frontend/lib/apps.ts`):
+   ```typescript
+   children: [
+     { id: 'vastpy-views', title: 'List Views', path: '/vastpy/views' },
+     { id: 'vastpy-quotas', title: 'Check Quotas', path: '/vastpy/quotas' },
+   ]
+   ```
+
+3. **Add backend endpoint** (`backend/main.py`):
+   ```python
+   @app.get("/api/vastpy/quotas")
+   async def list_quotas():
+       client = VASTClient(...)
+       return {"quotas": client.quotas.get()}
+   ```
+
+### Customizing UI
+
+- **Colors**: Edit `frontend/app/globals.css`
+- **Components**: Add with `npx shadcn@latest add <name>`
+- **Sidebar**: Modify `frontend/components/Sidebar.tsx`
+
+---
+
+## Production Deployment
+
+### Security Hardening
+
+1. **Enable HTTPS** - Use nginx reverse proxy with SSL
+2. **Add Authentication** - Implement JWT or OAuth
+3. **Restrict CORS** - Update allowed origins in `backend/main.py`
+4. **Firewall Rules** - Only allow VPN access
+5. **Secrets Management** - Use environment-specific secrets
+
+### Performance
+
+1. **Build Frontend** - Use `npm run build`
+2. **Scale Backend** - Run multiple containers with load balancer
+3. **Connection Pooling** - Configure Trino/S3 pools
+4. **CDN** - Serve static assets from CDN
+
+---
+
+## File Structure
+
+```
+vast-demo-stack/
+├── backend/
+│   ├── config.yaml              # Non-sensitive config
+│   ├── secrets.yaml             # Credentials (gitignored)
+│   ├── secrets.sample.yaml      # Template
+│   ├── config.py                # Config loader
+│   ├── main.py                  # API endpoints
+│   ├── requirements.txt         # Python dependencies
+│   ├── Dockerfile.api           # Backend container
+│   └── Dockerfile.jupyter       # Jupyter container
+├── frontend/
+│   ├── app/
+│   │   ├── page.tsx                  # Home page
+│   │   ├── vastpy/views/page.tsx     # VASTPY demo
+│   │   └── trino/catalog/page.tsx    # Trino demo
+│   ├── components/
+│   │   ├── Sidebar.tsx               # Navigation
+│   │   └── ClientLayout.tsx          # Layout
+│   ├── .env.local.example            # Frontend config template
+│   └── package.json                  # Dependencies
+├── jupyter-notebooks/
+│   └── VAST_Demo_Examples.ipynb      # Example notebook
+├── docker-compose.yml                # Container setup
+├── Makefile                          # Quick commands
+├── QUICKSTART.md                     # Detailed setup guide
+└── README.md                         # This file
+```
+
+---
+
+## Support
+
+- **Quick Start**: See [QUICKSTART.md](QUICKSTART.md)
+- **Backend Config**: See [backend/README.md](backend/README.md)
+- **API Docs**: Visit `http://server-ip:8000/docs`
+- **Logs**: Run `make logs`
+
+---
+
+## License
+
+MIT License - See LICENSE file for details
+
+---
+
+**Ready to deploy!** 🎉
+
+Follow [QUICKSTART.md](QUICKSTART.md) for complete setup instructions.
