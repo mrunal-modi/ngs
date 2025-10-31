@@ -4,8 +4,10 @@ frontend/.env.local
 frontend/.env.production.local
 frontend/.env.development.local
 
-# Secrets (YAML-based configuration following cosmos-labs pattern)
+# Configuration and Secrets (YAML-based configuration following cosmos-labs pattern)
+backend/config.yaml
 backend/secrets.yaml
+config.yaml
 secrets.yaml
 
 # Jupyter notebooks and outputs (user-generated content)

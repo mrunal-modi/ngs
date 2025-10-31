@@ -4,54 +4,57 @@ This backend uses YAML-based configuration following the **cosmos-labs** pattern
 
 ## Configuration Files
 
-### 1. `config.yaml` (Committed to Git)
-Non-sensitive configuration like IP addresses, ports, usernames, etc.
+### 1. `config.sample.yaml` (Committed to Git)
+Template for environment-specific configuration. Copy to `config.yaml` and update.
 
 ```yaml
 vast:
-  address: "192.168.1.100"
+  address: "172.200.204.100"
   user: "admin"
 
 s3:
-  endpoint: "https://192.168.1.100:9000"
+  endpoint: "http://172.200.204.100:80"
+  ssl_enabled: false
+  timeout: 50000
 
 trino:
   host: "localhost"
   port: 8080
 ```
 
-### 2. `secrets.yaml` (Gitignored - DO NOT COMMIT)
-Sensitive credentials like passwords and API keys.
+### 2. `config.yaml` (Gitignored - DO NOT COMMIT)
+Your actual environment configuration with real IP addresses.
+
+### 3. `secrets.sample.yaml` (Committed to Git)
+Template for credentials. Copy to `secrets.yaml` and fill in.
 
 ```yaml
 vast_password: "your-password"
-s3_access_key: "your-access-key"
-s3_secret_key: "your-secret-key"
+s3_access_key: "0TQEBZXURB7V5O1DZCR5"
+s3_secret_key: "JpAViusIeu5m7AnsjX1XrgQ2RfLDcuYwdITBiETL"
 ```
 
-### 3. `secrets.sample.yaml` (Committed to Git)
-Template for users to create their own `secrets.yaml`.
+### 4. `secrets.yaml` (Gitignored - DO NOT COMMIT)
+Your actual credentials with real passwords and keys.
 
 ## Setup Instructions
 
 ### First Time Setup
 
-1. **Copy the secrets template:**
+1. **Copy the config template:**
    ```bash
    cd backend
-   cp secrets.sample.yaml secrets.yaml
-   ```
-
-2. **Edit `secrets.yaml` with your credentials:**
-   ```bash
-   nano secrets.yaml
-   ```
-
-3. **Edit `config.yaml` if needed:**
-   ```bash
+   cp config.sample.yaml config.yaml
    nano config.yaml
    ```
-   Update IP addresses, ports, etc. to match your environment.
+   Update IP addresses, ports, S3 endpoint, etc. to match your environment.
+
+2. **Copy the secrets template:**
+   ```bash
+   cp secrets.sample.yaml secrets.yaml
+   nano secrets.yaml
+   ```
+   Fill in your VAST password and S3 credentials.
 
 4. **Start the backend:**
    ```bash

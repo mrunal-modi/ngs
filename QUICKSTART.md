@@ -53,43 +53,26 @@ git clone https://github.com/mrunal-modi/vast-demo-stack.git
 cd vast-demo-stack
 ```
 
-### 2. Configure VAST Credentials
+### 2. Create Configuration Files (Both Required)
 
 ```bash
 cd backend
 
-# Step 1: Copy secrets template
-cp secrets.sample.yaml secrets.yaml
-
-# Step 2: Edit with your credentials
-nano secrets.yaml
-```
-
-**Edit `secrets.yaml`:**
-```yaml
-# VAST Connection Secrets
-vast_password: "your-vast-password"
-
-# S3 Credentials for VAST Data Platform
-s3_access_key: "your-s3-access-key"
-s3_secret_key: "your-s3-secret-key"
-```
-
-### 3. Update Config for Your Environment (Required)
-
-```bash
-# Step 3: Edit config.yaml with your IP addresses
+# Step 1: Create config.yaml from template
+cp config.sample.yaml config.yaml
 nano config.yaml
 ```
 
-**Update these values to match your VAST environment:**
+**Update config.yaml with your VAST environment:**
 ```yaml
 vast:
-  address: "your-vast-vms-ip"        # Example: "10.0.1.50" (without https://)
-  user: "admin"                       # Your VAST admin username
+  address: "172.200.204.100"          # UPDATE: Your VAST VMS IP (without http://)
+  user: "admin"                       # UPDATE: Your VAST admin username
 
 s3:
-  endpoint: "https://your-vast-ip:9000"  # Example: "https://10.0.1.50:9000"
+  endpoint: "http://172.200.204.100:80"   # UPDATE: Your S3 endpoint (http or https)
+  ssl_enabled: false                      # Set true if using https://
+  timeout: 50000                          # Connection timeout (milliseconds)
 
 trino:
   host: "localhost"                   # Usually localhost if Trino in Docker
@@ -99,7 +82,25 @@ data:
   mount_path: "/mnt/your-path"        # Optional: Only if using NFS mount
 ```
 
-**Important:** Replace the example IP addresses with your actual VAST cluster IPs!
+### 3. Create Secrets File
+
+```bash
+# Step 2: Create secrets.yaml from template
+cp secrets.sample.yaml secrets.yaml
+nano secrets.yaml
+```
+
+**Edit `secrets.yaml` with your credentials:**
+```yaml
+# VAST Connection Secrets
+vast_password: "your-vast-password"
+
+# S3 Credentials for VAST Data Platform (from S3A config)
+s3_access_key: "0TQEBZXURB7V5O1DZCR5"              # Your S3 access key
+s3_secret_key: "JpAViusIeu5m7AnsjX1XrgQ2RfLDcuYwdITBiETL"  # Your S3 secret key
+```
+
+**Important:** Replace the example values with your actual VAST credentials!
 
 ### 4. Start Backend
 

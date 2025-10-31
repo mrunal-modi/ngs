@@ -29,6 +29,8 @@ class Config:
         self.VAST_S3_ENDPOINT = self._config.get("s3", {}).get("endpoint", "")
         self.VAST_S3_ACCESS_KEY = self._secrets.get("s3_access_key", "")
         self.VAST_S3_SECRET_KEY = self._secrets.get("s3_secret_key", "")
+        self.VAST_S3_SSL_ENABLED = self._config.get("s3", {}).get("ssl_enabled", True)
+        self.VAST_S3_TIMEOUT = self._config.get("s3", {}).get("timeout", 50000)  # milliseconds
 
         # Trino Connection
         self.TRINO_HOST = self._config.get("trino", {}).get("host", "localhost")
