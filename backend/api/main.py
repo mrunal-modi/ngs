@@ -250,37 +250,67 @@ async def get_bam_coverage(
 
 # Demo endpoints for VASTPY and Trino
 @app.get("/api/vastpy/views")
-async def get_vastpy_views():
+async def get_vastpy_views(
+    page: int = Query(1, ge=1, description="Page number"),
+    page_size: int = Query(20, ge=1, le=100, description="Items per page"),
+    search: str = Query("", description="Search term for name or path"),
+    protocol: str = Query("", description="Filter by protocol (NFS, S3, SMB)")
+):
     """
-    Get VAST storage views (mock data for demo)
+    Get VAST storage views with pagination and filtering (mock data for demo)
 
     In production, this would use vastpy:
     from vastpy import VASTClient
     client = VASTClient(user='...', password='...', address='...')
     views = client.views.get()
     """
-    # Mock data for demo
-    return {
-        "views": [
-            {
-                "name": "genomics-data",
-                "path": "/genomics",
-                "size": 5497558138880,  # ~5TB
-                "protocol": "NFS"
-            },
-            {
-                "name": "imaging-data",
-                "path": "/imaging",
-                "size": 10995116277760,  # ~10TB
-                "protocol": "S3"
-            },
-            {
-                "name": "backup-data",
-                "path": "/backups",
-                "size": 2199023255552,  # ~2TB
-                "protocol": "SMB"
-            },
+    # Generate mock data (50 views for demonstration)
+    all_views = []
+    protocols = ["NFS", "S3", "SMB", "NFS+S3"]
+    view_types = ["genomics", "imaging", "backup", "analytics", "ml-training", "archive", "scratch", "home", "projects", "datasets"]
+
+    for i in range(50):
+        view_name = f"{view_types[i % len(view_types)]}-{i+1:03d}"
+        all_views.append({
+            "id": i + 1,
+            "name": view_name,
+            "path": f"/{view_types[i % len(view_types)]}/{view_name}",
+            "size": (i + 1) * 1099511627776,  # Incrementing TB sizes
+            "protocol": protocols[i % len(protocols)],
+            "created": f"2024-{(i % 12) + 1:02d}-{(i % 28) + 1:02d}",
+            "quota_gb": (i + 1) * 1000,
+            "policy": f"policy_{(i % 5) + 1}"
+        })
+
+    # Apply filters
+    filtered_views = all_views
+
+    # Search filter
+    if search:
+        search_lower = search.lower()
+        filtered_views = [
+            v for v in filtered_views
+            if search_lower in v["name"].lower() or search_lower in v["path"].lower()
         ]
+
+    # Protocol filter
+    if protocol:
+        filtered_views = [v for v in filtered_views if v["protocol"] == protocol]
+
+    # Pagination
+    total = len(filtered_views)
+    start_idx = (page - 1) * page_size
+    end_idx = start_idx + page_size
+    paginated_views = filtered_views[start_idx:end_idx]
+
+    return {
+        "views": paginated_views,
+        "pagination": {
+            "page": page,
+            "page_size": page_size,
+            "total": total,
+            "total_pages": (total + page_size - 1) // page_size
+        }
     }
 
 @app.get("/api/trino/catalogs")
