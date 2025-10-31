@@ -83,7 +83,8 @@ services:
     volumes:
       # IMPORTANT: Notebook storage uses NFS mount for multiprotocol access (NFS write + S3 read)
       # Set JUPYTER_WORKSPACE_PATH in backend/.env to match jupyter.workspace_path in config.yaml
-      - ${JUPYTER_WORKSPACE_PATH:-./jupyter-notebooks}:/workspace
+      # Mount to /home/jovyan/work so CHOWN_HOME can fix permissions automatically
+      - ${JUPYTER_WORKSPACE_PATH:-./jupyter-notebooks}:/home/jovyan/work
       - ./backend/config.yaml:/etc/vast/config.yaml:ro      # Config (outside workspace)
       - ./backend/secrets.yaml:/etc/vast/secrets.yaml:ro    # Secrets (outside workspace)
     networks:
