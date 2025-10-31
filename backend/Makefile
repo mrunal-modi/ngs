@@ -1,4 +1,4 @@
-.PHONY: help start start-backend start-jupyter start-all stop restart logs build clean cleanup status shell shell-api shell-jupyter exec config-check run rebuild
+.PHONY: help start start-backend start-jupyter start-all stop restart logs build clean cleanup status shell shell-api shell-jupyter exec config-check run rebuild mount-nfs umount-nfs fix-mounts diagnose clean-nfs
 
 # Load environment variables from .env file
 ifneq (,$(wildcard ./.env))
@@ -31,9 +31,15 @@ help:
 	@echo "  make restart          - Restart all services"
 	@echo "  make logs             - View service logs"
 	@echo "  make build            - Build/rebuild Docker images"
-	@echo "  make clean            - Stop and remove containers"
+	@echo "  make clean            - Stop and remove all containers"
 	@echo "  make cleanup          - Full cleanup (containers, images, volumes)"
 	@echo "  make status           - Show container status"
+	@echo ""
+	@echo "  NFS MANAGEMENT:"
+	@echo "  make mount-nfs        - Mount VAST NFS for Jupyter notebooks"
+	@echo "  make umount-nfs       - Unmount VAST NFS"
+	@echo "  make fix-mounts       - Fix Jupyter mount issues (troubleshooting)"
+	@echo "  make diagnose         - Diagnose configuration problems"
 	@echo ""
 	@echo "  DEBUGGING:"
 	@echo "  make shell-api        - Open shell in API container"
@@ -42,7 +48,7 @@ help:
 	@echo "  make config-check     - Verify configuration"
 	@echo ""
 	@echo "  FRONTEND (run locally on your laptop):"
-	@echo "  cd frontend && npm install && npm run dev"
+	@echo "  cd ../frontend && npm install && npm run dev"
 
 # Verify configuration files exist (auto-copy from .sample if missing)
 config-check:
@@ -156,9 +162,13 @@ logs:
 build:
 	docker-compose --profile all build --no-cache
 
-# Stop and remove containers
+# Stop and remove containers (includes force cleanup for old container names)
 clean:
-	docker-compose --profile all down
+	@echo "Stopping and removing containers..."
+	@docker stop vast-api vast-jupyter 2>/dev/null || true
+	@docker rm vast-api vast-jupyter 2>/dev/null || true
+	@docker-compose --profile all down 2>/dev/null || true
+	@echo "✓ Cleanup complete"
 
 # Full cleanup: containers, images, and volumes
 cleanup:
