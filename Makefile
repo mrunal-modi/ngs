@@ -1,4 +1,4 @@
-.PHONY: help start start-backend start-jupyter start-all stop restart logs build clean cleanup status shell shell-api shell-jupyter exec config-check check-nfs-mount auto-mount-nfs run rebuild mount-nfs umount-nfs fix-mounts diagnose clean-nfs
+.PHONY: help start start-backend start-jupyter start-all stop restart logs build clean cleanup status shell shell-api shell-jupyter exec config-check check-nfs-mount auto-mount-nfs run rebuild mount-nfs umount-nfs fix-mounts fix-nfs-permissions setup-examples diagnose clean-nfs
 
 # Load environment variables from backend/.env file
 ifneq (,$(wildcard ./backend/.env))
@@ -46,10 +46,12 @@ help:
 	@echo "  make status           - Show container status"
 	@echo ""
 	@echo "  NFS MANAGEMENT:"
-	@echo "  make mount-nfs        - Mount VAST NFS for Jupyter notebooks"
-	@echo "  make umount-nfs       - Unmount VAST NFS"
-	@echo "  make fix-mounts       - Fix Jupyter mount issues (troubleshooting)"
-	@echo "  make diagnose         - Diagnose configuration problems"
+	@echo "  make mount-nfs           - Mount VAST NFS for Jupyter notebooks"
+	@echo "  make umount-nfs          - Unmount VAST NFS"
+	@echo "  make fix-nfs-permissions - Fix NFS ownership to match Jupyter container user"
+	@echo "  make setup-examples      - Copy example notebooks to NFS workspace"
+	@echo "  make fix-mounts          - Fix Jupyter mount issues (troubleshooting)"
+	@echo "  make diagnose            - Diagnose configuration problems"
 	@echo ""
 	@echo "  DEBUGGING:"
 	@echo "  make shell-api        - Open shell in API container"
@@ -239,6 +241,19 @@ exec:
 	fi
 	@docker exec -it $(CONTAINER_NAME) $(CMD)
 
+# Fix NFS mount permissions to match Jupyter container user
+fix-nfs-permissions:
+	@if [ ! -z "$(JUPYTER_WORKSPACE_PATH)" ] && [ "$(JUPYTER_WORKSPACE_PATH)" != "./jupyter-notebooks" ]; then \
+		if [ -d "$(JUPYTER_WORKSPACE_PATH)" ]; then \
+			echo ""; \
+			echo "=== Fixing NFS permissions ==="; \
+			echo "Setting ownership to $(JUPYTER_UID):$(JUPYTER_GID) on $(JUPYTER_WORKSPACE_PATH)"; \
+			sudo chown -R $(JUPYTER_UID):$(JUPYTER_GID) "$(JUPYTER_WORKSPACE_PATH)" && \
+			echo "✓ Permissions fixed" || \
+			echo "⚠️  Failed to fix permissions - you may need to run manually: sudo chown -R $(JUPYTER_UID):$(JUPYTER_GID) $(JUPYTER_WORKSPACE_PATH)"; \
+		fi; \
+	fi
+
 # Copy example notebooks to workspace if they don't exist
 setup-examples:
 	@if [ ! -z "$(JUPYTER_WORKSPACE_PATH)" ] && [ "$(JUPYTER_WORKSPACE_PATH)" != "./jupyter-notebooks" ]; then \
@@ -254,7 +269,7 @@ setup-examples:
 	fi
 
 # Quick run: rebuild and start (recommended after git pull)
-run: config-check auto-mount-nfs
+run: config-check auto-mount-nfs fix-nfs-permissions
 	@echo "=== Rebuilding and starting services ==="
 	docker-compose --profile backend build
 	docker-compose --profile backend up -d
