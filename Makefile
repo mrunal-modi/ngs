@@ -61,41 +61,40 @@ help:
 	@echo ""
 	@echo "  NOTE: Frontend is included in 'make run' and accessible via nginx gateway"
 
-# Reset configuration from samples (always overwrite .env and config.yaml)
+# Verify configuration files exist (auto-copy from .sample if missing)
 config-check:
-	@echo "=== Resetting configuration from samples ==="
-	@# Always copy .env from sample (gets latest structure after git pull)
-	@if [ -f backend/sample.env ]; then \
-		cp backend/sample.env backend/.env; \
-		echo "✓ backend/.env reset from backend/sample.env"; \
-		echo "  Update JUPYTER_WORKSPACE_PATH and JUPYTER_UID/GID as needed"; \
-	else \
-		echo "ERROR: backend/sample.env not found!"; \
-		exit 1; \
+	@if [ ! -f backend/.env ]; then \
+		if [ -f backend/sample.env ]; then \
+			echo "⚠️  backend/.env not found, copying from backend/sample.env..."; \
+			cp backend/sample.env backend/.env; \
+			echo "⚠️  IMPORTANT: Edit backend/.env with your configuration before continuing!"; \
+			echo "   Press Ctrl+C to cancel, or Enter to continue with sample values..."; \
+			read dummy; \
+		else \
+			echo "ERROR: backend/.env and backend/sample.env not found!"; \
+			exit 1; \
+		fi; \
 	fi
-	@# Always copy config.yaml from sample (gets latest structure after git pull)
-	@if [ -f backend/config.sample.yaml ]; then \
-		cp backend/config.sample.yaml backend/config.yaml; \
-		echo "✓ backend/config.yaml reset from backend/config.sample.yaml"; \
-		echo "  Update NFS and Jupyter settings for your environment"; \
-	else \
-		echo "ERROR: backend/config.sample.yaml not found!"; \
-		exit 1; \
+	@if [ ! -f backend/config.yaml ]; then \
+		if [ -f backend/config.sample.yaml ]; then \
+			echo "⚠️  backend/config.yaml not found, copying from backend/config.sample.yaml..."; \
+			cp backend/config.sample.yaml backend/config.yaml; \
+			echo "⚠️  IMPORTANT: Edit backend/config.yaml with your VAST environment!"; \
+		else \
+			echo "ERROR: backend/config.sample.yaml not found!"; \
+			exit 1; \
+		fi; \
 	fi
-	@# Only create secrets.yaml if missing (never overwrite credentials)
 	@if [ ! -f backend/secrets.yaml ]; then \
 		if [ -f backend/secrets.sample.yaml ]; then \
+			echo "⚠️  backend/secrets.yaml not found, copying from backend/secrets.sample.yaml..."; \
 			cp backend/secrets.sample.yaml backend/secrets.yaml; \
-			echo "⚠️  backend/secrets.yaml created from sample"; \
-			echo "  IMPORTANT: Edit backend/secrets.yaml with your credentials!"; \
+			echo "⚠️  IMPORTANT: Edit backend/secrets.yaml with your credentials!"; \
 		else \
 			echo "ERROR: backend/secrets.sample.yaml not found!"; \
 			exit 1; \
 		fi; \
-	else \
-		echo "✓ backend/secrets.yaml already exists (not overwritten)"; \
 	fi
-	@echo ""
 	@echo "✓ Configuration files ready"
 	@echo "  Nginx Gateway: $(NGINX_CONTAINER_NAME) (port $(API_GATEWAY_PORT))"
 	@echo "  VASTPY Service: $(VASTPY_CONTAINER_NAME) (port $(VASTPY_PORT))"
