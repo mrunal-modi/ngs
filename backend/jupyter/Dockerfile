@@ -20,12 +20,15 @@ ARG MOSDEPTH_VERSION=0.3.7
 RUN wget -q https://github.com/brentp/mosdepth/releases/download/v${MOSDEPTH_VERSION}/mosdepth && \
     chmod +x mosdepth && mv mosdepth /usr/local/bin/
 
-# Install Python packages for analysis and plotting, including pysam
-RUN pip install --no-cache-dir \
-    numpy pandas matplotlib seaborn jupyter pysam biopython scikit-bio plotly
+# Copy requirements and install Python packages
+COPY requirements.txt /tmp/requirements.txt
+RUN pip install --no-cache-dir -r /tmp/requirements.txt
 
-# Create workspace and genome-reports directories with correct permissions
-RUN mkdir -p /workspace/genome-reports && \
+# Copy config loader
+COPY config.py /workspace/config.py
+
+# Create workspace directories with correct permissions
+RUN mkdir -p /workspace && \
     chown -R jovyan:users /workspace
 
 # Switch back to notebook user

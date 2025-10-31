@@ -6,8 +6,6 @@ Modern web application for data analysis with VAST storage systems. Features dyn
 
 ## Quick Start
 
-**TL;DR**: See [QUICKSTART.md](QUICKSTART.md) for a complete step-by-step guide.
-
 ```bash
 # Clone
 git clone https://github.com/mrunal-modi/vast-demo-stack.git
@@ -437,19 +435,58 @@ docker exec -it vast-api bash  # Shell into container
 
 ---
 
+## Microservices Architecture
+
+The backend is organized into self-contained service subfolders, making it easy to:
+- **Copy and create new services** - Each subfolder is independent
+- **Scale services independently** - Run multiple instances of any service
+- **Maintain service-specific dependencies** - Each has its own requirements.txt
+
+**Shared Configuration**: Config templates (`config.sample.yaml`, `secrets.sample.yaml`) are stored in `backend/` root and mounted into containers at runtime. Each service has its own copy of `config.py` to load these shared configs.
+
+**Creating a New Service**:
+```bash
+# Copy an existing service as a template
+cp -r backend/api backend/myservice
+
+# Customize the service
+cd backend/myservice
+# Edit Dockerfile, main.py, requirements.txt as needed
+
+# Add to docker-compose.yml
+# services:
+#   myservice:
+#     build:
+#       context: ./backend/myservice
+#       dockerfile: Dockerfile
+#     volumes:
+#       - ./backend/config.yaml:/app/config.yaml:ro
+#       - ./backend/secrets.yaml:/app/secrets.yaml:ro
+```
+
+---
+
 ## File Structure
 
 ```
 vast-demo-stack/
 ├── backend/
-│   ├── config.yaml              # Non-sensitive config
-│   ├── secrets.yaml             # Credentials (gitignored)
-│   ├── secrets.sample.yaml      # Template
-│   ├── config.py                # Config loader
-│   ├── main.py                  # API endpoints
-│   ├── requirements.txt         # Python dependencies
-│   ├── Dockerfile.api           # Backend container
-│   └── Dockerfile.jupyter       # Jupyter container
+│   ├── config.yaml              # Non-sensitive config (gitignored, create from sample)
+│   ├── secrets.yaml             # Credentials (gitignored, create from sample)
+│   ├── config.sample.yaml       # Config template (committed)
+│   ├── secrets.sample.yaml      # Secrets template (committed)
+│   │
+│   ├── api/                     # Self-contained API service
+│   │   ├── Dockerfile           # API container definition
+│   │   ├── main.py              # API endpoints
+│   │   ├── config.py            # Config loader (copy)
+│   │   └── requirements.txt     # API dependencies
+│   │
+│   └── jupyter/                 # Self-contained Jupyter service
+│       ├── Dockerfile           # Jupyter container definition
+│       ├── config.py            # Config loader (copy)
+│       └── requirements.txt     # Jupyter dependencies
+│
 ├── frontend/
 │   ├── app/
 │   │   ├── page.tsx                  # Home page
@@ -462,9 +499,8 @@ vast-demo-stack/
 │   └── package.json                  # Dependencies
 ├── jupyter-notebooks/
 │   └── VAST_Demo_Examples.ipynb      # Example notebook
-├── docker-compose.yml                # Container setup
+├── docker-compose.yml                # Container orchestration
 ├── Makefile                          # Quick commands
-├── QUICKSTART.md                     # Detailed setup guide
 └── README.md                         # This file
 ```
 
@@ -472,10 +508,9 @@ vast-demo-stack/
 
 ## Support
 
-- **Quick Start**: See [QUICKSTART.md](QUICKSTART.md)
-- **Backend Config**: See [backend/README.md](backend/README.md)
 - **API Docs**: Visit `http://server-ip:8000/docs`
 - **Logs**: Run `make logs`
+- **Issues**: Report at `https://github.com/mrunal-modi/vast-demo-stack/issues`
 
 ---
 
@@ -485,6 +520,4 @@ MIT License - See LICENSE file for details
 
 ---
 
-**Ready to deploy!** 🎉
-
-Follow [QUICKSTART.md](QUICKSTART.md) for complete setup instructions.
+**Ready to deploy!** Follow the setup instructions above to get started.

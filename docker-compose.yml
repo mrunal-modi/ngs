@@ -4,8 +4,8 @@ services:
   # Backend API Service (FastAPI)
   api:
     build:
-      context: ./backend
-      dockerfile: Dockerfile.api
+      context: ./backend/api
+      dockerfile: Dockerfile
     container_name: ${CONTAINER_NAME:-vast-api}
     restart: unless-stopped
     ports:
@@ -22,8 +22,8 @@ services:
   # Jupyter Notebook Service
   jupyter:
     build:
-      context: ./backend
-      dockerfile: Dockerfile.jupyter
+      context: ./backend/jupyter
+      dockerfile: Dockerfile
     container_name: ${JUPYTER_CONTAINER_NAME:-vast-jupyter}
     restart: unless-stopped
     ports:

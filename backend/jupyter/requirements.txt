@@ -1,0 +1,20 @@
+# Jupyter and data science libraries
+numpy
+pandas
+matplotlib
+seaborn
+jupyter
+plotly
+
+# VAST libraries
+vastpy>=0.3.17
+trino>=0.328.0
+boto3>=1.34.0
+
+# Bioinformatics libraries
+pysam
+biopython
+scikit-bio
+
+# Configuration
+pyyaml>=6.0
