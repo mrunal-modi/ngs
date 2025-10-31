@@ -105,6 +105,13 @@ config-check:
 			echo ""; \
 			exit 1; \
 		fi; \
+		if [ -d ./jupyter-notebooks ]; then \
+			echo ""; \
+			echo "⚠️  WARNING: Local ./jupyter-notebooks directory exists!"; \
+			echo "   This should NOT exist when using NFS mount."; \
+			echo "   Run './scripts/fix-jupyter-mounts.sh' to clean up."; \
+			echo ""; \
+		fi; \
 	else \
 		echo ""; \
 		echo "ℹ️  NFS mount not configured (using local ./jupyter-notebooks)"; \

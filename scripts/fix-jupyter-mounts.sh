@@ -1,6 +1,16 @@
 #!/bin/bash
 # Fix script for Jupyter config files visibility issue
-
+#
+# USE THIS SCRIPT WHEN:
+# 1. Initial setup - First time configuring NFS mount
+# 2. Config files appear in Jupyter Lab (they shouldn't!)
+# 3. Switching from local storage to NFS mount
+# 4. After accidentally creating ./jupyter-notebooks directory
+#
+# NORMAL USAGE (after setup):
+# - Just use: make run, make stop, make rebuild
+# - Makefile will warn if issues are detected
+#
 set -e
 
 GREEN='\033[0;32m'
@@ -34,28 +44,30 @@ echo -e "${GREEN}✓ NFS_MOUNT_PATH configured${NC}"
 grep NFS_MOUNT_PATH .env
 echo ""
 
-# Step 2: Check local jupyter-notebooks directory
+# Step 2: Remove local jupyter-notebooks directory (we use NFS mount instead)
 echo "Step 2: Checking local ./jupyter-notebooks directory..."
 if [ -d ./jupyter-notebooks ]; then
-    echo "Contents of ./jupyter-notebooks:"
+    echo -e "${YELLOW}Found local ./jupyter-notebooks directory${NC}"
+    echo "Contents:"
     ls -la ./jupyter-notebooks/
-
-    if [ -f ./jupyter-notebooks/config.yaml ] || [ -f ./jupyter-notebooks/secrets.yaml ]; then
-        echo -e "${RED}Found config files in local directory!${NC}"
-        echo ""
-        read -p "Remove config.yaml and secrets.yaml from ./jupyter-notebooks? (y/N) " -n 1 -r
-        echo
-        if [[ $REPLY =~ ^[Yy]$ ]]; then
-            rm -f ./jupyter-notebooks/config.yaml
-            rm -f ./jupyter-notebooks/secrets.yaml
-            rm -f ./jupyter-notebooks/config.py
-            echo -e "${GREEN}✓ Removed config files${NC}"
+    echo ""
+    echo -e "${YELLOW}This directory should NOT exist - notebooks are stored on NFS mount.${NC}"
+    echo "Multiprotocol architecture: NFS mount = S3 bucket (same data)"
+    echo ""
+    read -p "Remove entire ./jupyter-notebooks directory? (y/N) " -n 1 -r
+    echo
+    if [[ $REPLY =~ ^[Yy]$ ]]; then
+        # Try without sudo first
+        if rm -rf ./jupyter-notebooks 2>/dev/null; then
+            echo -e "${GREEN}✓ Removed local directory${NC}"
+        else
+            echo -e "${YELLOW}Need sudo to remove files owned by root...${NC}"
+            sudo rm -rf ./jupyter-notebooks
+            echo -e "${GREEN}✓ Removed local directory (with sudo)${NC}"
         fi
-    else
-        echo -e "${GREEN}✓ No config files in local directory${NC}"
     fi
 else
-    echo -e "${GREEN}✓ Local jupyter-notebooks directory doesn't exist (good - using NFS)${NC}"
+    echo -e "${GREEN}✓ Local jupyter-notebooks directory doesn't exist (correct - using NFS)${NC}"
 fi
 echo ""
 

@@ -15,7 +15,8 @@ secrets.yaml
 # backend/config.yaml.sample (committed)
 # backend/secrets.yaml.sample (committed)
 
-# Jupyter notebooks and outputs (user-generated content)
+# Jupyter notebooks directory (should NOT exist locally - use NFS mount instead!)
+# Notebooks are stored on VAST NFS mount for multiprotocol access (NFS + S3)
 jupyter-notebooks/
 
 # Docker volumes and caches
