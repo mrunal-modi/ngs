@@ -42,5 +42,6 @@ WORKDIR /workspace
 # Expose notebook port
 EXPOSE 8888
 
-# Start notebook with no token (demo-friendly)
-CMD ["start-notebook.sh", "--NotebookApp.token=''", "--NotebookApp.password=''"]
+# Start JupyterLab with no token (demo-friendly)
+# Use ServerApp instead of NotebookApp for JupyterLab
+CMD ["start-notebook.sh", "--ServerApp.token=''", "--ServerApp.password=''"]
