@@ -71,10 +71,13 @@ services:
       dockerfile: Dockerfile
     container_name: ${JUPYTER_CONTAINER_NAME:-vast-jupyter}
     restart: unless-stopped
+    user: "${JUPYTER_UID:-1001}:${JUPYTER_GID:-100}"  # Match NFS mount ownership
     ports:
       - "${JUPYTER_PORT:-8888}:8888"           # Access Jupyter at http://<server-ip>:8888
     environment:
       - JUPYTER_ENABLE_LAB=yes                 # Enable JupyterLab interface
+      - NB_UID=${JUPYTER_UID:-1001}
+      - NB_GID=${JUPYTER_GID:-100}
     volumes:
       # IMPORTANT: Notebook storage uses NFS mount for multiprotocol access (NFS write + S3 read)
       # Set JUPYTER_WORKSPACE_PATH in backend/.env to match jupyter.workspace_path in config.yaml

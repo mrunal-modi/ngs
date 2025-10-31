@@ -246,8 +246,9 @@ setup-examples:
 			if [ ! -f "$(JUPYTER_WORKSPACE_PATH)/00-setup-example.ipynb" ]; then \
 				echo ""; \
 				echo "=== Copying example notebooks to workspace ==="; \
-				docker cp $(JUPYTER_CONTAINER_NAME):/home/jovyan/examples/. "$(JUPYTER_WORKSPACE_PATH)/" 2>/dev/null || \
-				echo "ℹ️  Will copy examples after Jupyter container starts"; \
+				docker exec $(JUPYTER_CONTAINER_NAME) cp -r /home/jovyan/examples/. /workspace/ 2>/dev/null && \
+				echo "✓ Example notebooks copied to workspace" || \
+				echo "ℹ️  Could not copy examples - check permissions on $(JUPYTER_WORKSPACE_PATH)"; \
 			fi; \
 		fi; \
 	fi
