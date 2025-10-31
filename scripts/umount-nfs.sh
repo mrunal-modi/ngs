@@ -13,15 +13,20 @@
 
 set -e
 
-# Load environment from backend/.env if it exists
-if [ -f "backend/.env" ]; then
-    set -a
-    source <(grep -v '^#' backend/.env | grep -v '^$' | sed 's/#.*//')
-    set +a
+# Simple YAML parser function
+parse_yaml() {
+    local file=$1
+    local key=$2
+    grep "^[[:space:]]*${key}:" "$file" | head -n 1 | sed 's/^[[:space:]]*[^:]*:[[:space:]]*//' | sed 's/[[:space:]]*#.*//' | tr -d '"' | tr -d "'"
+}
+
+# Load configuration from config.yaml
+if [ -f "backend/config.yaml" ]; then
+    MOUNT_PATH=$(parse_yaml "backend/config.yaml" "workspace_path")
 fi
 
 # Configuration with defaults
-MOUNT_PATH="${JUPYTER_WORKSPACE_PATH:-/mnt/mmodi/jupyter-notebooks}"
+MOUNT_PATH="${MOUNT_PATH:-/mnt/mmodi/jupyter-notebooks}"
 
 echo ""
 echo "=== Unmounting NFS ==="

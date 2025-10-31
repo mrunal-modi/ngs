@@ -24,29 +24,17 @@ parse_yaml() {
     grep "^[[:space:]]*${key}:" "$file" | head -n 1 | sed 's/^[[:space:]]*[^:]*:[[:space:]]*//' | sed 's/[[:space:]]*#.*//' | tr -d '"' | tr -d "'"
 }
 
-# Load environment from backend/.env if it exists
-if [ -f "backend/.env" ]; then
-    set -a
-    source <(grep -v '^#' backend/.env | grep -v '^$' | sed 's/#.*//')
-    set +a
-fi
-
 # Load NFS configuration from config.yaml if it exists
 if [ -f "backend/config.yaml" ]; then
     # Extract NFS configuration from nfs section
-    if [ -z "$NFS_SERVER" ]; then
-        NFS_SERVER=$(parse_yaml "backend/config.yaml" "server")
-    fi
-    if [ -z "$NFS_EXPORT" ]; then
-        NFS_EXPORT=$(parse_yaml "backend/config.yaml" "export_path")
-    fi
-    if [ -z "$NFS_OPTIONS" ]; then
-        NFS_OPTIONS=$(parse_yaml "backend/config.yaml" "mount_options")
-    fi
+    NFS_SERVER=$(parse_yaml "backend/config.yaml" "server")
+    NFS_EXPORT=$(parse_yaml "backend/config.yaml" "export_path")
+    NFS_OPTIONS=$(parse_yaml "backend/config.yaml" "mount_options")
+    MOUNT_PATH=$(parse_yaml "backend/config.yaml" "workspace_path")
 fi
 
 # Configuration with defaults (only used if not in config.yaml)
-MOUNT_PATH="${JUPYTER_WORKSPACE_PATH:-/mnt/mmodi/jupyter-notebooks}"
+MOUNT_PATH="${MOUNT_PATH:-/mnt/mmodi/jupyter-notebooks}"
 NFS_SERVER="${NFS_SERVER:-172.200.204.100}"
 NFS_EXPORT="${NFS_EXPORT:-/mmodi/jupyter-notebooks}"
 NFS_OPTIONS="${NFS_OPTIONS:-vers=3,nconnect=32,remoteports=172.200.204.100-172.200.204.110,spread_reads,spread_writes,rdma}"

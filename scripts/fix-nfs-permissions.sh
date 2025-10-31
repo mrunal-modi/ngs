@@ -16,17 +16,35 @@
 
 set -e
 
-# Load environment from backend/.env if it exists
-if [ -f "backend/.env" ]; then
-    set -a
-    source <(grep -v '^#' backend/.env | grep -v '^$' | sed 's/#.*//')
-    set +a
+# Simple YAML parser function
+parse_yaml() {
+    local file=$1
+    local key=$2
+    grep "^[[:space:]]*${key}:" "$file" | head -n 1 | sed 's/^[[:space:]]*[^:]*:[[:space:]]*//' | sed 's/[[:space:]]*#.*//' | tr -d '"' | tr -d "'"
+}
+
+# Load configuration from config.yaml
+if [ -f "backend/config.yaml" ]; then
+    WORKSPACE_PATH=$(parse_yaml "backend/config.yaml" "workspace_path")
 fi
 
-# Configuration with defaults
-WORKSPACE_PATH="${JUPYTER_WORKSPACE_PATH:-./jupyter-notebooks}"
-TARGET_UID="${JUPYTER_UID:-1001}"
-TARGET_GID="${JUPYTER_GID:-100}"
+# Fallback to defaults if not in config
+WORKSPACE_PATH="${WORKSPACE_PATH:-./jupyter-notebooks}"
+
+# Auto-detect UID/GID from NFS mount if it exists
+if [ -d "$WORKSPACE_PATH" ] && [ "$WORKSPACE_PATH" != "./jupyter-notebooks" ]; then
+    # Get current ownership of NFS mount
+    CURRENT_UID=$(stat -c '%u' "$WORKSPACE_PATH" 2>/dev/null || stat -f '%u' "$WORKSPACE_PATH" 2>/dev/null || echo "1001")
+    CURRENT_GID=$(stat -c '%g' "$WORKSPACE_PATH" 2>/dev/null || stat -f '%g' "$WORKSPACE_PATH" 2>/dev/null || echo "100")
+
+    # Use current ownership as target (NFS is already owned by the right user)
+    TARGET_UID="$CURRENT_UID"
+    TARGET_GID="$CURRENT_GID"
+else
+    # Default for local development
+    TARGET_UID="1001"
+    TARGET_GID="100"
+fi
 
 # Skip if using local directory
 if [ "$WORKSPACE_PATH" = "./jupyter-notebooks" ]; then
