@@ -4,11 +4,16 @@ frontend/.env.local
 frontend/.env.production.local
 frontend/.env.development.local
 
-# Configuration and Secrets (YAML-based configuration following cosmos-labs pattern)
+# Configuration and Secrets (YAML-based configuration)
+# Only gitignore files WITHOUT .sample suffix
 backend/config.yaml
 backend/secrets.yaml
 config.yaml
 secrets.yaml
+
+# Commit the .sample versions as templates
+# backend/config.yaml.sample (committed)
+# backend/secrets.yaml.sample (committed)
 
 # Jupyter notebooks and outputs (user-generated content)
 jupyter-notebooks/

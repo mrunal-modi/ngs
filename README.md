@@ -11,16 +11,15 @@ Modern web application for data analysis with VAST storage systems. Features dyn
 git clone https://github.com/mrunal-modi/vast-demo-stack.git
 cd vast-demo-stack
 
-# Configure backend (edit with your environment and credentials)
-cd backend
-cp config.sample.yaml config.yaml
-nano config.yaml  # Update IPs and endpoints
-cp secrets.sample.yaml secrets.yaml
-nano secrets.yaml  # Add passwords and keys
+# First run - auto-copies config templates
+make run
 
-# Start backend
-cd ..
-make start-backend
+# Edit auto-created configs with your settings
+nano backend/config.yaml   # Update IPs and endpoints
+nano backend/secrets.yaml  # Add passwords and keys
+
+# Run again with your settings
+make run
 
 # Start frontend (on your laptop)
 cd frontend
@@ -104,7 +103,7 @@ Your Laptop                          Server (via VPN)
 
 **Both files must be created from templates and configured for your environment!**
 
-**`backend/config.yaml`** (Gitignored - create from config.sample.yaml):
+**`backend/config.yaml`** (Gitignored - create from config.yaml.sample):
 ```yaml
 vast:
   address: "172.200.204.100"  # UPDATE: Your VAST VMS IP (without http://)
@@ -120,7 +119,7 @@ trino:
   port: 8080
 ```
 
-**`backend/secrets.yaml`** (Gitignored - create from secrets.sample.yaml):
+**`backend/secrets.yaml`** (Gitignored - create from secrets.yaml.sample):
 ```yaml
 # VAST credentials
 vast_password: "your-password"        # UPDATE: Your actual VAST password
@@ -169,50 +168,42 @@ git clone https://github.com/mrunal-modi/vast-demo-stack.git
 cd vast-demo-stack
 ```
 
-**Configure backend (both files required):**
+**Run backend (auto-copies config templates on first run):**
 ```bash
-cd backend
-
-# Step 1: Create config.yaml from template
-cp config.sample.yaml config.yaml
-nano config.yaml
+make run
 ```
 
-Update config.yaml with your VAST environment:
+On first run, this will auto-create:
+- `backend/config.yaml` (from `backend/config.yaml.sample`)
+- `backend/secrets.yaml` (from `backend/secrets.yaml.sample`)
+
+**Edit the config files with your settings:**
+
+`backend/config.yaml`:
 ```yaml
 vast:
   address: "172.200.204.100"          # UPDATE: Your VAST VMS IP
   user: "admin"                       # UPDATE: Your VAST admin user
 
 s3:
-  endpoint: "http://172.200.204.100:80"   # UPDATE: Your S3 endpoint (http or https)
+  endpoint: "http://172.200.204.100:80"   # UPDATE: Your S3 endpoint
   ssl_enabled: false                      # Set true if using https://
-  timeout: 50000                          # Connection timeout (milliseconds)
+  timeout: 50000
 
 trino:
-  host: "localhost"                   # Usually localhost if Trino in Docker
+  host: "localhost"
   port: 8080
-
-data:
-  mount_path: "/mnt/your-path"        # Optional: Only if using NFS mount
 ```
 
-**Step 2: Create secrets.yaml with your credentials:**
-```bash
-cp secrets.sample.yaml secrets.yaml
-nano secrets.yaml
-```
-
-Fill in your VAST credentials:
+`backend/secrets.yaml`:
 ```yaml
-vast_password: "your-actual-password"
-s3_access_key: "0TQEBZXURB7V5O1DZCR5"              # Your S3 access key
-s3_secret_key: "JpAViusIeu5m7AnsjX1XrgQ2RfLDcuYwdITBiETL"  # Your S3 secret key
+vast_password: "your-actual-password"                           # UPDATE
+s3_access_key: "0TQEBZXURB7V5O1DZCR5"                          # UPDATE
+s3_secret_key: "JpAViusIeu5m7AnsjX1XrgQ2RfLDcuYwdITBiETL"      # UPDATE
 ```
 
-**Start backend:**
+**Run again with your settings:**
 ```bash
-cd ..
 make run
 ```
 
@@ -303,7 +294,7 @@ make run                   # Rebuilds and starts everything
 ```
 
 **That's it!** The `make run` command will:
-1. Check that config.yaml and secrets.yaml exist
+1. Auto-copy config templates if they don't exist (first time only)
 2. Rebuild both API and Jupyter containers with latest code
 3. Start the services
 4. Show you the access URLs
@@ -363,11 +354,10 @@ docker exec -it vast-api bash  # Shell into container
 
 | File | Purpose | Committed? |
 |------|---------|-----------|
-| `backend/config.yaml` | Non-sensitive config (IPs, ports) | ✅ Yes |
-| `backend/secrets.yaml` | Passwords and keys | ❌ No (gitignored) |
-| `backend/secrets.sample.yaml` | Template for secrets | ✅ Yes |
-| `backend/config.py` | YAML loader | ✅ Yes |
-| `backend/main.py` | API endpoints | ✅ Yes |
+| `backend/config.yaml.sample` | Config template | ✅ Yes |
+| `backend/secrets.yaml.sample` | Secrets template | ✅ Yes |
+| `backend/config.yaml` | Your environment config | ❌ No (gitignored) |
+| `backend/secrets.yaml` | Your passwords/keys | ❌ No (gitignored) |
 
 ### Frontend Files
 
@@ -490,10 +480,10 @@ cd backend/myservice
 ```
 vast-demo-stack/
 ├── backend/
-│   ├── config.yaml              # Non-sensitive config (gitignored, create from sample)
-│   ├── secrets.yaml             # Credentials (gitignored, create from sample)
-│   ├── config.sample.yaml       # Config template (committed)
-│   ├── secrets.sample.yaml      # Secrets template (committed)
+│   ├── config.yaml.sample       # Config template (committed)
+│   ├── secrets.yaml.sample      # Secrets template (committed)
+│   ├── config.yaml              # Your environment (gitignored, create from .sample)
+│   ├── secrets.yaml             # Your credentials (gitignored, create from .sample)
 │   │
 │   ├── api/                     # Self-contained API service
 │   │   ├── Dockerfile           # API container definition

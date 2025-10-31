@@ -44,21 +44,46 @@ help:
 	@echo "  FRONTEND (run locally on your laptop):"
 	@echo "  cd frontend && npm install && npm run dev"
 
-# Verify .env file exists
+# Verify configuration files exist (auto-copy from .sample if missing)
 config-check:
 	@if [ ! -f .env ]; then \
-		echo "ERROR: .env file not found!"; \
-		echo "Run: cp sample.env .env"; \
-		echo "Then edit .env with your configuration"; \
-		exit 1; \
+		if [ -f sample.env ]; then \
+			echo "⚠️  .env not found, copying from sample.env..."; \
+			cp sample.env .env; \
+			echo "⚠️  IMPORTANT: Edit .env with your configuration before continuing!"; \
+			echo "   Press Ctrl+C to cancel, or Enter to continue with sample values..."; \
+			read dummy; \
+		else \
+			echo "ERROR: .env and sample.env not found!"; \
+			exit 1; \
+		fi; \
 	fi
-	@echo "Configuration:"
+	@if [ ! -f backend/config.yaml ]; then \
+		if [ -f backend/config.yaml.sample ]; then \
+			echo "⚠️  backend/config.yaml not found, copying from backend/config.yaml.sample..."; \
+			cp backend/config.yaml.sample backend/config.yaml; \
+			echo "⚠️  IMPORTANT: Edit backend/config.yaml with your VAST environment!"; \
+		else \
+			echo "ERROR: backend/config.yaml.sample not found!"; \
+			exit 1; \
+		fi; \
+	fi
+	@if [ ! -f backend/secrets.yaml ]; then \
+		if [ -f backend/secrets.yaml.sample ]; then \
+			echo "⚠️  backend/secrets.yaml not found, copying from backend/secrets.yaml.sample..."; \
+			cp backend/secrets.yaml.sample backend/secrets.yaml; \
+			echo "⚠️  IMPORTANT: Edit backend/secrets.yaml with your credentials!"; \
+		else \
+			echo "ERROR: backend/secrets.yaml.sample not found!"; \
+			exit 1; \
+		fi; \
+	fi
+	@echo "✓ Configuration files ready"
 	@echo "  API Container: $(CONTAINER_NAME)"
 	@echo "  Jupyter Container: $(JUPYTER_CONTAINER_NAME)"
 	@echo "  Network: $(NETWORK_NAME)"
 	@echo "  API Port: $(API_PORT)"
 	@echo "  Jupyter Port: $(JUPYTER_PORT)"
-	@echo "  Data Mount: $(LINUX_CLIENT_MOUNT)"
 
 # Start backend services (API + Jupyter) - USE THIS ON SERVER
 start-backend: config-check
