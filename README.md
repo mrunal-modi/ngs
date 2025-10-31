@@ -100,30 +100,32 @@ Your Laptop                          Server (via VPN)
 
 ## Configuration
 
-### YAML-Based (Recommended)
+### YAML-Based Configuration (Required)
 
-**`backend/config.yaml`** (Committed to Git):
+**Both files must be configured for your environment!**
+
+**`backend/config.yaml`** (Committed to Git - update with your IPs):
 ```yaml
 vast:
-  address: "192.168.1.100"  # VAST VMS IP
-  user: "admin"
+  address: "192.168.1.100"  # UPDATE: Your VAST VMS IP (without https://)
+  user: "admin"              # UPDATE: Your VAST admin username
 
 s3:
-  endpoint: "https://192.168.1.100:9000"
+  endpoint: "https://192.168.1.100:9000"  # UPDATE: Your VAST S3 endpoint
 
 trino:
-  host: "localhost"
+  host: "localhost"          # Usually localhost if Trino runs in Docker
   port: 8080
 ```
 
 **`backend/secrets.yaml`** (Gitignored - **DO NOT COMMIT**):
 ```yaml
 # VAST credentials
-vast_password: "your-password"
+vast_password: "your-password"        # UPDATE: Your actual VAST password
 
 # S3 credentials
-s3_access_key: "your-access-key"
-s3_secret_key: "your-secret-key"
+s3_access_key: "your-access-key"      # UPDATE: Your actual S3 access key
+s3_secret_key: "your-secret-key"      # UPDATE: Your actual S3 secret key
 ```
 
 ### Legacy NFS Mount (Optional)
@@ -165,9 +167,11 @@ git clone https://github.com/mrunal-modi/vast-demo-stack.git
 cd vast-demo-stack
 ```
 
-**Configure credentials:**
+**Configure backend (required):**
 ```bash
 cd backend
+
+# Step 1: Create secrets.yaml with your credentials
 cp secrets.sample.yaml secrets.yaml
 nano secrets.yaml
 ```
@@ -179,18 +183,27 @@ s3_access_key: "your-actual-access-key"
 s3_secret_key: "your-actual-secret-key"
 ```
 
-**Update config (if needed):**
+**Update config.yaml with your environment:**
 ```bash
+# Step 2: Edit config.yaml with your IP addresses
 nano config.yaml
 ```
 
-Update IP addresses to match your environment:
+Update these values to match your environment:
 ```yaml
 vast:
-  address: "your-vast-vms-ip"
+  address: "your-vast-vms-ip"        # Example: "10.0.1.50"
+  user: "admin"                       # Your VAST admin user
 
 s3:
-  endpoint: "https://your-vast-ip:9000"
+  endpoint: "https://your-vast-ip:9000"  # Example: "https://10.0.1.50:9000"
+
+trino:
+  host: "localhost"                   # Usually localhost if running in Docker
+  port: 8080
+
+data:
+  mount_path: "/mnt/your-path"        # Optional: Only if using NFS mount
 ```
 
 **Start backend:**

@@ -58,10 +58,10 @@ cd vast-demo-stack
 ```bash
 cd backend
 
-# Copy secrets template
+# Step 1: Copy secrets template
 cp secrets.sample.yaml secrets.yaml
 
-# Edit with your credentials
+# Step 2: Edit with your credentials
 nano secrets.yaml
 ```
 
@@ -75,25 +75,31 @@ s3_access_key: "your-s3-access-key"
 s3_secret_key: "your-s3-secret-key"
 ```
 
-### 3. Edit Config (Optional)
+### 3. Update Config for Your Environment (Required)
 
 ```bash
+# Step 3: Edit config.yaml with your IP addresses
 nano config.yaml
 ```
 
-Update IP addresses, ports if different from defaults:
+**Update these values to match your VAST environment:**
 ```yaml
 vast:
-  address: "192.168.1.100"  # Your VAST VMS IP
-  user: "admin"
+  address: "your-vast-vms-ip"        # Example: "10.0.1.50" (without https://)
+  user: "admin"                       # Your VAST admin username
 
 s3:
-  endpoint: "https://192.168.1.100:9000"  # Your S3 endpoint
+  endpoint: "https://your-vast-ip:9000"  # Example: "https://10.0.1.50:9000"
 
 trino:
-  host: "localhost"
+  host: "localhost"                   # Usually localhost if Trino in Docker
   port: 8080
+
+data:
+  mount_path: "/mnt/your-path"        # Optional: Only if using NFS mount
 ```
+
+**Important:** Replace the example IP addresses with your actual VAST cluster IPs!
 
 ### 4. Start Backend
 
