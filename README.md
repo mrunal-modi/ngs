@@ -8,20 +8,20 @@ Modern web application for data analysis with VAST storage systems. Features dyn
 
 ```
 Flow 1: Web Application
-Browser → Next.js (laptop) → [VPN] → NGINX (server:80) → VASTPY (server:8000) → VAST Storage
-                                                        → Trino (server:8080)  → VAST Storage
+Browser → NGINX (server:80) → Next.js Frontend (server:3000) [containerized]
+                            → VASTPY API (server:8000) → VAST Storage
+                            → Trino SQL (server:8080) → VAST Storage
 
 Flow 2: Interactive Analysis
-Browser → Jupyter (server:8890) → Trino (direct via Docker network:8080) → VAST Storage
+Browser → Jupyter (server:8888) → Trino (direct via Docker network:8080) → VAST Storage
                                  → VASTPY (direct via Docker network:8000) → VAST Storage
 ```
 
 **Key Points:**
-- **Next.js frontend** runs on your **laptop** (localhost:3000)
-- **All backend services** run on **server** in Docker containers
-- **Nginx gateway** provides unified API entry point for frontend (path-based routing)
+- **All services** run on **server** in Docker containers (frontend included!)
+- **Nginx gateway** provides unified entry point: frontend at `/`, APIs at `/api/*`
 - **Jupyter** runs on server, can access backend services **directly** (no nginx needed)
-- **Frontend** uses nginx for all API calls: `/api/vastpy/*` and `/api/trino/*`
+- **One command deployment**: `git pull && make run` starts everything
 
 ### VAST API Access Patterns
 
@@ -52,67 +52,95 @@ Jupyter Notebook → trino Python client → Trino Server (port 8080) → VAST C
 
 ```
 vast-demo-stack/
-├── backend/              ← SERVER: Run on Linux server via SSH
+├── Makefile              # make run, make stop (from root!)
+├── docker-compose.yml    # All services orchestration
+│
+├── backend/              # Backend services
 │   ├── nginx/            # API Gateway (unified entry point)
 │   ├── vastpy/           # VAST Management API service (FastAPI)
 │   ├── trino/            # Trino SQL query engine config
 │   ├── jupyter/          # Jupyter notebook container
 │   ├── scripts/          # Mount, troubleshooting scripts
-│   ├── Makefile          # make run, make stop, etc.
-│   ├── docker-compose.yml
 │   ├── config.yaml       # Shared non-sensitive config (gitignored)
 │   └── secrets.yaml      # Shared credentials (gitignored)
 │
-├── frontend/             ← LAPTOP: Run on your local machine
+├── frontend/             # Frontend web UI (Next.js)
+│   ├── Dockerfile        # Frontend container build
 │   ├── app/              # Next.js pages
 │   ├── components/       # React components
-│   └── package.json      # npm run dev
+│   └── package.json      # Dependencies
 │
 └── README.md             # This file
 ```
 
 ## Quick Start
 
-### Backend (Server)
+### One-Command Deployment
 
 SSH to your server and run:
 
 ```bash
 # Clone repository
 git clone https://github.com/mrunal-modi/vast-demo-stack.git
-cd vast-demo-stack/backend
+cd vast-demo-stack
 
-# Configure environment
-cp sample.env .env
-cp config.yaml.sample config.yaml
-cp secrets.yaml.sample secrets.yaml
-# Edit config.yaml and secrets.yaml with your VAST settings
+# First time setup: Configure environment
+cp backend/sample.env backend/.env
+cp backend/config.sample.yaml backend/config.yaml
+cp backend/secrets.sample.yaml backend/secrets.yaml
+# Edit backend/config.yaml and backend/secrets.yaml with your VAST settings
 
-# Mount NFS (if using multiprotocol)
-make mount-nfs
-
-# Start services
+# Start all services (frontend + backend)
 make run
 ```
 
-### Frontend (Laptop)
+That's it! Access your application at `http://<server-ip>`
 
-On your local machine:
+### What Gets Started
+
+Running `make run` starts 5 Docker containers:
+1. **nginx** (port 80) - Main entry point, routes all traffic
+2. **frontend** (port 3000) - Next.js web UI
+3. **vastpy** (port 8000) - VAST Management API
+4. **trino** (port 8080) - SQL query engine
+5. **jupyter** (port 8888) - Interactive notebooks
+
+### Access Points
+
+- **Web UI**: `http://<server-ip>` (frontend via nginx)
+- **VAST API**: `http://<server-ip>/api/vastpy/*`
+- **Trino API**: `http://<server-ip>/api/trino/*`
+- **Jupyter**: `http://<server-ip>:8888`
+
+### Development Workflow
 
 ```bash
-cd vast-demo-stack/frontend
-npm install
+# After making code changes, update and restart
+git pull
+make run
 
-# Configure API URL
-cp .env.local.example .env.local
-# Edit .env.local to set NEXT_PUBLIC_API_URL=http://your-server
-# (nginx gateway routes /api/vastpy/* and /api/trino/* to respective services)
+# View logs
+make logs
 
-# Start development server
-npm run dev
+# Stop all services
+make stop
+
+# Full rebuild (if dependencies changed)
+make rebuild
 ```
 
-Open http://localhost:3000
+### Local Frontend Development (Optional)
+
+If you want to develop the frontend locally on your laptop:
+
+```bash
+cd frontend
+npm install
+npm run dev  # Runs on http://localhost:3000
+
+# Frontend will connect to nginx gateway for API calls
+# (assuming you have network access to the server)
+```
 
 ---
 
@@ -120,16 +148,17 @@ Open http://localhost:3000
 
 ```mermaid
 graph TB
-    subgraph laptop["Your Laptop"]
-        frontend["Next.js Frontend<br/>localhost:3000<br/><br/>.env.local:<br/>NEXT_PUBLIC_API_URL=http://server"]
+    subgraph browser["Browser"]
+        user["User"]
     end
 
-    subgraph server["Server (via VPN)"]
+    subgraph server["Server"]
         subgraph docker["Docker Containers"]
             nginx["vast-nginx<br/>:80<br/>(API Gateway)"]
+            frontend["vast-frontend<br/>:3000<br/>(Next.js UI)"]
             vastpy["vast-vastpy<br/>:8000<br/>(VASTPY API)"]
             trino["vast-trino<br/>:8080<br/>(SQL Engine)"]
-            jupyter["vast-jupyter<br/>:8890<br/>(Notebooks)"]
+            jupyter["vast-jupyter<br/>:8888<br/>(Notebooks)"]
         end
 
         subgraph host["Host Filesystem<br/>backend/"]
@@ -144,12 +173,16 @@ graph TB
         vastdb["VastDB<br/>(Tabular Interface)"]
     end
 
-    frontend -->|"/api/vastpy/*<br/>/api/trino/*"| nginx
+    user -->|"http://server"| nginx
+    nginx -->|"/ (root)"| frontend
     nginx -->|"/api/vastpy/*"| vastpy
     nginx -->|"/api/trino/*"| trino
+    user -->|"http://server:8888"| jupyter
 
     vastpy -.->|mounts| config
     vastpy -.->|mounts| secrets
+    trino -.->|mounts| config
+    trino -.->|mounts| secrets
     jupyter -.->|mounts| config
     jupyter -.->|mounts| secrets
 
@@ -160,7 +193,7 @@ graph TB
     jupyter --> s3
     jupyter --> trino
 
-    style laptop fill:#e1f5ff
+    style browser fill:#e1f5ff
     style server fill:#fff4e1
     style vast fill:#f0f0f0
     style frontend fill:#4CAF50,color:#fff
@@ -172,7 +205,7 @@ graph TB
     style secrets fill:#F44336,color:#fff
 ```
 
-## Architecture
+## Detailed Architecture
 
 ### Three Backend Services
 
@@ -271,7 +304,7 @@ location /api/trino/ {
 | **Nginx Gateway** | Server (Docker) | Unified API routing | `http://server-ip` (port 80) |
 | **VASTPY Service** | Server (Docker) | VAST Management API wrapper | `http://server-ip/api/vastpy/` |
 | **Trino Service** | Server (Docker) | Distributed SQL query engine | `http://server-ip/api/trino/` |
-| **Jupyter** | Server (Docker) | Interactive analysis | `http://server-ip:8890` |
+| **Jupyter** | Server (Docker) | Interactive analysis | `http://server-ip:8888` |
 | **VAST Storage** | Data center | Storage system | Via VAST APIs |
 
 ---
@@ -381,7 +414,7 @@ make run
 ### Server Requirements
 - Docker and Docker Compose installed
 - Network access to VAST Management API
-- Ports 8000 and 8890 accessible via VPN
+- Ports 8000 and 8888 accessible via VPN
 - **(Optional)** VAST storage NFS-mounted for file browser features
 
 ### Laptop Requirements
@@ -574,7 +607,7 @@ docker exec -it vast-api bash  # Shell into container
 
 **Can't access Jupyter:**
 - Get token: `docker logs vast-jupyter`
-- Access: `http://server-ip:8890/?token=<token>`
+- Access: `http://server-ip:8888/?token=<token>`
 
 **Config files visible in Jupyter:**
 - Config files are intentionally hidden from Jupyter file browser

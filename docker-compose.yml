@@ -9,12 +9,13 @@ services:
     ports:
       - "${API_GATEWAY_PORT:-80}:80"           # Unified API gateway at http://<server-ip>:80
     volumes:
-      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./backend/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
     networks:
       - app-network
     depends_on:
       - vastpy
       - trino
+      - frontend
     profiles:
       - backend
       - all
@@ -22,15 +23,15 @@ services:
   # VASTPY Service (VAST Management API wrapper)
   vastpy:
     build:
-      context: ./vastpy
+      context: ./backend/vastpy
       dockerfile: Dockerfile
     container_name: ${VASTPY_CONTAINER_NAME:-vast-vastpy}
     restart: unless-stopped
     ports:
       - "${VASTPY_PORT:-8000}:8000"            # Access VASTPY API at http://<server-ip>:8000
     volumes:
-      - ./config.yaml:/app/config.yaml:ro      # Non-sensitive config
-      - ./secrets.yaml:/app/secrets.yaml:ro    # VAST credentials (gitignored)
+      - ./backend/config.yaml:/app/config.yaml:ro      # Non-sensitive config
+      - ./backend/secrets.yaml:/app/secrets.yaml:ro    # VAST credentials (gitignored)
     networks:
       - app-network
     profiles:
@@ -46,10 +47,10 @@ services:
     ports:
       - "${TRINO_PORT:-8080}:8080"             # Access Trino at http://<server-ip>:8080
     volumes:
-      - ./trino:/etc/trino:ro                        # Trino configuration
-      - ./config.yaml:/etc/vast/config.yaml:ro       # Shared config (same as VASTPY/Jupyter)
-      - ./secrets.yaml:/etc/vast/secrets.yaml:ro     # Shared secrets (same as VASTPY/Jupyter)
-      - ./trino/trino-entrypoint.sh:/usr/local/bin/trino-entrypoint.sh:ro
+      - ./backend/trino:/etc/trino:ro                        # Trino configuration
+      - ./backend/config.yaml:/etc/vast/config.yaml:ro       # Shared config (same as VASTPY/Jupyter)
+      - ./backend/secrets.yaml:/etc/vast/secrets.yaml:ro     # Shared secrets (same as VASTPY/Jupyter)
+      - ./backend/trino/trino-entrypoint.sh:/usr/local/bin/trino-entrypoint.sh:ro
     entrypoint: ["/usr/local/bin/trino-entrypoint.sh"]
     environment:
       # Environment variables are loaded from secrets.yaml by entrypoint script
@@ -68,19 +69,19 @@ services:
   # Jupyter Notebook Service
   jupyter:
     build:
-      context: ./jupyter
+      context: ./backend/jupyter
       dockerfile: Dockerfile
     container_name: ${JUPYTER_CONTAINER_NAME:-vast-jupyter}
     restart: unless-stopped
     ports:
-      - "${JUPYTER_PORT:-8890}:8888"           # Access Jupyter at http://<server-ip>:8890
+      - "${JUPYTER_PORT:-8888}:8888"           # Access Jupyter at http://<server-ip>:8888
     volumes:
       # IMPORTANT: Notebook storage uses NFS mount for multiprotocol access (NFS write + S3 read)
       # Set NFS_MOUNT_PATH in .env to point to your VAST NFS mount
       # DO NOT use local ./jupyter-notebooks - notebooks must be on NFS mount to be accessible via S3
       - ${NFS_MOUNT_PATH:-./jupyter-notebooks}:/workspace
-      - ./config.yaml:/etc/vast/config.yaml:ro      # Config (outside workspace)
-      - ./secrets.yaml:/etc/vast/secrets.yaml:ro    # Secrets (outside workspace)
+      - ./backend/config.yaml:/etc/vast/config.yaml:ro      # Config (outside workspace)
+      - ./backend/secrets.yaml:/etc/vast/secrets.yaml:ro    # Secrets (outside workspace)
     networks:
       - app-network
     depends_on:
@@ -88,6 +89,24 @@ services:
     profiles:
       - backend
       - jupyter
+      - all
+
+  # Frontend Service (Next.js)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: ${FRONTEND_CONTAINER_NAME:-vast-frontend}
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-3000}:3000"          # Access frontend at http://<server-ip>:3000
+    environment:
+      - NEXT_PUBLIC_API_URL=http://nginx:80
+    networks:
+      - app-network
+    profiles:
+      - backend
+      - frontend
       - all
 
 networks:
