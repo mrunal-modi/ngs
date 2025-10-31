@@ -23,6 +23,24 @@ Browser → Jupyter (server:8890) → Trino (direct via Docker network:8080) →
 - **Jupyter** runs on server, can access backend services **directly** (no nginx needed)
 - **Frontend** uses nginx for all API calls: `/api/vastpy/*` and `/api/trino/*`
 
+### VAST API Access Patterns
+
+| Component | VAST Access Method | Library Used | Purpose |
+|-----------|-------------------|--------------|---------|
+| **VASTPY Backend** | VAST REST API (HTTP) | `requests` | Server-side API wrapper for frontend |
+| **Jupyter Notebooks** | vastpy CLI/SDK | `vastpy` package | Interactive data analysis and scripting |
+| **Trino** | VAST Connector (built-in) | N/A | SQL queries over VAST data via S3 |
+
+**Why different approaches?**
+- **Backend API**: Uses REST API directly for lightweight HTTP calls (no SDK overhead)
+- **Jupyter**: Uses vastpy SDK for rich client-side scripting and automation (like cosmos-labs)
+- **Trino**: Uses built-in VAST connector for efficient SQL query execution
+
+**Trino Connection Flow:**
+```
+Jupyter Notebook → trino Python client → Trino Server (port 8080) → VAST Connector → VAST S3 endpoint
+```
+
 ## Repository Structure
 
 ```

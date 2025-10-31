@@ -3,12 +3,17 @@ VAST Snapshots API
 Endpoints for querying and managing VAST storage snapshots
 """
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Query, HTTPException
 from typing import List, Dict, Any
 import logging
 from datetime import datetime, timedelta
 
-from ..config import config
+# Import config and REST API helper from views module
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).parent.parent))
+from config import config
+from routers.views import call_vast_api
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -38,11 +43,17 @@ async def get_vastpy_snapshots(
         JSON object with snapshots list and pagination metadata
     """
     try:
-        # Get VAST client
-        client = config.get_vast_client()
+        # Call VAST REST API to get snapshots
+        vast_response = call_vast_api("/snapshots")
 
-        # Query all snapshots from VAST
-        vast_snapshots = client.snapshots.get()
+        # Handle different response formats from VAST API
+        if isinstance(vast_response, list):
+            vast_snapshots = vast_response
+        elif isinstance(vast_response, dict) and 'data' in vast_response:
+            vast_snapshots = vast_response['data']
+        else:
+            vast_snapshots = []
+
         logger.info(f"Retrieved {len(vast_snapshots)} snapshots from VAST")
 
         # Transform VAST API response to consistent format
@@ -65,6 +76,9 @@ async def get_vastpy_snapshots(
                 "enabled": snapshot.get('enabled', True),
             })
 
+    except HTTPException:
+        # Re-raise HTTP exceptions from call_vast_api
+        raise
     except Exception as e:
         logger.warning(f"Failed to fetch snapshots from VAST: {e}. Using mock data.")
 

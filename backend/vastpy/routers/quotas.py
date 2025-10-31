@@ -3,11 +3,16 @@ VAST Quotas API (Chargeback)
 Endpoints for querying VAST storage quotas and usage data for chargeback
 """
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Query, HTTPException
 from typing import List, Dict, Any
 import logging
 
-from ..config import config
+# Import config and REST API helper from views module
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).parent.parent))
+from config import config
+from routers.views import call_vast_api
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -37,12 +42,18 @@ async def get_vastpy_quotas(
         JSON object with quotas list and pagination metadata
     """
     try:
-        # Get VAST client
-        client = config.get_vast_client()
-
-        # Query all views to get quota information
+        # Call VAST REST API to get views (which contain quota information)
         # Note: VAST API provides quota data through views
-        vast_views = client.views.get()
+        vast_response = call_vast_api("/views")
+
+        # Handle different response formats from VAST API
+        if isinstance(vast_response, list):
+            vast_views = vast_response
+        elif isinstance(vast_response, dict) and 'data' in vast_response:
+            vast_views = vast_response['data']
+        else:
+            vast_views = []
+
         logger.info(f"Retrieved {len(vast_views)} views for quota data from VAST")
 
         # Transform VAST API response to quota/chargeback format
@@ -75,6 +86,9 @@ async def get_vastpy_quotas(
                 "created": view.get('created', ''),
             })
 
+    except HTTPException:
+        # Re-raise HTTP exceptions from call_vast_api
+        raise
     except Exception as e:
         logger.warning(f"Failed to fetch quotas from VAST: {e}. Using mock data.")
 

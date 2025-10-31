@@ -19,6 +19,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copy application code and config loader
 COPY main.py .
 COPY config.py .
+COPY routers/ ./routers/
 
 # Create non-root user for security
 RUN useradd -m -u 1000 apiuser && \

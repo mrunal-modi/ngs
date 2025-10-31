@@ -3,14 +3,70 @@ VAST Views API
 Endpoints for querying and managing VAST storage views
 """
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Query, HTTPException
 from typing import List, Dict, Any
 import logging
+import requests
 
-from ..config import config
+# Import config from same level (absolute import, not relative)
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).parent.parent))
+from config import config
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
+
+
+def call_vast_api(endpoint: str, method: str = "GET", **kwargs) -> Any:
+    """
+    Call VAST REST API endpoint
+
+    Args:
+        endpoint: API endpoint path (e.g., "/views", "/snapshots")
+        method: HTTP method (GET, POST, PUT, DELETE)
+        **kwargs: Additional arguments to pass to requests
+
+    Returns:
+        JSON response from VAST API
+
+    Raises:
+        HTTPException: If API call fails
+    """
+    try:
+        base_url = config.get_vast_api_url()
+        url = f"{base_url}{endpoint}"
+        auth = config.get_vast_auth()
+        verify_ssl = config.get_ssl_verify()
+
+        # Disable SSL warnings if SSL verification is disabled
+        if not verify_ssl:
+            import urllib3
+            urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+
+        response = requests.request(
+            method=method,
+            url=url,
+            auth=auth,
+            verify=verify_ssl,
+            timeout=30,
+            **kwargs
+        )
+        response.raise_for_status()
+        return response.json()
+
+    except requests.exceptions.HTTPError as e:
+        logger.error(f"VAST API HTTP error: {e}")
+        raise HTTPException(status_code=e.response.status_code, detail=str(e))
+    except requests.exceptions.ConnectionError as e:
+        logger.error(f"VAST API connection error: {e}")
+        raise HTTPException(status_code=503, detail=f"Cannot connect to VAST: {e}")
+    except requests.exceptions.Timeout as e:
+        logger.error(f"VAST API timeout: {e}")
+        raise HTTPException(status_code=504, detail="VAST API request timed out")
+    except Exception as e:
+        logger.error(f"VAST API error: {e}")
+        raise HTTPException(status_code=500, detail=f"VAST API error: {e}")
 
 
 @router.get("/views")
@@ -37,11 +93,17 @@ async def get_vastpy_views(
         JSON object with views list and pagination metadata
     """
     try:
-        # Get VAST client
-        client = config.get_vast_client()
+        # Call VAST REST API to get views
+        vast_response = call_vast_api("/views")
 
-        # Query all views from VAST
-        vast_views = client.views.get()
+        # Handle different response formats from VAST API
+        if isinstance(vast_response, list):
+            vast_views = vast_response
+        elif isinstance(vast_response, dict) and 'data' in vast_response:
+            vast_views = vast_response['data']
+        else:
+            vast_views = []
+
         logger.info(f"Retrieved {len(vast_views)} views from VAST")
 
         # Transform VAST API response to consistent format
@@ -67,6 +129,9 @@ async def get_vastpy_views(
                 "bucket": view.get('bucket', ''),
             })
 
+    except HTTPException:
+        # Re-raise HTTP exceptions from call_vast_api
+        raise
     except Exception as e:
         logger.warning(f"Failed to fetch views from VAST: {e}. Using mock data.")
 

@@ -3,8 +3,12 @@ uvicorn[standard]==0.24.0
 pydantic==2.5.0
 python-multipart==0.0.6
 
-# VAST libraries
-vastpy>=0.3.17
+# HTTP client for VAST REST API
+requests>=2.31.0
+urllib3>=2.0.0
+
+# VAST libraries (Note: vastpy SDK not needed - using REST API directly)
+# trino and boto3 kept for potential future use
 trino>=0.328.0
 boto3>=1.34.0
 

@@ -84,44 +84,28 @@ class Config:
         """Check if Trino is configured"""
         return bool(self.TRINO_HOST)
 
-    def get_vast_client(self):
-        """
-        Get vastpy client instance
-        Following cosmos-labs pattern for client initialization
-        """
-        try:
-            from vastpy import VASTClient
-        except ImportError:
-            raise ImportError("vastpy not installed. Run: pip install vastpy")
-
+    def get_vast_api_url(self) -> str:
+        """Get the base URL for VAST REST API"""
         if not self.is_vast_configured():
             raise ValueError("VAST not configured. Check config.yaml and secrets.yaml")
 
-        # Clean up address - remove http/https prefix if present
         address = self.VAST_ADDRESS
-        if address.startswith('https://'):
-            address = address[8:]
-        elif address.startswith('http://'):
-            address = address[7:]
+        # Ensure we have http:// or https:// prefix
+        if not address.startswith('http://') and not address.startswith('https://'):
+            address = f"https://{address}"
 
-        # Build client parameters
-        client_params = {
-            'user': self.VAST_USER,
-            'password': self.VAST_PASSWORD,
-            'address': address
-        }
+        return f"{address}/api"
 
-        # Add optional SSL verification (from cosmos-labs pattern)
-        ssl_verify = self._config.get("vast", {}).get("ssl_verify", True)
-        if not ssl_verify:
-            # Disable SSL warnings for self-signed certificates
-            import urllib3
-            urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+    def get_vast_auth(self) -> tuple:
+        """Get VAST authentication credentials as (username, password) tuple"""
+        if not self.is_vast_configured():
+            raise ValueError("VAST not configured. Check config.yaml and secrets.yaml")
 
-        try:
-            return VASTClient(**client_params)
-        except Exception as e:
-            raise RuntimeError(f"Failed to create VAST client: {e}")
+        return (self.VAST_USER, self.VAST_PASSWORD)
+
+    def get_ssl_verify(self) -> bool:
+        """Get SSL verification setting"""
+        return self._config.get("vast", {}).get("ssl_verify", True)
 
 # Global config instance
 config = Config()
