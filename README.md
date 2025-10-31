@@ -320,6 +320,12 @@ docker exec -it vast-api bash  # Shell into container
 - Get token: `docker logs vast-jupyter`
 - Access: `http://server-ip:8890/?token=<token>`
 
+**Config files visible in Jupyter:**
+- Config files are intentionally hidden from Jupyter file browser
+- Mounted to `/etc/vast/` instead of `/workspace/`
+- Notebooks can still access them via Python `config` module
+- This prevents accidental commits of credentials
+
 ### Frontend Issues
 
 **Can't connect to backend:**
