@@ -1,4 +1,4 @@
-.PHONY: help start start-backend start-jupyter start-all stop restart logs build clean cleanup status shell shell-api shell-jupyter exec config-check run rebuild mount-nfs umount-nfs fix-mounts diagnose clean-nfs
+.PHONY: help start start-backend start-jupyter start-all stop restart logs build clean cleanup status shell shell-api shell-jupyter exec config-check check-nfs-mount auto-mount-nfs run rebuild mount-nfs umount-nfs fix-mounts diagnose clean-nfs
 
 # Load environment variables from .env file
 ifneq (,$(wildcard ./.env))
@@ -6,12 +6,20 @@ ifneq (,$(wildcard ./.env))
 	export
 endif
 
-# Set defaults if not in .env
-CONTAINER_NAME ?= vast-api
+# Set defaults if not in .env (updated for new naming)
+NGINX_CONTAINER_NAME ?= vast-nginx
+VASTPY_CONTAINER_NAME ?= vast-vastpy
+TRINO_CONTAINER_NAME ?= vast-trino
 JUPYTER_CONTAINER_NAME ?= vast-jupyter
 NETWORK_NAME ?= vast-network
-API_PORT ?= 8000
+API_GATEWAY_PORT ?= 80
+VASTPY_PORT ?= 8000
+TRINO_PORT ?= 8080
 JUPYTER_PORT ?= 8890
+
+# Legacy support (for backwards compatibility)
+CONTAINER_NAME ?= $(VASTPY_CONTAINER_NAME)
+API_PORT ?= $(VASTPY_PORT)
 
 # Default target
 help:
@@ -65,32 +73,34 @@ config-check:
 		fi; \
 	fi
 	@if [ ! -f config.yaml ]; then \
-		if [ -f config.yaml.sample ]; then \
-			echo "⚠️  config.yaml not found, copying from config.yaml.sample..."; \
-			cp config.yaml.sample config.yaml; \
+		if [ -f config.sample.yaml ]; then \
+			echo "⚠️  config.yaml not found, copying from config.sample.yaml..."; \
+			cp config.sample.yaml config.yaml; \
 			echo "⚠️  IMPORTANT: Edit config.yaml with your VAST environment!"; \
 		else \
-			echo "ERROR: config.yaml.sample not found!"; \
+			echo "ERROR: config.sample.yaml not found!"; \
 			exit 1; \
 		fi; \
 	fi
 	@if [ ! -f secrets.yaml ]; then \
-		if [ -f secrets.yaml.sample ]; then \
-			echo "⚠️  secrets.yaml not found, copying from secrets.yaml.sample..."; \
-			cp secrets.yaml.sample secrets.yaml; \
+		if [ -f secrets.sample.yaml ]; then \
+			echo "⚠️  secrets.yaml not found, copying from secrets.sample.yaml..."; \
+			cp secrets.sample.yaml secrets.yaml; \
 			echo "⚠️  IMPORTANT: Edit secrets.yaml with your credentials!"; \
 		else \
-			echo "ERROR: secrets.yaml.sample not found!"; \
+			echo "ERROR: secrets.sample.yaml not found!"; \
 			exit 1; \
 		fi; \
 	fi
 	@echo "✓ Configuration files ready"
-	@echo "  API Container: $(CONTAINER_NAME)"
-	@echo "  Jupyter Container: $(JUPYTER_CONTAINER_NAME)"
+	@echo "  Nginx Gateway: $(NGINX_CONTAINER_NAME) (port $(API_GATEWAY_PORT))"
+	@echo "  VASTPY Service: $(VASTPY_CONTAINER_NAME) (port $(VASTPY_PORT))"
+	@echo "  Trino Service: $(TRINO_CONTAINER_NAME) (port $(TRINO_PORT))"
+	@echo "  Jupyter Service: $(JUPYTER_CONTAINER_NAME) (port $(JUPYTER_PORT))"
 	@echo "  Network: $(NETWORK_NAME)"
-	@echo "  API Port: $(API_PORT)"
-	@echo "  Jupyter Port: $(JUPYTER_PORT)"
-	@# Check NFS mount if NFS_MOUNT_PATH is configured
+
+# Check NFS mount if configured (separate target for reuse)
+check-nfs-mount:
 	@if [ ! -z "$(NFS_MOUNT_PATH)" ]; then \
 		echo ""; \
 		echo "=== Checking NFS Mount ==="; \
@@ -99,7 +109,7 @@ config-check:
 			df -h "$(NFS_MOUNT_PATH)" | tail -n 1; \
 		else \
 			echo "⚠️  NFS mount NOT found at $(NFS_MOUNT_PATH)"; \
-			echo "   Run: make mount-nfs"; \
+			echo "   The mount will be attempted automatically..."; \
 			exit 1; \
 		fi; \
 		if [ -d ./jupyter-notebooks ]; then \
@@ -112,24 +122,50 @@ config-check:
 		echo "   To enable VAST NFS storage, set NFS_MOUNT_PATH in .env"; \
 	fi
 
-# Start backend services (API + Jupyter) - USE THIS ON SERVER
-start-backend: config-check
+# Auto-mount NFS if needed (called by run target)
+auto-mount-nfs:
+	@if [ ! -z "$(NFS_MOUNT_PATH)" ]; then \
+		if ! mountpoint -q "$(NFS_MOUNT_PATH)" 2>/dev/null; then \
+			echo ""; \
+			echo "=== Auto-mounting NFS ==="; \
+			if [ -f ./scripts/mount-nfs.sh ]; then \
+				./scripts/mount-nfs.sh || { echo "⚠️  Auto-mount failed. Run 'make mount-nfs' manually."; exit 1; }; \
+				echo "✓ NFS mounted successfully at $(NFS_MOUNT_PATH)"; \
+				df -h "$(NFS_MOUNT_PATH)" | tail -n 1; \
+			else \
+				echo "⚠️  mount-nfs.sh script not found. Please mount NFS manually."; \
+				exit 1; \
+			fi; \
+		else \
+			echo ""; \
+			echo "✓ NFS already mounted at $(NFS_MOUNT_PATH)"; \
+			df -h "$(NFS_MOUNT_PATH)" | tail -n 1; \
+		fi; \
+	fi
+
+# Start backend services (all 4 containers) - USE THIS ON SERVER
+start-backend: config-check auto-mount-nfs
 	docker-compose --profile backend up -d
 	@echo ""
 	@echo "✓ Backend services started successfully!"
-	@echo "  API Container: $(CONTAINER_NAME)"
-	@echo "  Jupyter Container: $(JUPYTER_CONTAINER_NAME)"
+	@echo "  Nginx Gateway: $(NGINX_CONTAINER_NAME)"
+	@echo "  VASTPY Service: $(VASTPY_CONTAINER_NAME)"
+	@echo "  Trino Service: $(TRINO_CONTAINER_NAME)"
+	@echo "  Jupyter Service: $(JUPYTER_CONTAINER_NAME)"
 	@echo "  Network: $(NETWORK_NAME)"
 	@echo ""
 	@echo "Access URLs (replace <server-ip> with actual server IP):"
-	@echo "  Backend API: http://<server-ip>:$(API_PORT)"
-	@echo "  Jupyter:     http://<server-ip>:$(JUPYTER_PORT)"
+	@echo "  Unified API Gateway: http://<server-ip>  (nginx routes /api/vastpy/* and /api/trino/*)"
+	@echo "  VASTPY API (direct):  http://<server-ip>:$(VASTPY_PORT)"
+	@echo "  Trino SQL (direct):   http://<server-ip>:$(TRINO_PORT)"
+	@echo "  Jupyter Notebooks:    http://<server-ip>:$(JUPYTER_PORT)"
 	@echo ""
 	@echo "For frontend development on your laptop:"
 	@echo "  1. cd frontend"
-	@echo "  2. Create .env.local with: NEXT_PUBLIC_API_URL=http://<server-ip>:$(API_PORT)"
-	@echo "  3. npm install"
-	@echo "  4. npm run dev"
+	@echo "  2. Create .env.local with: NEXT_PUBLIC_API_URL=http://<server-ip>"
+	@echo "  3. Frontend will automatically use /api/vastpy/* and /api/trino/* paths"
+	@echo "  4. npm install"
+	@echo "  5. npm run dev"
 
 # Start ONLY Jupyter notebook
 start-jupyter: config-check
@@ -205,19 +241,25 @@ exec:
 	@docker exec -it $(CONTAINER_NAME) $(CMD)
 
 # Quick run: rebuild and start (recommended after git pull)
-run: config-check
+run: config-check auto-mount-nfs
 	@echo "=== Rebuilding and starting services ==="
 	docker-compose --profile backend build
 	docker-compose --profile backend up -d
 	@echo ""
 	@echo "✓ Services started successfully!"
-	@echo "  API: http://localhost:$(API_PORT)"
+	@echo "  Nginx Gateway: http://localhost:$(API_GATEWAY_PORT)"
+	@echo "  VASTPY API: http://localhost:$(VASTPY_PORT)"
+	@echo "  Trino SQL: http://localhost:$(TRINO_PORT)"
 	@echo "  Jupyter: http://localhost:$(JUPYTER_PORT)"
+	@echo ""
+	@echo "Unified API access via nginx gateway:"
+	@echo "  http://localhost/api/vastpy/*"
+	@echo "  http://localhost/api/trino/*"
 	@echo ""
 	@echo "To view Jupyter token: make logs | grep token"
 
 # Full rebuild: stop, remove, rebuild, start
-rebuild: config-check
+rebuild: config-check auto-mount-nfs
 	@echo "=== Stopping and removing containers ==="
 	docker-compose --profile all down --rmi all
 	@echo "=== Rebuilding containers from scratch ==="
@@ -226,7 +268,9 @@ rebuild: config-check
 	docker-compose --profile backend up -d
 	@echo ""
 	@echo "✓ Full rebuild complete!"
-	@echo "  API: http://localhost:$(API_PORT)"
+	@echo "  Nginx Gateway: http://localhost:$(API_GATEWAY_PORT)"
+	@echo "  VASTPY API: http://localhost:$(VASTPY_PORT)"
+	@echo "  Trino SQL: http://localhost:$(TRINO_PORT)"
 	@echo "  Jupyter: http://localhost:$(JUPYTER_PORT)"
 	@echo ""
 	@echo "To view Jupyter token: make logs | grep token"
