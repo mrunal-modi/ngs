@@ -84,6 +84,32 @@ config-check:
 	@echo "  Network: $(NETWORK_NAME)"
 	@echo "  API Port: $(API_PORT)"
 	@echo "  Jupyter Port: $(JUPYTER_PORT)"
+	@# Check NFS mount if NFS_MOUNT_PATH is configured
+	@if [ ! -z "$(NFS_MOUNT_PATH)" ]; then \
+		echo ""; \
+		echo "=== Checking NFS Mount ==="; \
+		if mountpoint -q "$(NFS_MOUNT_PATH)" 2>/dev/null; then \
+			echo "✓ NFS mount active at $(NFS_MOUNT_PATH)"; \
+			df -h "$(NFS_MOUNT_PATH)" | tail -n 1; \
+		else \
+			echo "⚠️  NFS mount NOT found at $(NFS_MOUNT_PATH)"; \
+			echo ""; \
+			echo "To mount VAST storage, run:"; \
+			echo ""; \
+			echo "  sudo mount -t nfs -o vers=3,nconnect=32,remoteports=172.200.204.100-172.200.204.110,spread_reads,spread_writes,rdma \\"; \
+			echo "    172.200.204.100:/mmodi/jupyter-notebooks $(NFS_MOUNT_PATH)"; \
+			echo ""; \
+			echo "Or to skip NFS and use local storage:"; \
+			echo "  1. Remove or comment out NFS_MOUNT_PATH in .env"; \
+			echo "  2. Run 'make run' again"; \
+			echo ""; \
+			exit 1; \
+		fi; \
+	else \
+		echo ""; \
+		echo "ℹ️  NFS mount not configured (using local ./jupyter-notebooks)"; \
+		echo "   To enable VAST NFS storage, set NFS_MOUNT_PATH in .env"; \
+	fi
 
 # Start backend services (API + Jupyter) - USE THIS ON SERVER
 start-backend: config-check

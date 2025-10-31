@@ -4,6 +4,7 @@ FastAPI server with access to VAST storage for data analysis
 """
 from fastapi import FastAPI, HTTPException, Query, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 from typing import List, Optional
 import os
@@ -654,6 +655,64 @@ async def list_s3_objects(
         raise HTTPException(status_code=500, detail=f"S3 error: {str(e)}")
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error listing objects: {str(e)}")
+
+@app.get("/api/s3/download")
+async def download_s3_object(
+    bucket: str = Query(..., description="S3 bucket name"),
+    key: str = Query(..., description="Object key (file path)")
+):
+    """
+    Download an object from S3 bucket
+
+    Example: /api/s3/download?bucket=mmodi-jupyter-notebooks&key=mynotebook.ipynb
+    """
+    try:
+        import boto3
+        from botocore.exceptions import ClientError
+        from config import config
+        import io
+
+        if not config.is_s3_configured():
+            raise HTTPException(status_code=503, detail="S3 not configured")
+
+        # Initialize S3 client
+        s3_client = boto3.client(
+            's3',
+            endpoint_url=config.VAST_S3_ENDPOINT,
+            aws_access_key_id=config.VAST_S3_ACCESS_KEY,
+            aws_secret_access_key=config.VAST_S3_SECRET_KEY,
+            verify=False
+        )
+
+        # Get object
+        response = s3_client.get_object(Bucket=bucket, Key=key)
+
+        # Get filename from key
+        filename = key.split('/')[-1]
+
+        # Determine content type
+        content_type = response.get('ContentType', 'application/octet-stream')
+
+        # Stream the file content
+        return StreamingResponse(
+            response['Body'].iter_chunks(),
+            media_type=content_type,
+            headers={
+                'Content-Disposition': f'attachment; filename="{filename}"'
+            }
+        )
+
+    except ImportError:
+        raise HTTPException(
+            status_code=503,
+            detail="boto3 library not installed. Run: pip install boto3"
+        )
+    except ClientError as e:
+        if e.response['Error']['Code'] == 'NoSuchKey':
+            raise HTTPException(status_code=404, detail=f"Object not found: {key}")
+        raise HTTPException(status_code=500, detail=f"S3 error: {str(e)}")
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error downloading object: {str(e)}")
 
 
 # ============================================================================

@@ -155,16 +155,71 @@ s3_access_key: "0TQEBZXURB7V5O1DZCR5"              # UPDATE: Your S3 access key
 s3_secret_key: "JpAViusIeu5m7AnsjX1XrgQ2RfLDcuYwdITBiETL"  # UPDATE: Your S3 secret key
 ```
 
-### Legacy NFS Mount (Optional)
+### NFS Mount for Jupyter Notebooks (Optional but Recommended)
 
-If you have VAST storage NFS-mounted on your server (e.g., `/mnt/mmodi/sbx`), you can configure it in `backend/config.yaml`:
+Store your Jupyter notebooks directly on VAST storage for persistence and sharing across multiple deployments.
 
+**Step 1: Create VAST View with Multiprotocol Access**
+
+Create a view on VAST with both NFS and S3 enabled:
 ```yaml
-data:
-  mount_path: "/mnt/mmodi/sbx"  # Path where VAST is NFS-mounted on server
+# In backend/config.yaml.sample
+views:
+  jupyter_notebooks:
+    path: "/mmodi/jupyter-notebooks"              # VAST view path
+    bucket_name: "mmodi-jupyter-notebooks"        # S3 bucket name
+    quota_gb: 10240                               # 10TB quota
+    bucket_owner: "mrunal.modi@selab.vastdata.com"
+    protocols: ["S3", "NFS"]                      # Enable both protocols
 ```
 
-**Note**: This is **optional** and only needed if you're using the file browser features (`/api/files` endpoints). The VASTPY and S3 features use the Management API and S3 protocol directly - **no NFS mount required**!
+**Step 2: Mount VAST View on Linux Server**
+
+Mount the VAST view to your Linux server with VAST-optimized options:
+```bash
+# Create mount point
+sudo mkdir -p /mnt/mmodi/jupyter-notebooks
+
+# Mount VAST view with optimized NFS options
+sudo mount -t nfs \
+  -o vers=3,nconnect=32,remoteports=172.200.204.100-172.200.204.110,spread_reads,spread_writes,rdma \
+  172.200.204.100:/mmodi/jupyter-notebooks \
+  /mnt/mmodi/jupyter-notebooks
+
+# Make mount persistent (add to /etc/fstab)
+echo "172.200.204.100:/mmodi/jupyter-notebooks /mnt/mmodi/jupyter-notebooks nfs vers=3,nconnect=32,remoteports=172.200.204.100-172.200.204.110,spread_reads,spread_writes,rdma 0 0" | sudo tee -a /etc/fstab
+
+# Verify mount
+df -h /mnt/mmodi/jupyter-notebooks
+```
+
+**VAST NFS Mount Options Explained:**
+- `vers=3`: NFSv3 protocol (VAST optimized)
+- `nconnect=32`: 32 parallel TCP connections for high throughput
+- `remoteports=X-Y`: Distributed port range for load balancing
+- `spread_reads,spread_writes`: Distribute I/O across VAST cluster
+- `rdma`: RDMA support for ultra-low latency (if available)
+
+**Step 3: Configure Docker to Use NFS Mount**
+
+The NFS mount is already configured in `sample.env`:
+```bash
+# Enable NFS mount for Jupyter notebooks
+NFS_MOUNT_PATH=/mnt/mmodi/jupyter-notebooks
+```
+
+**Step 4: Restart Containers**
+```bash
+make run
+```
+
+**Benefits:**
+- **Persistent Storage**: Notebooks stored on VAST, survive container rebuilds
+- **Multi-Protocol Access**: Access same notebooks via NFS (Jupyter) and S3 (other tools)
+- **Shared Workspace**: Multiple users/deployments can share notebooks
+- **VAST Performance**: Enterprise-grade storage with snapshots and replication
+
+**Default Behavior**: If `NFS_MOUNT_PATH` is not set, notebooks are stored locally in `./jupyter-notebooks` directory.
 
 ---
 

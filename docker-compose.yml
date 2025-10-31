@@ -29,7 +29,8 @@ services:
     ports:
       - "${JUPYTER_PORT:-8890}:8888"           # Access Jupyter at http://<server-ip>:8890
     volumes:
-      - ./jupyter-notebooks:/workspace         # Persistent workspace
+      # Notebook storage - uses NFS mount if NFS_MOUNT_PATH is set, otherwise local directory
+      - ${NFS_MOUNT_PATH:-./jupyter-notebooks}:/workspace
       - ./backend/config.yaml:/etc/vast/config.yaml:ro      # Config (outside workspace)
       - ./backend/secrets.yaml:/etc/vast/secrets.yaml:ro    # Secrets (outside workspace)
     networks:

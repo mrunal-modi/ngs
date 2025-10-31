@@ -1,7 +1,7 @@
 /**
  * App definitions for VAST Demo Stack
  */
-import { Database, Server, FileText, BarChart3 } from 'lucide-react';
+import { Database, Server, FileText, BarChart3, FolderOpen } from 'lucide-react';
 import type { ReactElement } from 'react';
 
 export interface AppDefinition {
@@ -63,6 +63,15 @@ export const vastApps: AppDefinition[] = [
         color: '#8b5cf6',
       },
     ],
+  },
+  {
+    id: 's3',
+    title: 'S3 Browser',
+    description: 'Browse and download files from VAST S3',
+    icon: <FolderOpen size={18} />,
+    path: '/s3/browse',
+    color: '#f97316',
+    showInSidebar: true,
   },
 ];
 

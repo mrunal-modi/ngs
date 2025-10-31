@@ -30,6 +30,23 @@ docker:
   jupyter_container_name: "vast-jupyter"  # Jupyter container name
   network_name: "vast-network"        # Docker network name
 
-# Optional: Data mount path (for direct filesystem access)
-data:
-  mount_path: "/mnt/your-path"        # Path on server where VAST is NFS mounted (optional)
+# VAST View Configuration
+# This view is created on VAST with multiprotocol access (NFS + S3)
+views:
+  jupyter_notebooks:
+    path: "/mmodi/jupyter-notebooks"              # VAST view path
+    bucket_name: "mmodi-jupyter-notebooks"        # S3 bucket name
+    quota_gb: 10240                               # 10TB quota
+    policy_name: "s3_default_policy"              # S3 policy
+    bucket_owner: "mrunal.modi@selab.vastdata.com"  # Bucket owner
+    protocols: ["S3", "NFS"]                      # Enabled protocols
+
+# NFS Mount Configuration (for direct filesystem access)
+# Mount the VAST view on your Linux server before starting containers
+nfs:
+  # Server-side mount point where VAST NFS is mounted
+  # Example: sudo mount -t nfs <vast-vip>:/mmodi/jupyter-notebooks /mnt/vast-notebooks
+  server_mount_path: "/mnt/vast-notebooks"      # UPDATE: Path on Linux server where VAST view is NFS mounted
+
+  # This path will be mounted into containers for direct file access
+  enabled: true                                  # Set to false to use local ./jupyter-notebooks instead

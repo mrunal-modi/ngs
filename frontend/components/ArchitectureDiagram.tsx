@@ -10,39 +10,46 @@ const ArchitectureDiagram = () => {
   const mermaidCode = `
 graph TB
     subgraph laptop["Your Laptop"]
-        frontend["Next.js Frontend<br/>localhost:3000<br/><br/>.env.local:<br/>- API_URL only"]
+        frontend["Next.js Frontend<br/>localhost:3000<br/>S3 Browser"]
     end
 
     subgraph server["Server (via VPN)"]
+        nfsmount["NFS Mount<br/>/mnt/mmodi/jupyter-notebooks"]
+
         subgraph docker["Docker Containers"]
             api["vast-api<br/>:8000<br/>(FastAPI)"]
             jupyter["vast-jupyter<br/>:8890<br/>(Notebooks)"]
         end
 
-        subgraph host["Host Filesystem<br/>backend/"]
-            config["config.yaml<br/>(gitignored)"]
-            secrets["secrets.yaml<br/>(gitignored)"]
+        subgraph host["Host Config<br/>backend/"]
+            config["config.yaml"]
+            secrets["secrets.yaml"]
         end
     end
 
-    subgraph vast["VAST Storage"]
+    subgraph vast["VAST Storage<br/>Multiprotocol View: /mmodi/jupyter-notebooks"]
+        view["VAST View<br/>Bucket: mmodi-jupyter-notebooks"]
+        nfs["NFS Protocol<br/>(High-performance writes)"]
+        s3["S3 Protocol<br/>(Standard API access)"]
         mgmt["Management API<br/>(VASTPY)"]
-        s3["S3 Endpoint<br/>(boto3)"]
         trino["Trino Queries<br/>(SQL)"]
     end
 
-    frontend -->|HTTP<br/>via VPN| api
-    api -.->|mounts| config
-    api -.->|mounts| secrets
-    jupyter -.->|mounts| config
-    jupyter -.->|mounts| secrets
-
+    frontend -->|"HTTP API<br/>via VPN"| api
+    api -->|"S3 Download"| s3
     api --> mgmt
-    api --> s3
     api --> trino
-    jupyter --> mgmt
-    jupyter --> s3
-    jupyter --> trino
+
+    jupyter -->|"Write Notebooks<br/>(NFS)"| nfsmount
+    nfsmount -->|"NFS Mount"| nfs
+
+    nfs -.->|"Same Data"| view
+    s3 -.->|"Same Data"| view
+
+    jupyter -.->|"mounts config"| config
+    jupyter -.->|"mounts secrets"| secrets
+    api -.->|"mounts config"| config
+    api -.->|"mounts secrets"| secrets
 
     style laptop fill:#e1f5ff
     style server fill:#fff4e1
@@ -50,6 +57,10 @@ graph TB
     style frontend fill:#4CAF50,color:#fff
     style api fill:#2196F3,color:#fff
     style jupyter fill:#FF9800,color:#fff
+    style nfsmount fill:#9C27B0,color:#fff
+    style view fill:#FFC107,color:#000
+    style nfs fill:#8BC34A,color:#000
+    style s3 fill:#03A9F4,color:#fff
     style config fill:#FFC107
     style secrets fill:#F44336,color:#fff
   `;

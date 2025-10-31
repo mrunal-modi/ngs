@@ -1,8 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import Link from 'next/link';
-import { Database, Server, CheckCircle, XCircle } from 'lucide-react';
+import { CheckCircle, XCircle } from 'lucide-react';
 import ArchitectureDiagram from '@/components/ArchitectureDiagram';
 
 export default function HomePage() {
@@ -58,54 +57,38 @@ export default function HomePage() {
           )}
         </div>
 
-        {/* Demo Sections */}
-        <div className="grid md:grid-cols-2 gap-6">
-          {/* VASTPY Section */}
-          <Link href="/vastpy/views" className="block">
-            <div className="p-6 bg-card border border-border rounded-lg hover:border-primary hover:shadow-lg transition-all">
-              <div className="flex items-center gap-3 mb-3">
-                <Database className="text-green-600" size={32} />
-                <h3 className="text-2xl font-bold">VASTPY</h3>
-              </div>
-              <p className="text-muted-foreground mb-4">
-                VAST Storage Management API demonstrations
-              </p>
-              <div className="space-y-2">
-                <div className="flex items-center gap-2 text-sm">
-                  <div className="w-2 h-2 rounded-full bg-green-600" />
-                  <span>List Views</span>
-                </div>
-              </div>
-            </div>
-          </Link>
-
-          {/* Trino Section */}
-          <Link href="/trino/catalog" className="block">
-            <div className="p-6 bg-card border border-border rounded-lg hover:border-primary hover:shadow-lg transition-all">
-              <div className="flex items-center gap-3 mb-3">
-                <Server className="text-purple-600" size={32} />
-                <h3 className="text-2xl font-bold">Trino-VASTDB</h3>
-              </div>
-              <p className="text-muted-foreground mb-4">
-                Trino catalog and query demonstrations
-              </p>
-              <div className="space-y-2">
-                <div className="flex items-center gap-2 text-sm">
-                  <div className="w-2 h-2 rounded-full bg-purple-600" />
-                  <span>List Catalogs</span>
-                </div>
-              </div>
-            </div>
-          </Link>
-        </div>
-
         {/* Architecture Diagram */}
-        <div className="mt-8">
+        <div className="mb-8">
           <ArchitectureDiagram />
         </div>
 
+        {/* Multiprotocol Benefits */}
+        <div className="mb-8 p-6 bg-gradient-to-r from-green-50 to-blue-50 dark:from-green-950 dark:to-blue-950 border border-border rounded-lg">
+          <h3 className="text-lg font-semibold mb-4">Multiprotocol Benefits</h3>
+          <div className="grid md:grid-cols-2 gap-4">
+            <div className="flex items-start gap-3">
+              <div className="mt-1">
+                <CheckCircle className="text-green-600" size={20} />
+              </div>
+              <div>
+                <p className="font-medium">Jupyter writes to VAST via NFS</p>
+                <p className="text-sm text-muted-foreground">High-performance direct writes for data processing</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <div className="mt-1">
+                <CheckCircle className="text-blue-600" size={20} />
+              </div>
+              <div>
+                <p className="font-medium">Frontend reads/downloads via S3</p>
+                <p className="text-sm text-muted-foreground">Standard API, works from anywhere with internet access</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
         {/* Quick Start */}
-        <div className="mt-8 p-6 bg-muted/50 rounded-lg">
+        <div className="p-6 bg-muted/50 rounded-lg">
           <h3 className="text-lg font-semibold mb-3">Quick Start</h3>
           <div className="space-y-2 text-sm text-muted-foreground">
             <p>✅ <strong>Next.js Frontend (This Page)</strong>: Web UI with sidebar navigation</p>
