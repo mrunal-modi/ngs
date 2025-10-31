@@ -4,6 +4,25 @@
 
 Modern web application for data analysis with VAST storage systems. Features dynamic view management, S3 file operations, Trino queries, and interactive Jupyter notebooks.
 
+## Architecture Overview
+
+```
+Flow 1: Web Application
+Browser → Next.js (laptop) → [VPN] → NGINX (server:80) → VASTPY (server:8000) → VAST Storage
+                                                        → Trino (server:8080)  → VAST Storage
+
+Flow 2: Interactive Analysis
+Browser → Jupyter (server:8890) → Trino (direct via Docker network:8080) → VAST Storage
+                                 → VASTPY (direct via Docker network:8000) → VAST Storage
+```
+
+**Key Points:**
+- **Next.js frontend** runs on your **laptop** (localhost:3000)
+- **All backend services** run on **server** in Docker containers
+- **Nginx gateway** provides unified API entry point for frontend (path-based routing)
+- **Jupyter** runs on server, can access backend services **directly** (no nginx needed)
+- **Frontend** uses nginx for all API calls: `/api/vastpy/*` and `/api/trino/*`
+
 ## Repository Structure
 
 ```
