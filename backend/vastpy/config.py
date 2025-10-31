@@ -92,7 +92,7 @@ class Config:
         address = self.VAST_ADDRESS
         # Ensure we have http:// or https:// prefix
         if not address.startswith('http://') and not address.startswith('https://'):
-            address = f"https://{address}"
+            address = f"http://{address}"
 
         return f"{address}/api"
 
