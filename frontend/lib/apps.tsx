@@ -1,7 +1,7 @@
 /**
  * App definitions for VAST Demo Stack
  */
-import { Database, Server, FileText, BarChart3, FolderOpen, Camera, DollarSign } from 'lucide-react';
+import { Database, Server, FileText, BarChart3, FolderOpen, Camera, DollarSign, Code } from 'lucide-react';
 import type { ReactElement } from 'react';
 
 export interface AppDefinition {
@@ -28,8 +28,8 @@ export const vastApps: AppDefinition[] = [
   },
   {
     id: 'vastpy',
-    title: 'VASTPY',
-    description: 'VAST Storage Management API demos',
+    title: 'VAST API',
+    description: 'REST API examples (via vast-api service)',
     icon: <Database size={18} />,
     path: '/vastpy',
     color: '#10b981',
@@ -38,7 +38,7 @@ export const vastApps: AppDefinition[] = [
       {
         id: 'vastpy-list-views',
         title: 'Views',
-        description: 'Browse all storage views',
+        description: 'Browse views via REST API',
         icon: <FileText size={18} />,
         path: '/vastpy/list-views',
         color: '#10b981',
@@ -46,7 +46,7 @@ export const vastApps: AppDefinition[] = [
       {
         id: 'vastpy-snapshots',
         title: 'Snapshots',
-        description: 'Browse storage snapshots',
+        description: 'Browse snapshots via REST API',
         icon: <Camera size={18} />,
         path: '/vastpy/snapshots',
         color: '#10b981',
@@ -54,7 +54,7 @@ export const vastApps: AppDefinition[] = [
       {
         id: 'vastpy-chargeback',
         title: 'Chargeback',
-        description: 'View quotas and usage for chargeback',
+        description: 'View quotas via REST API',
         icon: <DollarSign size={18} />,
         path: '/vastpy/chargeback',
         color: '#10b981',
@@ -87,6 +87,15 @@ export const vastApps: AppDefinition[] = [
     icon: <FolderOpen size={18} />,
     path: '/s3/browse',
     color: '#f97316',
+    showInSidebar: true,
+  },
+  {
+    id: 'comparison',
+    title: 'API Comparison',
+    description: 'Compare REST API vs Python Library usage',
+    icon: <Code size={18} />,
+    path: '/comparison',
+    color: '#ec4899',
     showInSidebar: true,
   },
 ];

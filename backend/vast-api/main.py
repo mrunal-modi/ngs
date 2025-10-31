@@ -38,10 +38,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Register modular VASTPY API routers
-app.include_router(views_router, prefix="/api/vastpy", tags=["VASTPY Views"])
-app.include_router(snapshots_router, prefix="/api/vastpy", tags=["VASTPY Snapshots"])
-app.include_router(quotas_router, prefix="/api/vastpy", tags=["VASTPY Quotas"])
+# Register modular VAST API routers
+app.include_router(views_router, prefix="/api/vast", tags=["VAST Views"])
+app.include_router(snapshots_router, prefix="/api/vast", tags=["VAST Snapshots"])
+app.include_router(quotas_router, prefix="/api/vast", tags=["VAST Quotas"])
 
 # Configuration
 DATA_PATH = Path("/data")  # VAST mount point in container

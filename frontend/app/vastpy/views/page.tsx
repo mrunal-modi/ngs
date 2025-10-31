@@ -32,7 +32,7 @@ export default function VASTViewsPage() {
     setLoading(true);
     setError(null);
     try {
-      const response = await fetch(`${API_URL}/api/vastpy/views`);
+      const response = await fetch(`${API_URL}/api/vast/views`);
       const data = await response.json();
 
       if (data.error) {
@@ -57,7 +57,7 @@ export default function VASTViewsPage() {
     setCreating(true);
     setCreateError(null);
     try {
-      const response = await fetch(`${API_URL}/api/vastpy/views`, {
+      const response = await fetch(`${API_URL}/api/vast/views`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
