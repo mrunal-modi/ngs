@@ -9,11 +9,15 @@ Modern web application for data analysis with VAST storage systems. Features dyn
 ```
 vast-demo-stack/
 ├── backend/              ← SERVER: Run on Linux server via SSH
-│   ├── api/              # FastAPI application
+│   ├── nginx/            # API Gateway (unified entry point)
+│   ├── vastpy/           # VAST Management API service (FastAPI)
+│   ├── trino/            # Trino SQL query engine config
 │   ├── jupyter/          # Jupyter notebook container
 │   ├── scripts/          # Mount, troubleshooting scripts
 │   ├── Makefile          # make run, make stop, etc.
-│   └── docker-compose.yml
+│   ├── docker-compose.yml
+│   ├── config.yaml       # Shared non-sensitive config (gitignored)
+│   └── secrets.yaml      # Shared credentials (gitignored)
 │
 ├── frontend/             ← LAPTOP: Run on your local machine
 │   ├── app/              # Next.js pages
@@ -57,7 +61,8 @@ npm install
 
 # Configure API URL
 cp .env.local.example .env.local
-# Edit .env.local to set NEXT_PUBLIC_API_URL=http://your-server:8000
+# Edit .env.local to set NEXT_PUBLIC_API_URL=http://your-server
+# (nginx gateway routes /api/vastpy/* and /api/trino/* to respective services)
 
 # Start development server
 npm run dev
@@ -72,36 +77,41 @@ Open http://localhost:3000
 ```mermaid
 graph TB
     subgraph laptop["Your Laptop"]
-        frontend["Next.js Frontend<br/>localhost:3000<br/><br/>.env.local:<br/>- API_URL only"]
+        frontend["Next.js Frontend<br/>localhost:3000<br/><br/>.env.local:<br/>NEXT_PUBLIC_API_URL=http://server"]
     end
 
     subgraph server["Server (via VPN)"]
         subgraph docker["Docker Containers"]
-            api["vast-api<br/>:8000<br/>(FastAPI)"]
+            nginx["vast-nginx<br/>:80<br/>(API Gateway)"]
+            vastpy["vast-vastpy<br/>:8000<br/>(VASTPY API)"]
+            trino["vast-trino<br/>:8080<br/>(SQL Engine)"]
             jupyter["vast-jupyter<br/>:8890<br/>(Notebooks)"]
         end
 
         subgraph host["Host Filesystem<br/>backend/"]
-            config["config.yaml<br/>(gitignored)"]
-            secrets["secrets.yaml<br/>(gitignored)"]
+            config["config.yaml<br/>(shared config)"]
+            secrets["secrets.yaml<br/>(shared secrets)"]
         end
     end
 
     subgraph vast["VAST Storage"]
-        mgmt["Management API<br/>(VASTPY)"]
-        s3["S3 Endpoint<br/>(boto3)"]
-        trino["Trino Queries<br/>(SQL)"]
+        mgmt["Management API<br/>(Views, Snapshots, Quotas)"]
+        s3["S3 Endpoint<br/>(Object Storage)"]
+        vastdb["VastDB<br/>(Tabular Interface)"]
     end
 
-    frontend -->|HTTP<br/>via VPN| api
-    api -.->|mounts| config
-    api -.->|mounts| secrets
+    frontend -->|"/api/vastpy/*<br/>/api/trino/*"| nginx
+    nginx -->|"/api/vastpy/*"| vastpy
+    nginx -->|"/api/trino/*"| trino
+
+    vastpy -.->|mounts| config
+    vastpy -.->|mounts| secrets
     jupyter -.->|mounts| config
     jupyter -.->|mounts| secrets
 
-    api --> mgmt
-    api --> s3
-    api --> trino
+    vastpy --> mgmt
+    vastpy --> s3
+    trino --> vastdb
     jupyter --> mgmt
     jupyter --> s3
     jupyter --> trino
@@ -110,18 +120,38 @@ graph TB
     style server fill:#fff4e1
     style vast fill:#f0f0f0
     style frontend fill:#4CAF50,color:#fff
-    style api fill:#2196F3,color:#fff
+    style nginx fill:#009688,color:#fff
+    style vastpy fill:#2196F3,color:#fff
+    style trino fill:#9C27B0,color:#fff
     style jupyter fill:#FF9800,color:#fff
     style config fill:#FFC107
     style secrets fill:#F44336,color:#fff
 ```
 
+## Architecture
+
+### Three Backend Services
+
+```
+backend/
+├── vastpy/      # VAST Management API wrapper (FastAPI)
+├── trino/       # Distributed SQL query engine
+└── jupyter/     # Analysis environment (uses vastpy + trino)
+```
+
+All services run in Docker containers on the same network, enabling:
+- **VASTPY** → Wraps VAST Management API (views, snapshots, quotas)
+- **Trino** → SQL queries on VAST data via VastDB connector
+- **Jupyter** → Interactive analysis using both VASTPY and Trino
+
 ## Features
 
-### ✅ VASTPY Integration
-- **List Views** - Browse all storage views
-- **Create Views** - Dynamically create new views via web UI
-- **Manage Storage** - No hardcoded paths needed
+### ✅ VASTPY Integration (Modular Service)
+- **Views** - Browse all storage views with pagination and filtering
+- **Snapshots** - Browse storage snapshots with search capabilities
+- **Chargeback** - View quotas and usage data for cost reporting
+- **Modular Design** - Clean service separation (`backend/vastpy/`)
+- **Real Data** - Live integration with VAST systems using vastpy SDK
 - **API-First** - All operations via VAST Management API
 
 ### ✅ S3 File Operations
@@ -130,10 +160,12 @@ graph TB
 - **List Objects** - View files in buckets
 - **Backend APIs Ready** - Frontend UI coming soon
 
-### ✅ Trino Integration
+### ✅ Trino Integration (Distributed SQL)
+- **Dedicated Service** - Trino 429 with VAST connector
 - **List Catalogs** - Browse all Trino catalogs
 - **View Schemas** - Explore database schemas
-- **Query Interface** - Interactive two-panel layout
+- **SQL Queries** - Query VAST data with distributed SQL engine
+- **High Performance** - 32GB heap, 64 task concurrency, 32 parallel splits
 
 ### ✅ Jupyter Notebooks
 - **Same Examples** - VASTPY and Trino examples matching web UI
@@ -153,7 +185,9 @@ graph TB
 | Component | Location | Purpose | Access |
 |-----------|----------|---------|--------|
 | **Frontend** | Your laptop | Web UI for data exploration | `http://localhost:3000` |
-| **Backend API** | Server (Docker) | VAST/Trino/S3 APIs | `http://server-ip:8000` |
+| **Nginx Gateway** | Server (Docker) | Unified API routing | `http://server-ip` (port 80) |
+| **VASTPY Service** | Server (Docker) | VAST Management API wrapper | `http://server-ip/api/vastpy/` |
+| **Trino Service** | Server (Docker) | Distributed SQL query engine | `http://server-ip/api/trino/` |
 | **Jupyter** | Server (Docker) | Interactive analysis | `http://server-ip:8890` |
 | **VAST Storage** | Data center | Storage system | Via VAST APIs |
 
@@ -365,10 +399,24 @@ http://localhost:3000
 
 ## API Endpoints
 
-### VASTPY (View Management)
-- `GET /api/vastpy/views` - List all views
-- `POST /api/vastpy/views` - Create new view
-- `DELETE /api/vastpy/views/{id}` - Delete view
+### VASTPY (Storage Management) - Modular Service
+
+All VASTPY endpoints are organized in `backend/vastpy/` as a dedicated service.
+
+**Views** (`vastpy/views.py`):
+- `GET /api/vastpy/views` - List all storage views with pagination
+  - Query params: `page`, `page_size`, `search`, `protocol`
+  - Returns: Views list with protocols, quotas, policies
+
+**Snapshots** (`vastpy/snapshots.py`):
+- `GET /api/vastpy/snapshots` - List all snapshots with pagination
+  - Query params: `page`, `page_size`, `search`, `view_path`
+  - Returns: Snapshots with creation time, size, status
+
+**Quotas/Chargeback** (`vastpy/quotas.py`):
+- `GET /api/vastpy/quotas` - List quotas for chargeback reporting
+  - Query params: `page`, `page_size`, `search`, `view_path`
+  - Returns: Usage data, utilization percentages, quotas
 
 ### S3 (File Operations)
 - `POST /api/s3/upload` - Upload files
@@ -510,28 +558,54 @@ docker exec -it vast-api bash  # Shell into container
 
 ## Development
 
-### Adding a New Page
+### Adding a New VASTPY Endpoint
 
-1. **Create page file:**
-   ```bash
-   mkdir -p frontend/app/vastpy/quotas
-   cp frontend/app/vastpy/views/page.tsx frontend/app/vastpy/quotas/page.tsx
-   ```
+The modular architecture makes it easy to add new endpoints:
 
-2. **Update sidebar** (`frontend/lib/apps.ts`):
-   ```typescript
-   children: [
-     { id: 'vastpy-views', title: 'List Views', path: '/vastpy/views' },
-     { id: 'vastpy-quotas', title: 'Check Quotas', path: '/vastpy/quotas' },
-   ]
-   ```
-
-3. **Add backend endpoint** (`backend/main.py`):
+1. **Create new module** in `backend/vastpy/vastpy/`:
    ```python
-   @app.get("/api/vastpy/quotas")
-   async def list_quotas():
-       client = VASTClient(...)
-       return {"quotas": client.quotas.get()}
+   # backend/vastpy/vastpy/policies.py
+   from fastapi import APIRouter, Query
+   import logging
+   from ..config import config
+
+   router = APIRouter()
+   logger = logging.getLogger(__name__)
+
+   @router.get("/policies")
+   async def get_vastpy_policies(page: int = 1, page_size: int = 20):
+       """Get VAST storage policies"""
+       try:
+           client = config.get_vast_client()
+           policies = client.policies.get()
+           # Transform and paginate data...
+           return {"policies": policies, "pagination": {...}}
+       except Exception as e:
+           logger.warning(f"Failed: {e}. Using mock data.")
+           return _generate_mock_policies()
+   ```
+
+2. **Export in `__init__.py`**:
+   ```python
+   from .policies import router as policies_router
+   __all__ = [..., 'policies_router']
+   ```
+
+3. **Register in `main.py`**:
+   ```python
+   from vastpy_api import policies_router
+   app.include_router(policies_router, prefix="/api/vastpy", tags=["VASTPY Policies"])
+   ```
+
+4. **Create frontend page** in `frontend/app/vastpy/policies/page.tsx`
+
+5. **Add to sidebar** in `frontend/lib/apps.tsx`:
+   ```typescript
+   {
+     id: 'vastpy-policies',
+     title: 'Policies',
+     path: '/vastpy/policies'
+   }
    ```
 
 ### Customizing UI
@@ -599,35 +673,52 @@ vast-demo-stack/
 ├── backend/
 │   ├── config.yaml.sample       # Config template (committed)
 │   ├── secrets.yaml.sample      # Secrets template (committed)
-│   ├── config.yaml              # Your environment (gitignored, create from .sample)
-│   ├── secrets.yaml             # Your credentials (gitignored, create from .sample)
+│   ├── config.yaml              # Your environment (gitignored)
+│   ├── secrets.yaml             # Your credentials (gitignored)
 │   │
-│   ├── api/                     # Self-contained API service
-│   │   ├── Dockerfile           # API container definition
-│   │   ├── main.py              # API endpoints
-│   │   ├── config.py            # Config loader (copy)
-│   │   └── requirements.txt     # API dependencies
+│   ├── vastpy/                  # 🆕 VASTPY Service (VAST Management API wrapper)
+│   │   ├── Dockerfile           # Service container definition
+│   │   ├── main.py              # FastAPI app with router registration
+│   │   ├── config.py            # Configuration loader
+│   │   ├── requirements.txt     # Service dependencies
+│   │   │
+│   │   └── vastpy/              # Modular VASTPY endpoints
+│   │       ├── __init__.py      # Module exports
+│   │       ├── README.md        # API documentation
+│   │       ├── views.py         # Views endpoint
+│   │       ├── snapshots.py     # Snapshots endpoint
+│   │       └── quotas.py        # Quotas/chargeback endpoint
 │   │
-│   └── jupyter/                 # Self-contained Jupyter service
-│       ├── Dockerfile           # Jupyter container definition
-│       ├── config.py            # Config loader (copy)
-│       └── requirements.txt     # Jupyter dependencies
+│   ├── trino/                   # 🆕 Trino Service (Distributed SQL query engine)
+│   │   ├── config.properties    # Trino coordinator config
+│   │   ├── jvm.config          # JVM memory settings
+│   │   ├── node.properties     # Node identity
+│   │   └── catalog/
+│   │       └── vast.properties # VAST connector configuration
+│   │
+│   └── jupyter/                 # Jupyter Service (Analysis environment)
+│       ├── Dockerfile           # Service container definition
+│       ├── config.py            # Config loader
+│       └── requirements.txt     # Service dependencies
 │
 ├── frontend/
 │   ├── app/
-│   │   ├── page.tsx                  # Home page
-│   │   ├── vastpy/views/page.tsx     # VASTPY demo
-│   │   └── trino/catalog/page.tsx    # Trino demo
+│   │   ├── page.tsx                     # Home page
+│   │   └── vastpy/
+│   │       ├── list-views/page.tsx      # 🆕 Views browser
+│   │       ├── snapshots/page.tsx       # 🆕 Snapshots browser
+│   │       └── chargeback/page.tsx      # 🆕 Chargeback dashboard
 │   ├── components/
-│   │   ├── Sidebar.tsx               # Navigation
-│   │   └── ClientLayout.tsx          # Layout
-│   ├── .env.local.example            # Frontend config template
-│   └── package.json                  # Dependencies
-├── jupyter-notebooks/
-│   └── VAST_Demo_Examples.ipynb      # Example notebook
-├── docker-compose.yml                # Container orchestration
-├── Makefile                          # Quick commands
-└── README.md                         # This file
+│   │   ├── Sidebar.tsx                  # Navigation
+│   │   └── ClientLayout.tsx             # Layout
+│   ├── lib/
+│   │   └── apps.tsx                     # 🆕 Sidebar config with VASTPY items
+│   ├── .env.local.example               # Frontend config template
+│   └── package.json                     # Dependencies
+│
+├── docker-compose.yml           # Container orchestration
+├── Makefile                     # Quick commands
+└── README.md                    # This file (complete documentation)
 ```
 
 ---

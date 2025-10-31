@@ -12,8 +12,8 @@ from pathlib import Path
 import pysam
 import logging
 
-# Import modular VASTPY API routers
-from vastpy_api import views_router, snapshots_router, quotas_router
+# Import modular VASTPY routers
+from vastpy import views_router, snapshots_router, quotas_router
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -260,42 +260,6 @@ async def get_bam_coverage(
 
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error reading coverage: {str(e)}")
-
-# ============================================================================
-# TRINO ENDPOINTS (Query Engine for Analytics)
-# ============================================================================
-
-@app.get("/api/trino/catalogs")
-async def get_trino_catalogs():
-    """
-    Get Trino catalogs (mock data for demo)
-
-    In production, this would connect to Trino:
-    import trino
-    conn = trino.dbapi.connect(host='...', port=8080, user='...')
-    cur = conn.cursor()
-    cur.execute("SHOW CATALOGS")
-    """
-    # Mock data for demo
-    return {
-        "catalogs": [
-            {
-                "name": "vastdb",
-                "type": "vast",
-                "schemas": ["default", "genomics", "metadata"]
-            },
-            {
-                "name": "hive",
-                "type": "hive",
-                "schemas": ["default", "warehouse"]
-            },
-            {
-                "name": "system",
-                "type": "system",
-                "schemas": ["information_schema", "jdbc", "metadata", "runtime"]
-            },
-        ]
-    }
 
 # ============================================================================
 # S3 ENDPOINTS (VAST Object Storage)

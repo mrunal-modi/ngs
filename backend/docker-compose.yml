@@ -1,15 +1,33 @@
 version: "3.9"
 
 services:
-  # Backend API Service (FastAPI)
-  api:
-    build:
-      context: ./api
-      dockerfile: Dockerfile
-    container_name: ${CONTAINER_NAME:-vast-api}
+  # Nginx API Gateway (Unified entry point)
+  nginx:
+    image: nginx:alpine
+    container_name: ${NGINX_CONTAINER_NAME:-vast-nginx}
     restart: unless-stopped
     ports:
-      - "${API_PORT:-8000}:8000"               # Access API at http://<server-ip>:8000
+      - "${API_GATEWAY_PORT:-80}:80"           # Unified API gateway at http://<server-ip>:80
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    networks:
+      - app-network
+    depends_on:
+      - vastpy
+      - trino
+    profiles:
+      - backend
+      - all
+
+  # VASTPY Service (VAST Management API wrapper)
+  vastpy:
+    build:
+      context: ./vastpy
+      dockerfile: Dockerfile
+    container_name: ${VASTPY_CONTAINER_NAME:-vast-vastpy}
+    restart: unless-stopped
+    ports:
+      - "${VASTPY_PORT:-8000}:8000"            # Access VASTPY API at http://<server-ip>:8000
     volumes:
       - ./config.yaml:/app/config.yaml:ro      # Non-sensitive config
       - ./secrets.yaml:/app/secrets.yaml:ro    # VAST credentials (gitignored)
@@ -17,6 +35,34 @@ services:
       - app-network
     profiles:
       - backend
+      - vastpy
+      - all
+
+  # Trino Query Engine (Distributed SQL for VAST data)
+  trino:
+    image: vastdataorg/trino-vast:429
+    container_name: ${TRINO_CONTAINER_NAME:-vast-trino}
+    restart: unless-stopped
+    ports:
+      - "${TRINO_PORT:-8080}:8080"             # Access Trino at http://<server-ip>:8080
+    volumes:
+      - ./trino:/etc/trino:ro                        # Trino configuration
+      - ./config.yaml:/etc/vast/config.yaml:ro       # Shared config (same as VASTPY/Jupyter)
+      - ./secrets.yaml:/etc/vast/secrets.yaml:ro     # Shared secrets (same as VASTPY/Jupyter)
+      - ./trino/trino-entrypoint.sh:/usr/local/bin/trino-entrypoint.sh:ro
+    entrypoint: ["/usr/local/bin/trino-entrypoint.sh"]
+    environment:
+      # Environment variables are loaded from secrets.yaml by entrypoint script
+      # This keeps all credentials in one place (secrets.yaml)
+      - VASTDB_ENDPOINT=${VASTDB_ENDPOINT:-}
+      - VASTDB_DATA_ENDPOINTS=${VASTDB_DATA_ENDPOINTS:-}
+      - VASTDB_ACCESS_KEY=${VASTDB_ACCESS_KEY:-}
+      - VASTDB_SECRET_KEY=${VASTDB_SECRET_KEY:-}
+    networks:
+      - app-network
+    profiles:
+      - backend
+      - trino
       - all
 
   # Jupyter Notebook Service
@@ -37,6 +83,8 @@ services:
       - ./secrets.yaml:/etc/vast/secrets.yaml:ro    # Secrets (outside workspace)
     networks:
       - app-network
+    depends_on:
+      - trino
     profiles:
       - backend
       - jupyter

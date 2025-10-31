@@ -1,0 +1,26 @@
+# VAST Demo Stack - Shared Configuration
+# Copy this file to config.yaml and customize for your environment
+# This file contains non-sensitive settings and can be committed to git
+
+# VAST Management API Configuration
+vast:
+  address: "vms.lab.vastdata.com"  # VAST Management endpoint (VMS hostname or IP)
+  user: "admin"                     # VAST admin username
+  ssl_verify: false                 # Set to true for production with valid SSL certs
+
+# S3 Configuration (for VAST Object Storage)
+s3:
+  endpoint: "http://vip.lab.vastdata.com:80"  # S3 endpoint URL
+  ssl_enabled: false                          # Set to true for HTTPS endpoints
+  timeout: 50000                              # Timeout in milliseconds
+
+# Trino Configuration
+trino:
+  host: "trino"         # Trino hostname (use "trino" for Docker network, or external IP for outside Docker)
+  port: 8080            # Trino port
+  user: "admin"         # Trino username
+  catalog: "vast"       # Default catalog name
+
+# Data Mount Configuration
+data:
+  mount_path: "/data"   # Path to NFS mount inside containers
