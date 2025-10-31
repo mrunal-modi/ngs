@@ -1,5 +1,3 @@
-version: "3.9"
-
 services:
   # Nginx API Gateway (Unified entry point)
   nginx:
@@ -77,9 +75,8 @@ services:
       - "${JUPYTER_PORT:-8888}:8888"           # Access Jupyter at http://<server-ip>:8888
     volumes:
       # IMPORTANT: Notebook storage uses NFS mount for multiprotocol access (NFS write + S3 read)
-      # Set NFS_MOUNT_PATH in .env to point to your VAST NFS mount
-      # DO NOT use local ./jupyter-notebooks - notebooks must be on NFS mount to be accessible via S3
-      - ${NFS_MOUNT_PATH:-./jupyter-notebooks}:/workspace
+      # Set JUPYTER_WORKSPACE_PATH in backend/.env to match jupyter.workspace_path in config.yaml
+      - ${JUPYTER_WORKSPACE_PATH:-./jupyter-notebooks}:/workspace
       - ./backend/config.yaml:/etc/vast/config.yaml:ro      # Config (outside workspace)
       - ./backend/secrets.yaml:/etc/vast/secrets.yaml:ro    # Secrets (outside workspace)
     networks:

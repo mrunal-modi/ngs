@@ -1,8 +1,8 @@
 .PHONY: help start start-backend start-jupyter start-all stop restart logs build clean cleanup status shell shell-api shell-jupyter exec config-check check-nfs-mount auto-mount-nfs run rebuild mount-nfs umount-nfs fix-mounts diagnose clean-nfs
 
-# Load environment variables from .env file
-ifneq (,$(wildcard ./.env))
-	include .env
+# Load environment variables from backend/.env file
+ifneq (,$(wildcard ./backend/.env))
+	include backend/.env
 	export
 endif
 
@@ -103,14 +103,14 @@ config-check:
 
 # Check NFS mount if configured (separate target for reuse)
 check-nfs-mount:
-	@if [ ! -z "$(NFS_MOUNT_PATH)" ]; then \
+	@if [ ! -z "$(JUPYTER_WORKSPACE_PATH)" ] && [ "$(JUPYTER_WORKSPACE_PATH)" != "./jupyter-notebooks" ]; then \
 		echo ""; \
 		echo "=== Checking NFS Mount ==="; \
-		if mountpoint -q "$(NFS_MOUNT_PATH)" 2>/dev/null; then \
-			echo "✓ NFS mount active at $(NFS_MOUNT_PATH)"; \
-			df -h "$(NFS_MOUNT_PATH)" | tail -n 1; \
+		if mountpoint -q "$(JUPYTER_WORKSPACE_PATH)" 2>/dev/null; then \
+			echo "✓ NFS mount active at $(JUPYTER_WORKSPACE_PATH)"; \
+			df -h "$(JUPYTER_WORKSPACE_PATH)" | tail -n 1; \
 		else \
-			echo "⚠️  NFS mount NOT found at $(NFS_MOUNT_PATH)"; \
+			echo "⚠️  NFS mount NOT found at $(JUPYTER_WORKSPACE_PATH)"; \
 			echo "   The mount will be attempted automatically..."; \
 			exit 1; \
 		fi; \
@@ -121,27 +121,27 @@ check-nfs-mount:
 	else \
 		echo ""; \
 		echo "ℹ️  NFS mount not configured (using local ./jupyter-notebooks)"; \
-		echo "   To enable VAST NFS storage, set NFS_MOUNT_PATH in .env"; \
+		echo "   To enable VAST NFS storage, set JUPYTER_WORKSPACE_PATH in backend/.env"; \
 	fi
 
 # Auto-mount NFS if needed (called by run target)
 auto-mount-nfs:
-	@if [ ! -z "$(NFS_MOUNT_PATH)" ]; then \
-		if ! mountpoint -q "$(NFS_MOUNT_PATH)" 2>/dev/null; then \
+	@if [ ! -z "$(JUPYTER_WORKSPACE_PATH)" ] && [ "$(JUPYTER_WORKSPACE_PATH)" != "./jupyter-notebooks" ]; then \
+		if ! mountpoint -q "$(JUPYTER_WORKSPACE_PATH)" 2>/dev/null; then \
 			echo ""; \
 			echo "=== Auto-mounting NFS ==="; \
 			if [ -f ./backend/scripts/mount-nfs.sh ]; then \
 				./backend/scripts/mount-nfs.sh || { echo "⚠️  Auto-mount failed. Run 'make mount-nfs' manually."; exit 1; }; \
-				echo "✓ NFS mounted successfully at $(NFS_MOUNT_PATH)"; \
-				df -h "$(NFS_MOUNT_PATH)" | tail -n 1; \
+				echo "✓ NFS mounted successfully at $(JUPYTER_WORKSPACE_PATH)"; \
+				df -h "$(JUPYTER_WORKSPACE_PATH)" | tail -n 1; \
 			else \
 				echo "⚠️  mount-nfs.sh script not found. Please mount NFS manually."; \
 				exit 1; \
 			fi; \
 		else \
 			echo ""; \
-			echo "✓ NFS already mounted at $(NFS_MOUNT_PATH)"; \
-			df -h "$(NFS_MOUNT_PATH)" | tail -n 1; \
+			echo "✓ NFS already mounted at $(JUPYTER_WORKSPACE_PATH)"; \
+			df -h "$(JUPYTER_WORKSPACE_PATH)" | tail -n 1; \
 		fi; \
 	fi
 

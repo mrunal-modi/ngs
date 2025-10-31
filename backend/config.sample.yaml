@@ -49,12 +49,8 @@ views:
     bucket_owner: "mrunal.modi@selab.vastdata.com"      # Bucket owner
     protocols: ["S3", "NFS"]                            # Enabled protocols
 
-# NFS Mount Configuration (Optional)
-# If using NFS mount for direct filesystem access
-nfs:
-  server_mount_path: "/mnt/vast-notebooks"  # Path on host where VAST is NFS mounted
-  enabled: true                             # Set to false to use local ./jupyter-notebooks
-
-# Data Mount Configuration
-data:
-  mount_path: "/data"   # Path to NFS mount inside containers
+# Jupyter Notebook Configuration
+jupyter:
+  workspace_path: "/mnt/mmodi/jupyter-notebooks"  # UPDATE: Path on host where VAST NFS is mounted
+                                                   # Use "./jupyter-notebooks" for local development
+                                                   # This path is mounted as /workspace inside the Jupyter container
