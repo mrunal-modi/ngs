@@ -8,20 +8,20 @@ endif
 
 # Set defaults if not in .env (updated for new naming)
 NGINX_CONTAINER_NAME ?= vast-nginx
-VASTPY_CONTAINER_NAME ?= vast-vastpy
+VAST_API_CONTAINER_NAME ?= vast-api
 TRINO_CONTAINER_NAME ?= vast-trino
 JUPYTER_CONTAINER_NAME ?= vast-jupyter
 FRONTEND_CONTAINER_NAME ?= vast-frontend
 NETWORK_NAME ?= vast-network
 API_GATEWAY_PORT ?= 80
-VASTPY_PORT ?= 8000
+VAST_API_PORT ?= 8000
 TRINO_PORT ?= 8080
 JUPYTER_PORT ?= 8888
 FRONTEND_PORT ?= 3000
 
 # Legacy support (for backwards compatibility)
-CONTAINER_NAME ?= $(VASTPY_CONTAINER_NAME)
-API_PORT ?= $(VASTPY_PORT)
+CONTAINER_NAME ?= $(VAST_API_CONTAINER_NAME)
+API_PORT ?= $(VAST_API_PORT)
 
 # Default target
 help:
@@ -97,7 +97,7 @@ config-check:
 	fi
 	@echo "✓ Configuration files ready"
 	@echo "  Nginx Gateway: $(NGINX_CONTAINER_NAME) (port $(API_GATEWAY_PORT))"
-	@echo "  VASTPY Service: $(VASTPY_CONTAINER_NAME) (port $(VASTPY_PORT))"
+	@echo "  VAST_API Service: $(VAST_API_CONTAINER_NAME) (port $(VAST_API_PORT))"
 	@echo "  Trino Service: $(TRINO_CONTAINER_NAME) (port $(TRINO_PORT))"
 	@echo "  Jupyter Service: $(JUPYTER_CONTAINER_NAME) (port $(JUPYTER_PORT))"
 	@echo "  Frontend Service: $(FRONTEND_CONTAINER_NAME) (port $(FRONTEND_PORT))"
@@ -144,7 +144,7 @@ start-backend: config-check auto-mount-nfs
 	@echo ""
 	@echo "✓ All services started successfully!"
 	@echo "  Nginx Gateway: $(NGINX_CONTAINER_NAME)"
-	@echo "  VASTPY Service: $(VASTPY_CONTAINER_NAME)"
+	@echo "  VAST_API Service: $(VAST_API_CONTAINER_NAME)"
 	@echo "  Trino Service: $(TRINO_CONTAINER_NAME)"
 	@echo "  Jupyter Service: $(JUPYTER_CONTAINER_NAME)"
 	@echo "  Frontend Service: $(FRONTEND_CONTAINER_NAME)"
@@ -152,9 +152,9 @@ start-backend: config-check auto-mount-nfs
 	@echo ""
 	@echo "Access URLs (replace <server-ip> with actual server IP):"
 	@echo "  Web UI:              http://<server-ip>  (frontend via nginx)"
-	@echo "  VAST API:            http://<server-ip>/api/vastpy/*"
+	@echo "  VAST API:            http://<server-ip>/api/vast-api/*"
 	@echo "  Trino API:           http://<server-ip>/api/trino/*"
-	@echo "  VASTPY (direct):     http://<server-ip>:$(VASTPY_PORT)"
+	@echo "  VAST_API (direct):     http://<server-ip>:$(VAST_API_PORT)"
 	@echo "  Trino (direct):      http://<server-ip>:$(TRINO_PORT)"
 	@echo "  Jupyter Notebooks:   http://<server-ip>:$(JUPYTER_PORT)"
 	@echo "  Frontend (direct):   http://<server-ip>:$(FRONTEND_PORT)"
@@ -253,14 +253,14 @@ run: config-check auto-mount-nfs fix-nfs-permissions
 	@echo ""
 	@echo "✓ All services started successfully!"
 	@echo "  [1/5] nginx       (API Gateway)  → http://localhost:$(API_GATEWAY_PORT)"
-	@echo "  [2/5] vastpy      (VAST API)     → http://localhost:$(VASTPY_PORT)"
+	@echo "  [2/5] vast-api      (VAST API)     → http://localhost:$(VAST_API_PORT)"
 	@echo "  [3/5] trino       (SQL Engine)   → http://localhost:$(TRINO_PORT)"
 	@echo "  [4/5] jupyter     (Notebooks)    → http://localhost:$(JUPYTER_PORT)"
 	@echo "  [5/5] frontend    (Web UI)       → http://localhost:$(FRONTEND_PORT)"
 	@echo ""
 	@echo "Main Access Point (via nginx):"
 	@echo "  Frontend:       http://localhost"
-	@echo "  VAST API:       http://localhost/api/vastpy/*"
+	@echo "  VAST API:       http://localhost/api/vast-api/*"
 	@echo "  Trino API:      http://localhost/api/trino/*"
 	@echo ""
 	@echo "To view Jupyter token: make logs | grep token"
@@ -276,14 +276,14 @@ rebuild: config-check auto-mount-nfs
 	@echo ""
 	@echo "✓ Full rebuild complete!"
 	@echo "  [1/5] nginx       (API Gateway)  → http://localhost:$(API_GATEWAY_PORT)"
-	@echo "  [2/5] vastpy      (VAST API)     → http://localhost:$(VASTPY_PORT)"
+	@echo "  [2/5] vast-api      (VAST API)     → http://localhost:$(VAST_API_PORT)"
 	@echo "  [3/5] trino       (SQL Engine)   → http://localhost:$(TRINO_PORT)"
 	@echo "  [4/5] jupyter     (Notebooks)    → http://localhost:$(JUPYTER_PORT)"
 	@echo "  [5/5] frontend    (Web UI)       → http://localhost:$(FRONTEND_PORT)"
 	@echo ""
 	@echo "Main Access Point (via nginx):"
 	@echo "  Frontend:       http://localhost"
-	@echo "  VAST API:       http://localhost/api/vastpy/*"
+	@echo "  VAST API:       http://localhost/api/vast-api/*"
 	@echo "  Trino API:      http://localhost/api/trino/*"
 	@echo ""
 	@echo "To view Jupyter token: make logs | grep token"

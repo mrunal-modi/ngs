@@ -11,22 +11,22 @@ services:
     networks:
       - app-network
     depends_on:
-      - vastpy
+      - vast-api
       - trino
       - frontend
     profiles:
       - backend
       - all
 
-  # VASTPY Service (VAST Management API wrapper)
-  vastpy:
+  # VAST API Service (REST API wrapper for VAST Management)
+  vast-api:
     build:
-      context: ./backend/vastpy
+      context: ./backend/vast-api
       dockerfile: Dockerfile
-    container_name: ${VASTPY_CONTAINER_NAME:-vast-vastpy}
+    container_name: ${VAST_API_CONTAINER_NAME:-vast-api}
     restart: unless-stopped
     ports:
-      - "${VASTPY_PORT:-8000}:8000"            # Access VASTPY API at http://<server-ip>:8000
+      - "${VAST_API_PORT:-8000}:8000"          # Access VAST API at http://<server-ip>:8000
     volumes:
       - ./backend/config.yaml:/app/config.yaml:ro      # Non-sensitive config
       - ./backend/secrets.yaml:/app/secrets.yaml:ro    # VAST credentials (gitignored)
@@ -34,7 +34,7 @@ services:
       - app-network
     profiles:
       - backend
-      - vastpy
+      - vast-api
       - all
 
   # Trino Query Engine (Distributed SQL for VAST data)
@@ -46,8 +46,8 @@ services:
       - "${TRINO_PORT:-8080}:8080"             # Access Trino at http://<server-ip>:8080
     volumes:
       - ./backend/trino:/etc/trino:ro                        # Trino configuration
-      - ./backend/config.yaml:/etc/vast/config.yaml:ro       # Shared config (same as VASTPY/Jupyter)
-      - ./backend/secrets.yaml:/etc/vast/secrets.yaml:ro     # Shared secrets (same as VASTPY/Jupyter)
+      - ./backend/config.yaml:/etc/vast/config.yaml:ro       # Shared config (same as VAST API/Jupyter)
+      - ./backend/secrets.yaml:/etc/vast/secrets.yaml:ro     # Shared secrets (same as VAST API/Jupyter)
       - ./backend/trino/trino-entrypoint.sh:/usr/local/bin/trino-entrypoint.sh:ro
     entrypoint: ["/usr/local/bin/trino-entrypoint.sh"]
     environment:
