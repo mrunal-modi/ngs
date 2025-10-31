@@ -30,8 +30,8 @@ services:
       - "${JUPYTER_PORT:-8890}:8888"           # Access Jupyter at http://<server-ip>:8890
     volumes:
       - ./jupyter-notebooks:/workspace         # Persistent workspace
-      - ./backend/config.yaml:/workspace/config.yaml:ro      # Non-sensitive config
-      - ./backend/secrets.yaml:/workspace/secrets.yaml:ro    # VAST credentials (gitignored)
+      - ./backend/config.yaml:/etc/vast/config.yaml:ro      # Config (outside workspace)
+      - ./backend/secrets.yaml:/etc/vast/secrets.yaml:ro    # Secrets (outside workspace)
     networks:
       - app-network
     profiles:

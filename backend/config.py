@@ -12,9 +12,27 @@ class Config:
 
     def __init__(self):
         """Load configuration from YAML files"""
-        self.config_dir = Path(__file__).parent
-        self.config_file = self.config_dir / "config.yaml"
-        self.secrets_file = self.config_dir / "secrets.yaml"
+        # Try multiple locations for config files (for different environments)
+        possible_locations = [
+            Path(__file__).parent,  # Same directory as config.py (default)
+            Path("/etc/vast"),      # System config location (Jupyter container)
+        ]
+
+        self.config_file = None
+        self.secrets_file = None
+
+        for location in possible_locations:
+            config_path = location / "config.yaml"
+            secrets_path = location / "secrets.yaml"
+            if config_path.exists() and secrets_path.exists():
+                self.config_file = config_path
+                self.secrets_file = secrets_path
+                break
+
+        # Fallback to default location if not found
+        if self.config_file is None:
+            self.config_file = Path(__file__).parent / "config.yaml"
+            self.secrets_file = Path(__file__).parent / "secrets.yaml"
 
         # Load config and secrets
         self._config = self._load_yaml(self.config_file)
