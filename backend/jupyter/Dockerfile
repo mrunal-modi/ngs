@@ -27,6 +27,10 @@ RUN pip install --no-cache-dir -r /tmp/requirements.txt
 # Copy config loader
 COPY config.py /workspace/config.py
 
+# Copy example notebooks
+COPY examples/ /home/jovyan/examples/
+RUN chown -R jovyan:users /home/jovyan/examples
+
 # Create workspace directories with correct permissions
 RUN mkdir -p /workspace && \
     chown -R jovyan:users /workspace

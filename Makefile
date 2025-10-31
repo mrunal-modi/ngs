@@ -239,11 +239,25 @@ exec:
 	fi
 	@docker exec -it $(CONTAINER_NAME) $(CMD)
 
+# Copy example notebooks to workspace if they don't exist
+setup-examples:
+	@if [ ! -z "$(JUPYTER_WORKSPACE_PATH)" ] && [ "$(JUPYTER_WORKSPACE_PATH)" != "./jupyter-notebooks" ]; then \
+		if [ -d "$(JUPYTER_WORKSPACE_PATH)" ]; then \
+			if [ ! -f "$(JUPYTER_WORKSPACE_PATH)/00-setup-example.ipynb" ]; then \
+				echo ""; \
+				echo "=== Copying example notebooks to workspace ==="; \
+				docker cp $(JUPYTER_CONTAINER_NAME):/home/jovyan/examples/. "$(JUPYTER_WORKSPACE_PATH)/" 2>/dev/null || \
+				echo "ℹ️  Will copy examples after Jupyter container starts"; \
+			fi; \
+		fi; \
+	fi
+
 # Quick run: rebuild and start (recommended after git pull)
 run: config-check auto-mount-nfs
 	@echo "=== Rebuilding and starting services ==="
 	docker-compose --profile backend build
 	docker-compose --profile backend up -d
+	@$(MAKE) setup-examples
 	@echo ""
 	@echo "✓ All services started successfully!"
 	@echo "  [1/5] nginx       (API Gateway)  → http://localhost:$(API_GATEWAY_PORT)"
