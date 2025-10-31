@@ -270,9 +270,9 @@ rebuild: config-check auto-mount-nfs
 	@echo "=== Stopping and removing containers ==="
 	docker-compose --profile all down --rmi all
 	@echo "=== Rebuilding containers from scratch ==="
-	docker-compose --profile backend build --no-cache
+	docker-compose --profile all build --no-cache
 	@echo "=== Starting services ==="
-	docker-compose --profile backend up -d
+	docker-compose --profile all up -d
 	@echo ""
 	@echo "✓ Full rebuild complete!"
 	@echo "  [1/5] nginx       (API Gateway)  → http://localhost:$(API_GATEWAY_PORT)"
