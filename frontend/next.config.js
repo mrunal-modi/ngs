@@ -1,10 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: 'standalone',
-  env: {
-    // API URL can be overridden by environment variable
-    NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL || '',
-  },
+  // Note: NEXT_PUBLIC_* variables are automatically loaded from .env.local
+  // No need to explicitly define them in env config
 }
 
 module.exports = nextConfig
