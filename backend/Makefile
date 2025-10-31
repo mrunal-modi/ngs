@@ -58,23 +58,23 @@ config-check:
 			exit 1; \
 		fi; \
 	fi
-	@if [ ! -f backend/config.yaml ]; then \
-		if [ -f backend/config.yaml.sample ]; then \
-			echo "⚠️  backend/config.yaml not found, copying from backend/config.yaml.sample..."; \
-			cp backend/config.yaml.sample backend/config.yaml; \
-			echo "⚠️  IMPORTANT: Edit backend/config.yaml with your VAST environment!"; \
+	@if [ ! -f config.yaml ]; then \
+		if [ -f config.yaml.sample ]; then \
+			echo "⚠️  config.yaml not found, copying from config.yaml.sample..."; \
+			cp config.yaml.sample config.yaml; \
+			echo "⚠️  IMPORTANT: Edit config.yaml with your VAST environment!"; \
 		else \
-			echo "ERROR: backend/config.yaml.sample not found!"; \
+			echo "ERROR: config.yaml.sample not found!"; \
 			exit 1; \
 		fi; \
 	fi
-	@if [ ! -f backend/secrets.yaml ]; then \
-		if [ -f backend/secrets.yaml.sample ]; then \
-			echo "⚠️  backend/secrets.yaml not found, copying from backend/secrets.yaml.sample..."; \
-			cp backend/secrets.yaml.sample backend/secrets.yaml; \
-			echo "⚠️  IMPORTANT: Edit backend/secrets.yaml with your credentials!"; \
+	@if [ ! -f secrets.yaml ]; then \
+		if [ -f secrets.yaml.sample ]; then \
+			echo "⚠️  secrets.yaml not found, copying from secrets.yaml.sample..."; \
+			cp secrets.yaml.sample secrets.yaml; \
+			echo "⚠️  IMPORTANT: Edit secrets.yaml with your credentials!"; \
 		else \
-			echo "ERROR: backend/secrets.yaml.sample not found!"; \
+			echo "ERROR: secrets.yaml.sample not found!"; \
 			exit 1; \
 		fi; \
 	fi
