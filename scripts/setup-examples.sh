@@ -67,11 +67,19 @@ if [ ! -d "$EXAMPLES_SOURCE" ]; then
 fi
 
 echo ""
-echo "=== Setup Example Notebooks ==="
-echo "ℹ️  Example notebooks are available in the Jupyter container at:"
-echo "   /home/jovyan/examples/"
-echo ""
-echo "   Users can copy them to /workspace/ from within JupyterLab if needed."
-echo "   (NFS root squashing prevents copying from host, but Jupyter container can write)"
-echo ""
-exit 0
+echo "=== Copying Example Notebooks ==="
+echo "From: $EXAMPLES_SOURCE/"
+echo "To:   $WORKSPACE_PATH/"
+
+# Copy examples to workspace (use sudo since NFS directory owned by different user)
+if sudo cp "$EXAMPLES_SOURCE"/*.ipynb "$WORKSPACE_PATH/" 2>/dev/null; then
+    # Fix ownership to match NFS mount owner
+    sudo chown "$TARGET_UID:$TARGET_GID" "$WORKSPACE_PATH"/*.ipynb 2>/dev/null || true
+
+    echo "✓ Example notebooks copied successfully"
+    ls -lh "$WORKSPACE_PATH"/*.ipynb
+else
+    echo "ℹ️  Could not copy examples to NFS"
+    echo "   Examples are still available in Jupyter container at /home/jovyan/examples/"
+    exit 0
+fi
