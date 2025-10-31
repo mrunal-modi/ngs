@@ -130,16 +130,7 @@ check-nfs-mount:
 auto-mount-nfs:
 	@if [ ! -z "$(JUPYTER_WORKSPACE_PATH)" ] && [ "$(JUPYTER_WORKSPACE_PATH)" != "./jupyter-notebooks" ]; then \
 		if ! mountpoint -q "$(JUPYTER_WORKSPACE_PATH)" 2>/dev/null; then \
-			echo ""; \
-			echo "=== Auto-mounting NFS ==="; \
-			if [ -f ./backend/scripts/mount-nfs.sh ]; then \
-				./backend/scripts/mount-nfs.sh || { echo "⚠️  Auto-mount failed. Run 'make mount-nfs' manually."; exit 1; }; \
-				echo "✓ NFS mounted successfully at $(JUPYTER_WORKSPACE_PATH)"; \
-				df -h "$(JUPYTER_WORKSPACE_PATH)" | tail -n 1; \
-			else \
-				echo "⚠️  mount-nfs.sh script not found. Please mount NFS manually."; \
-				exit 1; \
-			fi; \
+			./scripts/mount-nfs.sh || { echo "⚠️  Auto-mount failed. Run 'make mount-nfs' manually."; exit 1; }; \
 		else \
 			echo ""; \
 			echo "✓ NFS already mounted at $(JUPYTER_WORKSPACE_PATH)"; \
@@ -243,30 +234,11 @@ exec:
 
 # Fix NFS mount permissions to match Jupyter container user
 fix-nfs-permissions:
-	@if [ ! -z "$(JUPYTER_WORKSPACE_PATH)" ] && [ "$(JUPYTER_WORKSPACE_PATH)" != "./jupyter-notebooks" ]; then \
-		if [ -d "$(JUPYTER_WORKSPACE_PATH)" ]; then \
-			echo ""; \
-			echo "=== Fixing NFS permissions ==="; \
-			echo "Setting ownership to $(JUPYTER_UID):$(JUPYTER_GID) on $(JUPYTER_WORKSPACE_PATH)"; \
-			sudo chown -R $(JUPYTER_UID):$(JUPYTER_GID) "$(JUPYTER_WORKSPACE_PATH)" && \
-			echo "✓ Permissions fixed" || \
-			echo "⚠️  Failed to fix permissions - you may need to run manually: sudo chown -R $(JUPYTER_UID):$(JUPYTER_GID) $(JUPYTER_WORKSPACE_PATH)"; \
-		fi; \
-	fi
+	@./scripts/fix-nfs-permissions.sh
 
 # Copy example notebooks to workspace if they don't exist
 setup-examples:
-	@if [ ! -z "$(JUPYTER_WORKSPACE_PATH)" ] && [ "$(JUPYTER_WORKSPACE_PATH)" != "./jupyter-notebooks" ]; then \
-		if [ -d "$(JUPYTER_WORKSPACE_PATH)" ]; then \
-			if [ ! -f "$(JUPYTER_WORKSPACE_PATH)/00-setup-example.ipynb" ]; then \
-				echo ""; \
-				echo "=== Copying example notebooks to workspace ==="; \
-				docker exec $(JUPYTER_CONTAINER_NAME) cp -r /home/jovyan/examples/. /workspace/ 2>/dev/null && \
-				echo "✓ Example notebooks copied to workspace" || \
-				echo "ℹ️  Could not copy examples - check permissions on $(JUPYTER_WORKSPACE_PATH)"; \
-			fi; \
-		fi; \
-	fi
+	@./scripts/setup-examples.sh
 
 # Quick run: rebuild and start (recommended after git pull)
 run: config-check auto-mount-nfs fix-nfs-permissions
@@ -318,11 +290,11 @@ rebuild: config-check auto-mount-nfs
 
 # Mount VAST NFS for Jupyter notebooks
 mount-nfs:
-	@./backend/scripts/mount-nfs.sh
+	@./scripts/mount-nfs.sh
 
 # Unmount VAST NFS
 umount-nfs:
-	@./backend/scripts/umount-nfs.sh
+	@./scripts/umount-nfs.sh
 
 # Fix Jupyter mount issues (first-time setup / troubleshooting)
 fix-mounts:
