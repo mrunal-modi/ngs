@@ -1,20 +1,24 @@
 version: "3.9"
 
 services:
-  roche-demo:
+  app:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: roche-demo
+    container_name: ${CONTAINER_NAME:-vast-jupyter}
     restart: unless-stopped
     ports:
-      - "8890:8888"           # Access Jupyter at http://<server-ip>:8890
+      - "${JUPYTER_PORT:-8890}:8888"           # Access Jupyter at http://<server-ip>:<JUPYTER_PORT>
     volumes:
-      - ${LINUX_CLIENT_MOUNT:-/mnt/sbx}:/data        # Roche BAM/VCF dataset
-      - ./genome-reports:/workspace
+      - ${LINUX_CLIENT_MOUNT:-/mnt/sbx}:/data        # VAST data path (server-side mount)
+      - ./jupyter-notebooks:/workspace                # Persistent workspace
     networks:
-      - roche-network         # Attach to the new isolated network
+      - app-network
+    environment:
+      - VAST_MGMT_IP=${VAST_MGMT_IP:-}
+      - VAST_API_ENDPOINT=${VAST_API_ENDPOINT:-}
 
 networks:
-  roche-network:
+  app-network:
+    name: ${NETWORK_NAME:-vast-network}
     driver: bridge
