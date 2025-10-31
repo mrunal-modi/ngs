@@ -1,4 +1,4 @@
-.PHONY: help start start-backend start-jupyter start-all stop restart logs build clean cleanup status shell shell-api shell-jupyter exec config-check
+.PHONY: help start start-backend start-jupyter start-all stop restart logs build clean cleanup status shell shell-api shell-jupyter exec config-check run rebuild
 
 # Load environment variables from .env file
 ifneq (,$(wildcard ./.env))
@@ -16,6 +16,10 @@ JUPYTER_PORT ?= 8890
 # Default target
 help:
 	@echo "Available commands:"
+	@echo ""
+	@echo "  QUICK START:"
+	@echo "  make run              - Rebuild and start all services (recommended after git pull)"
+	@echo "  make rebuild          - Full rebuild with cache clear"
 	@echo ""
 	@echo "  SERVER DEPLOYMENT (run on server with VAST access):"
 	@echo "  make start-backend    - Start ONLY backend services (API + Jupyter)"
@@ -143,3 +147,30 @@ exec:
 		exit 1; \
 	fi
 	@docker exec -it $(CONTAINER_NAME) $(CMD)
+
+# Quick run: rebuild and start (recommended after git pull)
+run: config-check
+	@echo "=== Rebuilding and starting services ==="
+	docker-compose --profile backend build
+	docker-compose --profile backend up -d
+	@echo ""
+	@echo "✓ Services started successfully!"
+	@echo "  API: http://localhost:$(API_PORT)"
+	@echo "  Jupyter: http://localhost:$(JUPYTER_PORT)"
+	@echo ""
+	@echo "To view Jupyter token: make logs | grep token"
+
+# Full rebuild: stop, remove, rebuild, start
+rebuild: config-check
+	@echo "=== Stopping and removing containers ==="
+	docker-compose --profile all down --rmi all
+	@echo "=== Rebuilding containers from scratch ==="
+	docker-compose --profile backend build --no-cache
+	@echo "=== Starting services ==="
+	docker-compose --profile backend up -d
+	@echo ""
+	@echo "✓ Full rebuild complete!"
+	@echo "  API: http://localhost:$(API_PORT)"
+	@echo "  Jupyter: http://localhost:$(JUPYTER_PORT)"
+	@echo ""
+	@echo "To view Jupyter token: make logs | grep token"

@@ -213,8 +213,10 @@ s3_secret_key: "JpAViusIeu5m7AnsjX1XrgQ2RfLDcuYwdITBiETL"  # Your S3 secret key
 **Start backend:**
 ```bash
 cd ..
-make start-backend
+make run
 ```
+
+This will rebuild and start both API and Jupyter containers.
 
 **Verify:**
 ```bash
@@ -280,16 +282,33 @@ http://localhost:3000
 
 ## Common Commands
 
-### Backend
+### Backend (on server)
 ```bash
-make start-backend    # Start API and Jupyter
-make stop             # Stop all containers
-make logs             # View logs
-make build            # Rebuild containers
-make restart-backend  # Quick restart
+# After git pull (recommended)
+git pull && make run       # Rebuild and start everything
+
+# Other commands
+make rebuild               # Full rebuild with cache clear
+make stop                  # Stop all containers
+make logs                  # View logs
+make restart               # Quick restart
+make status                # Show container status
 ```
 
-### Frontend
+### Quick Deploy Workflow
+```bash
+cd vast-demo-stack
+git pull
+make run                   # Rebuilds and starts everything
+```
+
+**That's it!** The `make run` command will:
+1. Check that config.yaml and secrets.yaml exist
+2. Rebuild both API and Jupyter containers with latest code
+3. Start the services
+4. Show you the access URLs
+
+### Frontend (on your laptop)
 ```bash
 npm run dev          # Development server
 npm run build        # Production build
