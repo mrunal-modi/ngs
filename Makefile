@@ -1,4 +1,4 @@
-.PHONY: help start stop restart logs build clean cleanup status shell exec config-check
+.PHONY: help start start-backend start-jupyter start-all stop restart logs build clean cleanup status shell shell-api shell-jupyter exec config-check
 
 # Load environment variables from .env file
 ifneq (,$(wildcard ./.env))
@@ -7,24 +7,38 @@ ifneq (,$(wildcard ./.env))
 endif
 
 # Set defaults if not in .env
-CONTAINER_NAME ?= vast-jupyter
+CONTAINER_NAME ?= vast-api
+JUPYTER_CONTAINER_NAME ?= vast-jupyter
 NETWORK_NAME ?= vast-network
+API_PORT ?= 8000
 JUPYTER_PORT ?= 8890
 
 # Default target
 help:
 	@echo "Available commands:"
-	@echo "  make start        - Start the services"
-	@echo "  make stop         - Stop the services"
-	@echo "  make restart      - Restart the services"
-	@echo "  make logs         - View service logs"
-	@echo "  make build        - Build/rebuild the Docker image"
-	@echo "  make clean        - Stop and remove containers"
-	@echo "  make cleanup      - Full cleanup (containers, images, volumes)"
-	@echo "  make status       - Show container status"
-	@echo "  make shell        - Open shell in running container"
-	@echo "  make exec CMD=... - Execute command in container"
-	@echo "  make config-check - Verify configuration"
+	@echo ""
+	@echo "  SERVER DEPLOYMENT (run on server with VAST access):"
+	@echo "  make start-backend    - Start ONLY backend services (API + Jupyter)"
+	@echo "  make start-jupyter    - Start ONLY Jupyter notebook"
+	@echo "  make start-all        - Start all services"
+	@echo ""
+	@echo "  GENERAL:"
+	@echo "  make stop             - Stop all services"
+	@echo "  make restart          - Restart all services"
+	@echo "  make logs             - View service logs"
+	@echo "  make build            - Build/rebuild Docker images"
+	@echo "  make clean            - Stop and remove containers"
+	@echo "  make cleanup          - Full cleanup (containers, images, volumes)"
+	@echo "  make status           - Show container status"
+	@echo ""
+	@echo "  DEBUGGING:"
+	@echo "  make shell-api        - Open shell in API container"
+	@echo "  make shell-jupyter    - Open shell in Jupyter container"
+	@echo "  make exec CMD=...     - Execute command in API container"
+	@echo "  make config-check     - Verify configuration"
+	@echo ""
+	@echo "  FRONTEND (run locally on your laptop):"
+	@echo "  cd frontend && npm install && npm run dev"
 
 # Verify .env file exists
 config-check:
@@ -35,23 +49,51 @@ config-check:
 		exit 1; \
 	fi
 	@echo "Configuration:"
-	@echo "  CONTAINER_NAME: $(CONTAINER_NAME)"
-	@echo "  NETWORK_NAME: $(NETWORK_NAME)"
-	@echo "  JUPYTER_PORT: $(JUPYTER_PORT)"
-	@echo "  LINUX_CLIENT_MOUNT: $(LINUX_CLIENT_MOUNT)"
-
-# Start services
-start: config-check
-	docker-compose up -d
-	@echo ""
-	@echo "✓ Services started successfully!"
-	@echo "  Container: $(CONTAINER_NAME)"
+	@echo "  API Container: $(CONTAINER_NAME)"
+	@echo "  Jupyter Container: $(JUPYTER_CONTAINER_NAME)"
 	@echo "  Network: $(NETWORK_NAME)"
+	@echo "  API Port: $(API_PORT)"
+	@echo "  Jupyter Port: $(JUPYTER_PORT)"
+	@echo "  Data Mount: $(LINUX_CLIENT_MOUNT)"
+
+# Start backend services (API + Jupyter) - USE THIS ON SERVER
+start-backend: config-check
+	docker-compose --profile backend up -d
+	@echo ""
+	@echo "✓ Backend services started successfully!"
+	@echo "  API Container: $(CONTAINER_NAME)"
+	@echo "  Jupyter Container: $(JUPYTER_CONTAINER_NAME)"
+	@echo "  Network: $(NETWORK_NAME)"
+	@echo ""
+	@echo "Access URLs (replace <server-ip> with actual server IP):"
+	@echo "  Backend API: http://<server-ip>:$(API_PORT)"
+	@echo "  Jupyter:     http://<server-ip>:$(JUPYTER_PORT)"
+	@echo ""
+	@echo "For frontend development on your laptop:"
+	@echo "  1. cd frontend"
+	@echo "  2. Create .env.local with: NEXT_PUBLIC_API_URL=http://<server-ip>:$(API_PORT)"
+	@echo "  3. npm install"
+	@echo "  4. npm run dev"
+
+# Start ONLY Jupyter notebook
+start-jupyter: config-check
+	docker-compose --profile jupyter up -d
+	@echo ""
+	@echo "✓ Jupyter started successfully!"
 	@echo "  Access Jupyter at: http://localhost:$(JUPYTER_PORT)"
+
+# Start all services
+start-all: config-check
+	docker-compose --profile all up -d
+	@echo ""
+	@echo "✓ All services started successfully!"
+
+# Alias 'start' to 'start-backend' for convenience
+start: start-backend
 
 # Stop services
 stop:
-	docker-compose down
+	docker-compose --profile all down
 
 # Restart services
 restart: stop start
@@ -62,16 +104,17 @@ logs:
 
 # Build/rebuild image
 build:
-	docker-compose build --no-cache
+	docker-compose --profile all build --no-cache
 
 # Stop and remove containers
 clean:
-	docker-compose down
+	docker-compose --profile all down
 
 # Full cleanup: containers, images, and volumes
 cleanup:
-	docker-compose down -v
+	docker-compose --profile all down -v
 	@docker rmi -f $(CONTAINER_NAME) 2>/dev/null || true
+	@docker rmi -f $(JUPYTER_CONTAINER_NAME) 2>/dev/null || true
 	@echo "Full cleanup complete"
 
 # Show status
@@ -82,11 +125,18 @@ status:
 	@echo "Network Info:"
 	@docker network inspect $(NETWORK_NAME) 2>/dev/null | grep -A 5 "Containers" || echo "Network not found"
 
-# Open shell in running container
-shell:
-	@docker exec -it $(CONTAINER_NAME) /bin/bash || echo "Container not running. Use 'make start' first."
+# Open shell in API container
+shell-api:
+	@docker exec -it $(CONTAINER_NAME) /bin/bash || echo "API container not running. Use 'make start-backend' first."
 
-# Execute arbitrary command in container
+# Open shell in Jupyter container
+shell-jupyter:
+	@docker exec -it $(JUPYTER_CONTAINER_NAME) /bin/bash || echo "Jupyter container not running. Use 'make start-backend' first."
+
+# Alias shell to shell-api for convenience
+shell: shell-api
+
+# Execute arbitrary command in API container
 exec:
 	@if [ -z "$(CMD)" ]; then \
 		echo "Usage: make exec CMD='your command'"; \

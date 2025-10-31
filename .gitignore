@@ -1,5 +1,12 @@
 # Environment configuration (contains sensitive paths and settings)
 .env
+frontend/.env.local
+frontend/.env.production.local
+frontend/.env.development.local
+
+# Secrets (YAML-based configuration following cosmos-labs pattern)
+backend/secrets.yaml
+secrets.yaml
 
 # Jupyter notebooks and outputs (user-generated content)
 jupyter-notebooks/
@@ -13,6 +20,16 @@ __pycache__/
 *$py.class
 .ipynb_checkpoints/
 
+# Frontend dependencies and builds
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/build/
+
+# Package manager locks (optional - uncomment if you want to ignore)
+# frontend/package-lock.json
+# frontend/yarn.lock
+
 # OS files
 .DS_Store
 Thumbs.db
@@ -23,3 +40,4 @@ Thumbs.db
 *.swp
 *.swo
 *~
+.claude/

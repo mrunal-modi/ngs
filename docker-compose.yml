@@ -1,22 +1,43 @@
 version: "3.9"
 
 services:
-  app:
+  # Backend API Service (FastAPI)
+  api:
     build:
-      context: .
-      dockerfile: Dockerfile
-    container_name: ${CONTAINER_NAME:-vast-jupyter}
+      context: ./backend
+      dockerfile: Dockerfile.api
+    container_name: ${CONTAINER_NAME:-vast-api}
     restart: unless-stopped
     ports:
-      - "${JUPYTER_PORT:-8890}:8888"           # Access Jupyter at http://<server-ip>:<JUPYTER_PORT>
+      - "${API_PORT:-8000}:8000"               # Access API at http://<server-ip>:8000
     volumes:
-      - ${LINUX_CLIENT_MOUNT:-/mnt/sbx}:/data        # VAST data path (server-side mount)
-      - ./jupyter-notebooks:/workspace                # Persistent workspace
+      - ./backend/config.yaml:/app/config.yaml:ro      # Non-sensitive config
+      - ./backend/secrets.yaml:/app/secrets.yaml:ro    # VAST credentials (gitignored)
     networks:
       - app-network
-    environment:
-      - VAST_MGMT_IP=${VAST_MGMT_IP:-}
-      - VAST_API_ENDPOINT=${VAST_API_ENDPOINT:-}
+    profiles:
+      - backend
+      - all
+
+  # Jupyter Notebook Service
+  jupyter:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.jupyter
+    container_name: ${JUPYTER_CONTAINER_NAME:-vast-jupyter}
+    restart: unless-stopped
+    ports:
+      - "${JUPYTER_PORT:-8890}:8888"           # Access Jupyter at http://<server-ip>:8890
+    volumes:
+      - ./jupyter-notebooks:/workspace         # Persistent workspace
+      - ./backend/config.yaml:/workspace/config.yaml:ro      # Non-sensitive config
+      - ./backend/secrets.yaml:/workspace/secrets.yaml:ro    # VAST credentials (gitignored)
+    networks:
+      - app-network
+    profiles:
+      - backend
+      - jupyter
+      - all
 
 networks:
   app-network:

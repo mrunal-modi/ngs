@@ -1,0 +1,68 @@
+"""
+Configuration loader for VAST credentials
+Follows the cosmos-labs pattern with config.yaml and secrets.yaml
+"""
+import os
+import yaml
+from pathlib import Path
+from typing import Optional, Dict, Any
+
+class Config:
+    """Configuration for VAST connections"""
+
+    def __init__(self):
+        """Load configuration from YAML files"""
+        self.config_dir = Path(__file__).parent
+        self.config_file = self.config_dir / "config.yaml"
+        self.secrets_file = self.config_dir / "secrets.yaml"
+
+        # Load config and secrets
+        self._config = self._load_yaml(self.config_file)
+        self._secrets = self._load_yaml(self.secrets_file)
+
+        # VAST Management API
+        self.VAST_USER = self._config.get("vast", {}).get("user", "admin")
+        self.VAST_PASSWORD = self._secrets.get("vast_password", "")
+        self.VAST_ADDRESS = self._config.get("vast", {}).get("address", "")
+
+        # VAST S3 Configuration
+        self.VAST_S3_ENDPOINT = self._config.get("s3", {}).get("endpoint", "")
+        self.VAST_S3_ACCESS_KEY = self._secrets.get("s3_access_key", "")
+        self.VAST_S3_SECRET_KEY = self._secrets.get("s3_secret_key", "")
+
+        # Trino Connection
+        self.TRINO_HOST = self._config.get("trino", {}).get("host", "localhost")
+        self.TRINO_PORT = self._config.get("trino", {}).get("port", 8080)
+        self.TRINO_USER = self._config.get("trino", {}).get("user", "admin")
+        self.TRINO_CATALOG = self._config.get("trino", {}).get("catalog", "vast")
+
+        # Data mount path
+        self.DATA_MOUNT_PATH = self._config.get("data", {}).get("mount_path", "/data")
+
+    def _load_yaml(self, filepath: Path) -> Dict[Any, Any]:
+        """Load YAML file, return empty dict if not found"""
+        if not filepath.exists():
+            print(f"Warning: {filepath} not found, using defaults")
+            return {}
+
+        try:
+            with open(filepath, 'r') as f:
+                return yaml.safe_load(f) or {}
+        except Exception as e:
+            print(f"Error loading {filepath}: {e}")
+            return {}
+
+    def is_vast_configured(self) -> bool:
+        """Check if VAST credentials are configured"""
+        return bool(self.VAST_ADDRESS and self.VAST_PASSWORD)
+
+    def is_s3_configured(self) -> bool:
+        """Check if S3 credentials are configured"""
+        return bool(self.VAST_S3_ENDPOINT and self.VAST_S3_ACCESS_KEY and self.VAST_S3_SECRET_KEY)
+
+    def is_trino_configured(self) -> bool:
+        """Check if Trino is configured"""
+        return bool(self.TRINO_HOST)
+
+# Global config instance
+config = Config()
