@@ -13,10 +13,12 @@ Modern web application for data analysis with VAST storage systems. Features dyn
 git clone https://github.com/mrunal-modi/vast-demo-stack.git
 cd vast-demo-stack
 
-# Configure (edit with your credentials)
+# Configure backend (edit with your environment and credentials)
 cd backend
+cp config.sample.yaml config.yaml
+nano config.yaml  # Update IPs and endpoints
 cp secrets.sample.yaml secrets.yaml
-nano secrets.yaml
+nano secrets.yaml  # Add passwords and keys
 
 # Start backend
 cd ..
