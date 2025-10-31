@@ -4,8 +4,6 @@ services:
     image: nginx:alpine
     container_name: ${NGINX_CONTAINER_NAME:-vast-nginx}
     restart: unless-stopped
-    env_file:
-      - ./backend/.env                         # Load environment variables
     ports:
       - "${API_GATEWAY_PORT:-80}:80"           # Unified API gateway at http://<server-ip>:80
     volumes:
@@ -27,8 +25,6 @@ services:
       dockerfile: Dockerfile
     container_name: ${VASTPY_CONTAINER_NAME:-vast-vastpy}
     restart: unless-stopped
-    env_file:
-      - ./backend/.env                         # Load environment variables
     ports:
       - "${VASTPY_PORT:-8000}:8000"            # Access VASTPY API at http://<server-ip>:8000
     volumes:
@@ -46,8 +42,6 @@ services:
     image: vastdataorg/trino-vast:429
     container_name: ${TRINO_CONTAINER_NAME:-vast-trino}
     restart: unless-stopped
-    env_file:
-      - ./backend/.env                         # Load environment variables
     ports:
       - "${TRINO_PORT:-8080}:8080"             # Access Trino at http://<server-ip>:8080
     volumes:
@@ -77,8 +71,6 @@ services:
       dockerfile: Dockerfile
     container_name: ${JUPYTER_CONTAINER_NAME:-vast-jupyter}
     restart: unless-stopped
-    env_file:
-      - ./backend/.env                         # Load environment variables from backend/.env
     user: "${JUPYTER_UID:-1001}:${JUPYTER_GID:-100}"  # Match NFS mount ownership
     ports:
       - "${JUPYTER_PORT:-8888}:8888"           # Access Jupyter at http://<server-ip>:8888
@@ -90,7 +82,7 @@ services:
       - CHOWN_HOME_OPTS=-R                     # Recursively fix workspace permissions
     volumes:
       # IMPORTANT: Notebook storage uses NFS mount for multiprotocol access (NFS write + S3 read)
-      # Set JUPYTER_WORKSPACE_PATH in backend/.env to match jupyter.workspace_path in config.yaml
+      # Set JUPYTER_WORKSPACE_PATH in .env to match jupyter.workspace_path in config.yaml
       # Mount to /home/jovyan/work so CHOWN_HOME can fix permissions automatically
       - ${JUPYTER_WORKSPACE_PATH:-./jupyter-notebooks}:/home/jovyan/work
       - ./backend/config.yaml:/etc/vast/config.yaml:ro      # Config (outside workspace)
@@ -111,8 +103,6 @@ services:
       dockerfile: Dockerfile
     container_name: ${FRONTEND_CONTAINER_NAME:-vast-frontend}
     restart: unless-stopped
-    env_file:
-      - ./backend/.env                         # Load environment variables
     ports:
       - "${FRONTEND_PORT:-3000}:3000"          # Access frontend at http://<server-ip>:3000
     environment:

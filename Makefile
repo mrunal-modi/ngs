@@ -1,8 +1,8 @@
 .PHONY: help start start-backend start-jupyter start-all stop restart logs build clean cleanup status shell shell-api shell-jupyter exec config-check check-nfs-mount auto-mount-nfs run rebuild mount-nfs umount-nfs fix-nfs-permissions setup-examples check-jupyter diagnose
 
-# Load environment variables from backend/.env file
-ifneq (,$(wildcard ./backend/.env))
-	include backend/.env
+# Load environment variables from .env file
+ifneq (,$(wildcard ./.env))
+	include .env
 	export
 endif
 
@@ -63,15 +63,15 @@ help:
 
 # Verify configuration files exist (auto-copy from .sample if missing)
 config-check:
-	@if [ ! -f backend/.env ]; then \
-		if [ -f backend/sample.env ]; then \
-			echo "⚠️  backend/.env not found, copying from backend/sample.env..."; \
-			cp backend/sample.env backend/.env; \
-			echo "⚠️  IMPORTANT: Edit backend/.env with your configuration before continuing!"; \
+	@if [ ! -f .env ]; then \
+		if [ -f sample.env ]; then \
+			echo "⚠️  .env not found, copying from sample.env..."; \
+			cp sample.env .env; \
+			echo "⚠️  IMPORTANT: Edit .env with your configuration before continuing!"; \
 			echo "   Press Ctrl+C to cancel, or Enter to continue with sample values..."; \
 			read dummy; \
 		else \
-			echo "ERROR: backend/.env and backend/sample.env not found!"; \
+			echo "ERROR: .env and sample.env not found!"; \
 			exit 1; \
 		fi; \
 	fi

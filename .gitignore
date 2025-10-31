@@ -1,5 +1,5 @@
 # Environment configuration (contains sensitive paths and settings)
-backend/.env
+.env                         # Root .env for Docker Compose
 frontend/.env.local
 frontend/.env.production.local
 frontend/.env.development.local
