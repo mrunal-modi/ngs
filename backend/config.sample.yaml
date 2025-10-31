@@ -5,13 +5,15 @@
 
 # VAST Management API Configuration
 vast:
-  address: "https://172.200.204.100"  # UPDATE: Your VAST VMS IP or hostname with https:// prefix
+  address: "https://10.143.11.204"     # UPDATE: Your VAST VMS IP (management network)
+                                       # This is the VMS IP, NOT the data VIP
                                        # Use IP address if hostname DNS resolution issues in Docker
                                        # Example with hostname: "https://var204.selab.vastdata.com"
   user: "admin"                        # UPDATE: Your VAST admin username
   ssl_verify: false                    # Set to false for self-signed certificates, true for valid SSL certs
   # Password is stored in secrets.yaml
-  # Note: Include https:// prefix in address to match VMS URL format
+  # Note: VMS IP is typically on management network (e.g., 10.x.x.x)
+  # Data VIP is on data network (e.g., 172.x.x.x) - used for NFS/S3 below
 
 
 # VAST Database Settings (one connection, multiple databases)
@@ -24,10 +26,11 @@ vastdb:
 
 
 # S3 Configuration for VAST Data Platform
-# NOTE: This uses the VMS endpoint for S3 operations
+# NOTE: S3 data operations use the data VIP, not VMS IP
 s3:
-  endpoint: "https://172.200.204.100"  # UPDATE: Use same IP as vast.address
-                                        # Example with hostname: "https://var204.selab.vastdata.com"
+  endpoint: "https://172.200.204.100"  # UPDATE: Data VIP for S3 operations
+                                        # This is the data network VIP (172.x.x.x)
+                                        # NOT the VMS management IP (10.x.x.x)
   region: "us-east-1"
   verify_ssl: false
   compatibility:
