@@ -5,19 +5,30 @@
 
 # VAST Management API Configuration
 vast:
-  address: "http://172.200.204.100:80"  # UPDATE: Your VAST VMS hostname with https:// prefix
+  address: "https://var204.selab.vastdata.com"  # UPDATE: Your VAST VMS hostname with https:// prefix
   user: "admin"                                   # UPDATE: Your VAST admin username
   ssl_verify: false                               # Set to false for self-signed certificates, true for valid SSL certs
   # Password is stored in secrets.yaml
   # Note: Include https:// prefix in address to match VMS URL format
 
-# S3 Configuration (for VAST Object Storage)
-# Used by VASTPY service, Jupyter notebooks, and Trino (via VastDB)
+
+# VAST Database Settings (one connection, multiple databases)
+# Uses S3 credentials from s3 section above
+# NOTE: This should be the VAST Database VIP pool endpoint, NOT the VMS endpoint
+vastdb:
+  endpoint: "http://172.200.204.100:80"  # VAST Database VIP pool endpoint
+  ssl_verify: false
+  timeout: 30
+
+
+# S3 Configuration for VAST Data Platform
+# NOTE: This uses the VMS endpoint for S3 operations
 s3:
-  endpoint: "http://172.200.204.100:80"   # UPDATE: Your VAST S3 endpoint URL (can use IP for S3)
-  ssl_enabled: false                      # Set to true for https:// endpoints
-  timeout: 50000                          # Connection timeout in milliseconds
-  # Access key and secret key are stored in secrets.yaml
+  endpoint: "https://var204.selab.vastdata.com"
+  region: "us-east-1"
+  verify_ssl: false
+  compatibility:
+    path_style_addressing: true
 
 # Trino Configuration
 # Used by Jupyter notebooks and frontend to connect to Trino service
