@@ -48,11 +48,15 @@ run: config-check
 	@echo "Starting VAST Demo Stack..."
 	@# First, kill any containers using our ports directly (bypass docker-compose entirely)
 	@echo "Force-stopping all vast-* containers..."
-	@$(DOCKER) ps -a --filter "name=vast-" --format "{{.Names}}" | xargs -r $(DOCKER) stop 2>/dev/null || true
-	@$(DOCKER) ps -a --filter "name=vast-" --format "{{.Names}}" | xargs -r $(DOCKER) rm 2>/dev/null || true
-	@# Now use docker-compose down to clean up any compose-managed resources
-	@echo "Cleaning up docker-compose resources..."
-	@$(COMPOSE) --profile all down --rmi all 2>/dev/null || true
+	@for container in $$($(DOCKER) ps -a --filter "name=vast-" --format "{{.Names}}" 2>/dev/null); do \
+		$(DOCKER) stop $$container 2>/dev/null || true; \
+		$(DOCKER) rm $$container 2>/dev/null || true; \
+	done
+	@# Remove vast images
+	@echo "Removing old images..."
+	@for image in $$($(DOCKER) images --filter "reference=vast-demo-stack*" --format "{{.ID}}" 2>/dev/null); do \
+		$(DOCKER) rmi $$image 2>/dev/null || true; \
+	done
 	@# Remove the network manually if it still exists
 	@$(DOCKER) network rm vast-network 2>/dev/null || true
 	@# Brief wait for cleanup
