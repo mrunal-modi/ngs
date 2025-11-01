@@ -94,31 +94,22 @@ services:
       - jupyter
       - all
 
-  # FileBrowser Service (S3 Browser with S3 backend via s3fs-fuse)
-  # TRUE MULTIPROTOCOL DEMO: Mounts VAST S3 bucket, same data as Jupyter NFS
+  # S3 Browser Service (HPC-Style Direct S3 Access)
+  # TRUE MULTIPROTOCOL DEMO: Direct boto3 S3 API access, same data as Jupyter NFS
   # Uses config.yaml + secrets.yaml (same pattern as VAST API, Kubernetes-ready)
-  filebrowser:
+  # This is how HPC users actually access object storage - no FUSE, pure S3 API
+  s3-browser:
     build:
-      context: ./backend/filebrowser
+      context: ./backend/s3-browser
       dockerfile: Dockerfile
-    container_name: ${FILEBROWSER_CONTAINER_NAME:-vast-filebrowser}
+    container_name: ${FILEBROWSER_CONTAINER_NAME:-vast-s3-browser}
     restart: unless-stopped
     ports:
-      - "${FILEBROWSER_PORT:-8081}:80"         # Access FileBrowser at http://<server-ip>:8081
+      - "${FILEBROWSER_PORT:-8081}:8081"       # Access S3 Browser at http://<server-ip>:8081
     volumes:
-      - ./backend/filebrowser/filebrowser.json:/.filebrowser.json:ro
       # Mount config.yaml + secrets.yaml (Kubernetes-ready pattern)
-      - ./config.yaml:/etc/vast/config.yaml:ro
-      - ./secrets.yaml:/etc/vast/secrets.yaml:ro
-    environment:
-      - FB_NOAUTH=false
-      - FB_DATABASE=/tmp/filebrowser.db
-    cap_add:
-      - SYS_ADMIN                               # Required for FUSE mounting
-    devices:
-      - /dev/fuse                               # Required for FUSE
-    security_opt:
-      - apparmor:unconfined                     # Required for FUSE in some environments
+      - ./backend/config.yaml:/etc/vast/config.yaml:ro
+      - ./backend/secrets.yaml:/etc/vast/secrets.yaml:ro
     networks:
       - app-network
     profiles:

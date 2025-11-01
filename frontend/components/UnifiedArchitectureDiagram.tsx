@@ -179,7 +179,7 @@ const UnifiedArchitectureDiagram = () => {
             </Link>
           </div>
 
-          {/* S3 Browser Container (FileBrowser) */}
+          {/* S3 Browser Container (HPC boto3) */}
           <div className="flex flex-col items-center">
             <Link
               href="/s3-browser"
@@ -188,14 +188,14 @@ const UnifiedArchitectureDiagram = () => {
               className="cursor-pointer flex flex-col items-center"
             >
               <ContainerBox
-                name="FileBrowser"
+                name="S3 Browser"
                 port="Port 8081"
                 icon={FolderOpen}
                 color="amber"
                 isHighlighted={hoveredPath === 's3'}
               />
               <div className="mt-1 text-center w-40">
-                <span className="text-[9px] text-amber-600 dark:text-amber-400 hover:underline">Click to explore →</span>
+                <span className="text-[9px] text-amber-600 dark:text-amber-400 hover:underline">HPC boto3 SDK →</span>
               </div>
             </Link>
           </div>
@@ -234,13 +234,13 @@ const UnifiedArchitectureDiagram = () => {
             </div>
           </div>
 
-          {/* Arrow from FileBrowser - S3 Read */}
+          {/* Arrow from S3 Browser - boto3 Direct Access */}
           <div className={`absolute right-[12.5%] top-0 transition-all duration-200 ${
             hoveredPath === 's3' ? 'text-amber-600 dark:text-amber-400' : 'text-gray-400'
           }`}>
             <div className="flex flex-col items-center">
-              <div className="text-[10px] font-semibold">S3 API</div>
-              <div className="text-[9px] text-blue-600 dark:text-blue-400 font-bold">S3 Read</div>
+              <div className="text-[10px] font-semibold">boto3 SDK</div>
+              <div className="text-[9px] text-blue-600 dark:text-blue-400 font-bold">HPC Pattern</div>
               <div className="text-2xl">↙</div>
             </div>
           </div>

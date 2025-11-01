@@ -51,8 +51,8 @@ const WORKFLOW_STEPS: StepData[] = [
   },
   {
     id: 3,
-    title: 'FileBrowser Container',
-    subtitle: 'filebrowser:80',
+    title: 'S3 Browser Container',
+    subtitle: 'boto3 (Direct S3 API)',
     icon: FolderOpen,
     bgColor: 'bg-amber-100 dark:bg-amber-900/30',
     borderColor: 'border-amber-500 dark:border-amber-400',
@@ -194,24 +194,19 @@ export default function S3BrowserPage() {
             )}
           </div>
 
-          {/* FileBrowser Iframe */}
+          {/* S3 Browser Iframe (HPC-Style boto3) */}
           <div className="bg-card border border-border rounded-lg flex-1 overflow-hidden">
-            {selectedBucket ? (
-              <iframe
-                src="/filebrowser"
-                className="w-full h-full border-0"
-                title="S3 File Browser"
-              />
-            ) : (
-              <div className="w-full h-full flex items-center justify-center">
-                <div className="text-center text-muted-foreground">
-                  <FolderOpen className="h-12 w-12 mx-auto mb-2 opacity-50" />
-                  <p className="text-xs">
-                    {loading ? 'Loading buckets...' : 'Select an S3 bucket to browse'}
-                  </p>
-                </div>
-              </div>
-            )}
+            <div className="bg-blue-50 dark:bg-blue-900/20 border-b border-border p-1.5">
+              <p className="text-[10px] text-blue-900 dark:text-blue-100">
+                <strong>HPC Pattern:</strong> Direct boto3 S3 API (same as: <code className="text-[9px]">aws s3 ls s3://bucket/</code>)
+              </p>
+            </div>
+            <iframe
+              src="/s3-browser"
+              className="w-full border-0"
+              style={{ height: 'calc(100% - 32px)' }}
+              title="S3 Browser (boto3)"
+            />
           </div>
         </div>
       </div>

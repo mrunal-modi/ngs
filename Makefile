@@ -86,7 +86,7 @@ help:
 	@echo "  ACCESS:"
 	@echo "  Frontend:   http://localhost  (via nginx gateway)"
 	@echo "  Jupyter:    http://localhost:8888"
-	@echo "  FileBrowser: http://localhost/filebrowser"
+	@echo "  S3 Browser: http://localhost/s3-browser  (HPC-style boto3)"
 
 # Verify configuration files exist (auto-copy from .sample if missing)
 config-check:

@@ -33,6 +33,7 @@ s3:
                                         # NOT the VMS management IP (10.x.x.x)
   region: "us-east-1"
   verify_ssl: false
+  default_bucket: "mmodi-jupyter-notebooks"  # UPDATE: Default S3 bucket for multiprotocol demo
   compatibility:
     path_style_addressing: true
 
