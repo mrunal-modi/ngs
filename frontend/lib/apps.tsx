@@ -45,8 +45,6 @@ export const vastApps: AppDefinition[] = [
     path: '/jupyter-vastpy',
     color: '#a855f7',
     showInSidebar: true,
-    openInNewTab: true,
-    externalUrl: '/jupyter/tree/work/vastpy-examples',
   },
   {
     id: 'jupyter-trino',
@@ -56,8 +54,6 @@ export const vastApps: AppDefinition[] = [
     path: '/jupyter-trino',
     color: '#06b6d4',
     showInSidebar: true,
-    openInNewTab: true,
-    externalUrl: '/jupyter/tree/work/trino-examples',
   },
   {
     id: 's3-browser',

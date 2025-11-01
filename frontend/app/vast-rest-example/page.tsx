@@ -5,6 +5,7 @@ import {
   Monitor, Server, Box, Database, ArrowDown,
   Play, Loader2, CheckCircle2, Code
 } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 // Step status type
 type StepStatus = 'pending' | 'active' | 'complete' | 'error';
@@ -186,7 +187,7 @@ export default function VastPyExamplePage() {
   };
 
   return (
-    <div className="container mx-auto max-w-7xl h-[calc(100vh-8rem)] flex flex-col">
+    <div className="container mx-auto max-w-7xl h-[calc(100vh-12rem)] flex flex-col">
       <div className="mb-1.5">
         <h1 className="text-lg font-bold mb-0.5">VAST REST API Workflow Demo</h1>
         <p className="text-xs text-muted-foreground">
@@ -195,15 +196,12 @@ export default function VastPyExamplePage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5 flex-1 overflow-hidden">
-        {/* Left Panel: Diagram + Query API */}
-        <div className="flex flex-col gap-2 overflow-y-auto">
-          {/* Part 1: Workflow Diagram */}
-          <div className="bg-card border border-border rounded-lg p-2">
-            <h2 className="text-xs font-semibold mb-1">
-              Workflow Diagram
-            </h2>
+        {/* Left Panel: Workflow Diagram */}
+        <div className="flex flex-col overflow-hidden">
+          <div className="bg-card border border-border rounded-lg p-2 flex-1 flex flex-col overflow-hidden">
+            <h2 className="text-xs font-semibold mb-1">Workflow Diagram</h2>
 
-            <div className="space-y-1">
+            <div className="space-y-1 overflow-y-auto flex-1 pt-3">
               {WORKFLOW_STEPS.map((step, index) => (
                 <div key={step.id}>
                   <WorkflowStep
@@ -223,12 +221,13 @@ export default function VastPyExamplePage() {
               ))}
             </div>
           </div>
+        </div>
 
-          {/* Part 2: Query API */}
+        {/* Right Panel: Query API + Tabs */}
+        <div className="flex flex-col gap-2 overflow-hidden">
+          {/* Query API Card */}
           <div className="bg-card border border-border rounded-lg p-2">
-            <h2 className="text-xs font-semibold mb-1">
-              Query API
-            </h2>
+            <h2 className="text-xs font-semibold mb-1">Query API</h2>
 
             <div className="space-y-1.5">
               {/* API Endpoint Dropdown */}
@@ -289,197 +288,192 @@ export default function VastPyExamplePage() {
               </button>
             </div>
           </div>
-        </div>
 
-        {/* Right Panel: Output + Render */}
-        <div className="flex flex-col gap-2 overflow-y-auto">
-          {/* Part 3: API Response Output */}
-          <div className="bg-card border border-border rounded-lg p-2 flex-1 flex flex-col min-h-0">
-            <h2 className="text-xs font-semibold mb-1">
-              API Response
-            </h2>
+          {/* Tabs for API Response and Rendered Output */}
+          <div className="bg-card border border-border rounded-lg p-2 flex-1 flex flex-col min-h-0 overflow-hidden">
+            <Tabs defaultValue="response" className="flex flex-col h-full">
+              <TabsList>
+                <TabsTrigger value="response">API Response</TabsTrigger>
+                <TabsTrigger value="rendered">Rendered Output</TabsTrigger>
+              </TabsList>
 
-            <div className="bg-slate-950 text-slate-50 p-2 rounded-md overflow-auto flex-1 font-mono text-[10px]">
-              {error ? (
-                <div className="text-red-400">
-                  Error: {error}
+              <TabsContent value="response" className="flex-1 overflow-hidden flex flex-col">
+                <div className="bg-slate-950 text-slate-50 p-2 rounded-md overflow-auto flex-1 font-mono text-[10px]">
+                  {error ? (
+                    <div className="text-red-400">
+                      Error: {error}
+                    </div>
+                  ) : apiResponse ? (
+                    <pre>{JSON.stringify(apiResponse, null, 2)}</pre>
+                  ) : (
+                    <div className="text-slate-500 italic">
+                      Click "Execute Query" to see API response
+                    </div>
+                  )}
                 </div>
-              ) : apiResponse ? (
-                <pre>{JSON.stringify(apiResponse, null, 2)}</pre>
-              ) : (
-                <div className="text-slate-500 italic">
-                  Click "Execute Query" to see API response
-                </div>
-              )}
-            </div>
-          </div>
+              </TabsContent>
 
-          {/* Part 4: Rendered Output */}
-          <div className="bg-card border border-border rounded-lg p-2 flex-1 flex flex-col min-h-0">
-            <h2 className="text-xs font-semibold mb-1">
-              Rendered Output
-            </h2>
-
-            <div className="overflow-auto flex-1">
-              {error ? (
-                <div className="bg-destructive/10 border border-destructive text-destructive px-2 py-1.5 rounded-md">
-                  <p className="text-[10px] font-semibold">Error</p>
-                  <p className="text-[10px]">{error}</p>
-                </div>
-              ) : apiResponse ? (
-                <div className="space-y-1.5">
-                  {/* Success Summary */}
-                  <div className="flex items-center gap-1.5 text-green-600 dark:text-green-400">
-                    <CheckCircle2 className="h-3 w-3" />
-                    <span className="text-[10px] font-medium">Query executed successfully</span>
+              <TabsContent value="rendered" className="flex-1 overflow-auto">
+                {error ? (
+                  <div className="bg-destructive/10 border border-destructive text-destructive px-2 py-1.5 rounded-md">
+                    <p className="text-[10px] font-semibold">Error</p>
+                    <p className="text-[10px]">{error}</p>
                   </div>
+                ) : apiResponse ? (
+                  <div className="space-y-1.5">
+                    {/* Success Summary */}
+                    <div className="flex items-center gap-1.5 text-green-600 dark:text-green-400">
+                      <CheckCircle2 className="h-3 w-3" />
+                      <span className="text-[10px] font-medium">Query executed successfully</span>
+                    </div>
 
-                  {/* Data Summary - Dynamic based on endpoint */}
-                  <div className="grid grid-cols-2 gap-1.5 p-1.5 bg-muted rounded-lg">
-                    <div>
-                      <div className="text-[9px] text-muted-foreground">
-                        {selectedEndpoint.id === 'views' && 'Total Views'}
-                        {selectedEndpoint.id === 'snapshots' && 'Total Snapshots'}
-                        {selectedEndpoint.id === 'quotas' && 'Total Quotas'}
+                    {/* Data Summary - Dynamic based on endpoint */}
+                    <div className="grid grid-cols-2 gap-1.5 p-1.5 bg-muted rounded-lg">
+                      <div>
+                        <div className="text-[9px] text-muted-foreground">
+                          {selectedEndpoint.id === 'views' && 'Total Views'}
+                          {selectedEndpoint.id === 'snapshots' && 'Total Snapshots'}
+                          {selectedEndpoint.id === 'quotas' && 'Total Quotas'}
+                        </div>
+                        <div className="text-lg font-bold">{apiResponse.pagination?.total || 0}</div>
                       </div>
-                      <div className="text-lg font-bold">{apiResponse.pagination?.total || 0}</div>
-                    </div>
-                    <div>
-                      <div className="text-[9px] text-muted-foreground">Returned</div>
-                      <div className="text-lg font-bold">
-                        {apiResponse.views?.length || apiResponse.snapshots?.length || apiResponse.quotas?.length || 0}
+                      <div>
+                        <div className="text-[9px] text-muted-foreground">Returned</div>
+                        <div className="text-lg font-bold">
+                          {apiResponse.views?.length || apiResponse.snapshots?.length || apiResponse.quotas?.length || 0}
+                        </div>
                       </div>
                     </div>
+
+                    {/* Views Table */}
+                    {selectedEndpoint.id === 'views' && apiResponse.views && apiResponse.views.length > 0 && (
+                      <div>
+                        <h3 className="text-[10px] font-semibold mb-1">Top 5 Views by Size:</h3>
+                        <div className="overflow-x-auto">
+                          <table className="w-full text-[10px] border-collapse">
+                            <thead>
+                              <tr className="border-b border-border">
+                                <th className="text-left p-1 font-semibold">#</th>
+                                <th className="text-left p-1 font-semibold">Path</th>
+                                <th className="text-right p-1 font-semibold">Logical (GB)</th>
+                                <th className="text-right p-1 font-semibold">Physical (GB)</th>
+                                <th className="text-right p-1 font-semibold">Efficiency</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {apiResponse.views
+                                .sort((a: any, b: any) => (b.physical_capacity || 0) - (a.physical_capacity || 0))
+                                .slice(0, 5)
+                                .map((view: any, index: number) => {
+                                  const logicalGB = ((view.logical_capacity || 0) / (1024**3)).toFixed(2);
+                                  const physicalGB = ((view.physical_capacity || 0) / (1024**3)).toFixed(2);
+                                  const efficiency = view.physical_capacity > 0
+                                    ? ((view.logical_capacity / view.physical_capacity) * 100).toFixed(1)
+                                    : 'N/A';
+
+                                  return (
+                                    <tr key={index} className="border-b border-border/50 hover:bg-muted/50">
+                                      <td className="p-1 text-muted-foreground">{index + 1}</td>
+                                      <td className="p-1 font-mono text-[9px]">{view.path || view.name}</td>
+                                      <td className="p-1 text-right font-mono">{logicalGB}</td>
+                                      <td className="p-1 text-right font-mono">{physicalGB}</td>
+                                      <td className="p-1 text-right font-mono">{efficiency}%</td>
+                                    </tr>
+                                  );
+                                })}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Snapshots Table */}
+                    {selectedEndpoint.id === 'snapshots' && apiResponse.snapshots && apiResponse.snapshots.length > 0 && (
+                      <div>
+                        <h3 className="text-[10px] font-semibold mb-1">Recent Snapshots:</h3>
+                        <div className="overflow-x-auto">
+                          <table className="w-full text-[10px] border-collapse">
+                            <thead>
+                              <tr className="border-b border-border">
+                                <th className="text-left p-1 font-semibold">#</th>
+                                <th className="text-left p-1 font-semibold">Name</th>
+                                <th className="text-left p-1 font-semibold">Path</th>
+                                <th className="text-right p-1 font-semibold">Created</th>
+                                <th className="text-right p-1 font-semibold">Size (GB)</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {apiResponse.snapshots
+                                .slice(0, 5)
+                                .map((snap: any, index: number) => {
+                                  const sizeGB = ((snap.size || snap.logical_capacity || 0) / (1024**3)).toFixed(2);
+                                  const created = snap.created_at || snap.creation_time || 'N/A';
+
+                                  return (
+                                    <tr key={index} className="border-b border-border/50 hover:bg-muted/50">
+                                      <td className="p-1 text-muted-foreground">{index + 1}</td>
+                                      <td className="p-1 font-mono text-[9px]">{snap.name || snap.id}</td>
+                                      <td className="p-1 font-mono text-[9px]">{snap.path || snap.view_path || 'N/A'}</td>
+                                      <td className="p-1 text-right text-[9px]">{created}</td>
+                                      <td className="p-1 text-right font-mono">{sizeGB}</td>
+                                    </tr>
+                                  );
+                                })}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Quotas Table */}
+                    {selectedEndpoint.id === 'quotas' && apiResponse.quotas && apiResponse.quotas.length > 0 && (
+                      <div>
+                        <h3 className="text-[10px] font-semibold mb-1">Active Quotas:</h3>
+                        <div className="overflow-x-auto">
+                          <table className="w-full text-[10px] border-collapse">
+                            <thead>
+                              <tr className="border-b border-border">
+                                <th className="text-left p-1 font-semibold">#</th>
+                                <th className="text-left p-1 font-semibold">Path</th>
+                                <th className="text-right p-1 font-semibold">Hard Limit (GB)</th>
+                                <th className="text-right p-1 font-semibold">Used (GB)</th>
+                                <th className="text-right p-1 font-semibold">Usage %</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {apiResponse.quotas
+                                .slice(0, 5)
+                                .map((quota: any, index: number) => {
+                                  const hardLimitGB = ((quota.hard_limit || quota.capacity || 0) / (1024**3)).toFixed(2);
+                                  const usedGB = ((quota.used_capacity || quota.used || 0) / (1024**3)).toFixed(2);
+                                  const usagePercent = quota.hard_limit > 0
+                                    ? ((quota.used_capacity / quota.hard_limit) * 100).toFixed(1)
+                                    : 'N/A';
+
+                                  return (
+                                    <tr key={index} className="border-b border-border/50 hover:bg-muted/50">
+                                      <td className="p-1 text-muted-foreground">{index + 1}</td>
+                                      <td className="p-1 font-mono text-[9px]">{quota.path || quota.name}</td>
+                                      <td className="p-1 text-right font-mono">{hardLimitGB}</td>
+                                      <td className="p-1 text-right font-mono">{usedGB}</td>
+                                      <td className="p-1 text-right font-mono">{usagePercent}%</td>
+                                    </tr>
+                                  );
+                                })}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    )}
                   </div>
-
-                  {/* Views Table */}
-                  {selectedEndpoint.id === 'views' && apiResponse.views && apiResponse.views.length > 0 && (
-                    <div>
-                      <h3 className="text-[10px] font-semibold mb-1">Top 5 Views by Size:</h3>
-                      <div className="overflow-x-auto">
-                        <table className="w-full text-[10px] border-collapse">
-                          <thead>
-                            <tr className="border-b border-border">
-                              <th className="text-left p-1 font-semibold">#</th>
-                              <th className="text-left p-1 font-semibold">Path</th>
-                              <th className="text-right p-1 font-semibold">Logical (GB)</th>
-                              <th className="text-right p-1 font-semibold">Physical (GB)</th>
-                              <th className="text-right p-1 font-semibold">Efficiency</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {apiResponse.views
-                              .sort((a: any, b: any) => (b.physical_capacity || 0) - (a.physical_capacity || 0))
-                              .slice(0, 5)
-                              .map((view: any, index: number) => {
-                                const logicalGB = ((view.logical_capacity || 0) / (1024**3)).toFixed(2);
-                                const physicalGB = ((view.physical_capacity || 0) / (1024**3)).toFixed(2);
-                                const efficiency = view.physical_capacity > 0
-                                  ? ((view.logical_capacity / view.physical_capacity) * 100).toFixed(1)
-                                  : 'N/A';
-
-                                return (
-                                  <tr key={index} className="border-b border-border/50 hover:bg-muted/50">
-                                    <td className="p-1 text-muted-foreground">{index + 1}</td>
-                                    <td className="p-1 font-mono text-[9px]">{view.path || view.name}</td>
-                                    <td className="p-1 text-right font-mono">{logicalGB}</td>
-                                    <td className="p-1 text-right font-mono">{physicalGB}</td>
-                                    <td className="p-1 text-right font-mono">{efficiency}%</td>
-                                  </tr>
-                                );
-                              })}
-                          </tbody>
-                        </table>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Snapshots Table */}
-                  {selectedEndpoint.id === 'snapshots' && apiResponse.snapshots && apiResponse.snapshots.length > 0 && (
-                    <div>
-                      <h3 className="text-[10px] font-semibold mb-1">Recent Snapshots:</h3>
-                      <div className="overflow-x-auto">
-                        <table className="w-full text-[10px] border-collapse">
-                          <thead>
-                            <tr className="border-b border-border">
-                              <th className="text-left p-1 font-semibold">#</th>
-                              <th className="text-left p-1 font-semibold">Name</th>
-                              <th className="text-left p-1 font-semibold">Path</th>
-                              <th className="text-right p-1 font-semibold">Created</th>
-                              <th className="text-right p-1 font-semibold">Size (GB)</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {apiResponse.snapshots
-                              .slice(0, 5)
-                              .map((snap: any, index: number) => {
-                                const sizeGB = ((snap.size || snap.logical_capacity || 0) / (1024**3)).toFixed(2);
-                                const created = snap.created_at || snap.creation_time || 'N/A';
-
-                                return (
-                                  <tr key={index} className="border-b border-border/50 hover:bg-muted/50">
-                                    <td className="p-1 text-muted-foreground">{index + 1}</td>
-                                    <td className="p-1 font-mono text-[9px]">{snap.name || snap.id}</td>
-                                    <td className="p-1 font-mono text-[9px]">{snap.path || snap.view_path || 'N/A'}</td>
-                                    <td className="p-1 text-right text-[9px]">{created}</td>
-                                    <td className="p-1 text-right font-mono">{sizeGB}</td>
-                                  </tr>
-                                );
-                              })}
-                          </tbody>
-                        </table>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Quotas Table */}
-                  {selectedEndpoint.id === 'quotas' && apiResponse.quotas && apiResponse.quotas.length > 0 && (
-                    <div>
-                      <h3 className="text-[10px] font-semibold mb-1">Active Quotas:</h3>
-                      <div className="overflow-x-auto">
-                        <table className="w-full text-[10px] border-collapse">
-                          <thead>
-                            <tr className="border-b border-border">
-                              <th className="text-left p-1 font-semibold">#</th>
-                              <th className="text-left p-1 font-semibold">Path</th>
-                              <th className="text-right p-1 font-semibold">Hard Limit (GB)</th>
-                              <th className="text-right p-1 font-semibold">Used (GB)</th>
-                              <th className="text-right p-1 font-semibold">Usage %</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {apiResponse.quotas
-                              .slice(0, 5)
-                              .map((quota: any, index: number) => {
-                                const hardLimitGB = ((quota.hard_limit || quota.capacity || 0) / (1024**3)).toFixed(2);
-                                const usedGB = ((quota.used_capacity || quota.used || 0) / (1024**3)).toFixed(2);
-                                const usagePercent = quota.hard_limit > 0
-                                  ? ((quota.used_capacity / quota.hard_limit) * 100).toFixed(1)
-                                  : 'N/A';
-
-                                return (
-                                  <tr key={index} className="border-b border-border/50 hover:bg-muted/50">
-                                    <td className="p-1 text-muted-foreground">{index + 1}</td>
-                                    <td className="p-1 font-mono text-[9px]">{quota.path || quota.name}</td>
-                                    <td className="p-1 text-right font-mono">{hardLimitGB}</td>
-                                    <td className="p-1 text-right font-mono">{usedGB}</td>
-                                    <td className="p-1 text-right font-mono">{usagePercent}%</td>
-                                  </tr>
-                                );
-                              })}
-                          </tbody>
-                        </table>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <div className="text-center py-4 text-muted-foreground">
-                  <Code className="h-6 w-6 mx-auto mb-1.5 opacity-50" />
-                  <p className="text-[10px]">Execute a query to see rendered results</p>
-                </div>
-              )}
-            </div>
+                ) : (
+                  <div className="text-center py-4 text-muted-foreground">
+                    <Code className="h-6 w-6 mx-auto mb-1.5 opacity-50" />
+                    <p className="text-[10px]">Execute a query to see rendered results</p>
+                  </div>
+                )}
+              </TabsContent>
+            </Tabs>
           </div>
         </div>
       </div>

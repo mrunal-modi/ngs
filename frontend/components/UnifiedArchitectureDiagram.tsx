@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Monitor, Server, Database, Code, Globe, ArrowRight } from 'lucide-react';
+import { Monitor, Server, Database, Code, Globe, ArrowRight, HardDrive, Cpu } from 'lucide-react';
 
 const UnifiedArchitectureDiagram = () => {
   const [hoveredPath, setHoveredPath] = useState<string | null>(null);
@@ -12,26 +12,42 @@ const UnifiedArchitectureDiagram = () => {
     name,
     port,
     icon: Icon,
+    icons,
+    iconLabels,
     color,
     isHighlighted
   }: {
     name: string;
     port?: string;
-    icon: any;
+    icon?: any;
+    icons?: any[];
+    iconLabels?: string[];
     color: string;
     isHighlighted: boolean;
   }) => (
-    <div className={`border-2 rounded p-2 transition-all duration-200 ${
+    <div className={`border-2 rounded p-2 transition-all duration-200 w-40 ${
       isHighlighted
         ? `border-${color}-500 bg-${color}-100 dark:bg-${color}-900/40 shadow-md`
         : `border-${color}-300 dark:border-${color}-700 bg-${color}-50 dark:bg-${color}-900/20`
     }`}>
-      <div className="flex items-center gap-1.5">
-        <Icon className={`w-4 h-4 text-${color}-600 dark:text-${color}-400`} />
+      <div className="flex flex-col items-center gap-1.5 text-center">
         <div>
           <div className="text-[11px] font-bold">{name}</div>
           {port && <div className="text-[9px] text-muted-foreground">{port}</div>}
         </div>
+        {Icon && <Icon className={`w-5 h-5 text-${color}-600 dark:text-${color}-400`} />}
+        {icons && icons.length > 0 && (
+          <div className="flex gap-2 items-center">
+            {icons.map((IconComponent, index) => (
+              <div key={index} className="flex flex-col items-center gap-0.5">
+                <IconComponent className={`w-4 h-4 text-${color}-600 dark:text-${color}-400`} />
+                {iconLabels && iconLabels[index] && (
+                  <span className="text-[8px] text-muted-foreground">{iconLabels[index]}</span>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
@@ -61,19 +77,17 @@ const UnifiedArchitectureDiagram = () => {
         Multiprotocol storage with converging workflows
       </p>
 
-      <div className="space-y-6">
+      <div className="space-y-4">
         {/* Top Layer: Browser */}
         <div className="flex justify-center">
-          <div className={`border-2 rounded p-2.5 transition-all duration-200 ${
-            hoveredPath ? 'border-blue-500 bg-blue-100 dark:bg-blue-900/40 shadow-md' : 'border-blue-300 bg-blue-50 dark:bg-blue-900/20'
-          }`}>
-            <div className="flex items-center gap-2">
-              <Monitor className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-              <div>
-                <div className="text-sm font-bold">Browser</div>
-                <div className="text-[10px] text-muted-foreground">Your laptop</div>
-              </div>
-            </div>
+          <div>
+            <ContainerBox
+              name="Browser"
+              port="Your laptop"
+              icon={Monitor}
+              color="blue"
+              isHighlighted={!!hoveredPath}
+            />
           </div>
         </div>
 
@@ -84,13 +98,15 @@ const UnifiedArchitectureDiagram = () => {
 
         {/* Middle Layer: NGINX */}
         <div className="flex justify-center">
-          <ContainerBox
-            name="NGINX Gateway"
-            port="Port 80"
-            icon={Server}
-            color="orange"
-            isHighlighted={!!hoveredPath}
-          />
+          <div>
+            <ContainerBox
+              name="NGINX"
+              port="Port 80"
+              icon={Server}
+              color="orange"
+              isHighlighted={!!hoveredPath}
+            />
+          </div>
         </div>
 
         {/* Arrow Down */}
@@ -101,61 +117,67 @@ const UnifiedArchitectureDiagram = () => {
         {/* Container Layer: Three clickable containers */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {/* VAST API Container */}
-          <Link
-            href="/vast-rest-example"
-            onMouseEnter={() => setHoveredPath('rest')}
-            onMouseLeave={() => setHoveredPath(null)}
-            className="cursor-pointer"
-          >
-            <ContainerBox
-              name="VAST API Container"
-              port="Port 8000"
-              icon={Globe}
-              color="indigo"
-              isHighlighted={hoveredPath === 'rest'}
-            />
-            <div className="mt-1 text-center">
-              <span className="text-[9px] text-indigo-600 dark:text-indigo-400 hover:underline">Click to explore →</span>
-            </div>
-          </Link>
+          <div className="flex flex-col items-center">
+            <Link
+              href="/vast-rest-example"
+              onMouseEnter={() => setHoveredPath('rest')}
+              onMouseLeave={() => setHoveredPath(null)}
+              className="cursor-pointer flex flex-col items-center"
+            >
+              <ContainerBox
+                name="VAST API Container"
+                port="Port 8000"
+                icon={Globe}
+                color="indigo"
+                isHighlighted={hoveredPath === 'rest'}
+              />
+              <div className="mt-1 text-center w-40">
+                <span className="text-[9px] text-indigo-600 dark:text-indigo-400 hover:underline">Click to explore →</span>
+              </div>
+            </Link>
+          </div>
 
           {/* Jupyter Container - VASTPy */}
-          <Link
-            href="/jupyter-vastpy"
-            onMouseEnter={() => setHoveredPath('vastpy')}
-            onMouseLeave={() => setHoveredPath(null)}
-            className="cursor-pointer"
-          >
-            <ContainerBox
-              name="Jupyter (VASTPy)"
-              port="Port 8888"
-              icon={Code}
-              color="purple"
-              isHighlighted={hoveredPath === 'vastpy'}
-            />
-            <div className="mt-1 text-center">
-              <span className="text-[9px] text-purple-600 dark:text-purple-400 hover:underline">Click to explore →</span>
-            </div>
-          </Link>
+          <div className="flex flex-col items-center">
+            <Link
+              href="/jupyter-vastpy"
+              onMouseEnter={() => setHoveredPath('vastpy')}
+              onMouseLeave={() => setHoveredPath(null)}
+              className="cursor-pointer flex flex-col items-center"
+            >
+              <ContainerBox
+                name="Jupyter (VASTPy)"
+                port="Port 8888"
+                icon={Code}
+                color="purple"
+                isHighlighted={hoveredPath === 'vastpy'}
+              />
+              <div className="mt-1 text-center w-40">
+                <span className="text-[9px] text-purple-600 dark:text-purple-400 hover:underline">Click to explore →</span>
+              </div>
+            </Link>
+          </div>
 
           {/* Jupyter Container - Trino */}
-          <Link
-            href="/jupyter-trino"
-            onMouseEnter={() => setHoveredPath('trino')}
-            onMouseLeave={() => setHoveredPath(null)}
-            className="cursor-pointer"
-          >
-            <ContainerBox
-              name="Jupyter (Trino SQL)"
-              port="Port 8888"
-              icon={Database}
-              color="cyan"
-              isHighlighted={hoveredPath === 'trino'}
-            />
-            <div className="mt-1 text-center">
-              <span className="text-[9px] text-cyan-600 dark:text-cyan-400 hover:underline">Click to explore →</span>
-            </div>
-          </Link>
+          <div className="flex flex-col items-center">
+            <Link
+              href="/jupyter-trino"
+              onMouseEnter={() => setHoveredPath('trino')}
+              onMouseLeave={() => setHoveredPath(null)}
+              className="cursor-pointer flex flex-col items-center"
+            >
+              <ContainerBox
+                name="Jupyter (Trino SQL)"
+                port="Port 8888"
+                icon={Database}
+                color="cyan"
+                isHighlighted={hoveredPath === 'trino'}
+              />
+              <div className="mt-1 text-center w-40">
+                <span className="text-[9px] text-cyan-600 dark:text-cyan-400 hover:underline">Click to explore →</span>
+              </div>
+            </Link>
+          </div>
         </div>
 
         {/* Protocol Arrows converging to center */}
@@ -175,7 +197,7 @@ const UnifiedArchitectureDiagram = () => {
             hoveredPath === 'vastpy' ? 'text-purple-600 dark:text-purple-400' : 'text-gray-400'
           }`}>
             <div className="flex flex-col items-center">
-              <div className="text-xs font-semibold">SDK + NFS</div>
+              <div className="text-xs font-semibold">SDK + NFS + S3</div>
               <div className="text-2xl">↓</div>
             </div>
           </div>
@@ -191,36 +213,17 @@ const UnifiedArchitectureDiagram = () => {
           </div>
         </div>
 
-        {/* Bottom Layer: VAST Storage - Same compact size */}
+        {/* Bottom Layer: VAST Data - Same compact size */}
         <div className="flex justify-center">
-          <div className={`border-2 rounded p-2 transition-all duration-200 ${
-            hoveredPath ? 'border-green-500 bg-green-100 dark:bg-green-900/40 shadow-lg' : 'border-green-300 bg-green-50 dark:bg-green-900/20'
-          }`}>
-            <div className="flex items-center gap-1.5">
-              <Database className="w-4 h-4 text-green-600 dark:text-green-400" />
-              <div>
-                <div className="text-[11px] font-bold">VAST Storage</div>
-                <div className="text-[9px] text-muted-foreground">172.200.204.100</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Key Benefits */}
-        <div className="mt-4 pt-4 border-t border-border">
-          <div className="grid grid-cols-3 gap-3 text-center">
-            <div>
-              <div className="text-[10px] font-bold">Single Source</div>
-              <div className="text-[9px] text-muted-foreground">No duplication</div>
-            </div>
-            <div>
-              <div className="text-[10px] font-bold">Protocol Flexibility</div>
-              <div className="text-[9px] text-muted-foreground">Best per workload</div>
-            </div>
-            <div>
-              <div className="text-[10px] font-bold">Zero ETL</div>
-              <div className="text-[9px] text-muted-foreground">Instant availability</div>
-            </div>
+          <div>
+            <ContainerBox
+              name="VAST Data"
+              port="172.200.204.100"
+              icons={[HardDrive, Database, Cpu]}
+              iconLabels={['Datastore', 'Database', 'DataEngine']}
+              color="green"
+              isHighlighted={!!hoveredPath}
+            />
           </div>
         </div>
       </div>
