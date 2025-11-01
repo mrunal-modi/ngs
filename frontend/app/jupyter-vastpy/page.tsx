@@ -85,7 +85,7 @@ function WorkflowStep({ step }: { step: StepData }) {
 
 export default function JupyterVastPyPage() {
   const handleOpenJupyter = () => {
-    window.open('/jupyter/lab/tree/work/vastpy-examples', '_blank');
+    window.open('/jupyter/lab', '_blank');
   };
 
   return (

@@ -85,7 +85,7 @@ function WorkflowStep({ step }: { step: StepData }) {
 
 export default function JupyterTrinoPage() {
   const handleOpenJupyter = () => {
-    window.open('/jupyter/lab/tree/work/trino-examples', '_blank');
+    window.open('/jupyter/lab', '_blank');
   };
 
   return (
