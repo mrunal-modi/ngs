@@ -6,28 +6,81 @@ import { Database, Code, FileText, Server, ArrowDown } from 'lucide-react';
 
 const ThreeMethodsDiagram = () => {
   return (
-    <div className="w-full p-6 bg-card border border-border rounded-lg">
-      {/* Nginx Entry Point */}
-      <div className="mb-4">
-        <div className="bg-orange-100 dark:bg-orange-900/30 border-2 border-orange-300 dark:border-orange-600 rounded-lg p-3 text-center max-w-md mx-auto">
-          <div className="text-xs font-semibold text-orange-900 dark:text-orange-200 mb-1">All requests start here</div>
-          <code className="text-[11px] font-mono bg-orange-200/50 dark:bg-orange-800/50 px-2 py-1 rounded text-orange-900 dark:text-orange-100">nginx :80</code>
-          <div className="text-[10px] text-orange-700 dark:text-orange-300 mt-1">Reverse proxy routes to backend containers</div>
+    <div className="w-full p-6 bg-card border border-border rounded-lg space-y-8">
+      {/* Architecture Overview */}
+      <div className="space-y-4">
+        {/* Three Clients */}
+        <div className="grid grid-cols-3 gap-4 max-w-4xl mx-auto">
+          <div className="flex justify-center">
+            <div className="w-32 h-32 rounded-full border-2 border-blue-500 dark:border-blue-400 flex items-center justify-center bg-background">
+              <div className="text-center">
+                <div className="font-semibold text-sm">VMS</div>
+                <div className="font-semibold text-sm">Web</div>
+                <div className="font-semibold text-sm">Browser</div>
+              </div>
+            </div>
+          </div>
+          <div className="flex justify-center">
+            <div className="w-32 h-32 rounded-full border-2 border-blue-500 dark:border-blue-400 flex items-center justify-center bg-background">
+              <div className="text-center">
+                <div className="font-semibold text-lg">VCLI</div>
+              </div>
+            </div>
+          </div>
+          <div className="flex justify-center">
+            <div className="w-32 h-32 rounded-full border-2 border-blue-500 dark:border-blue-400 flex items-center justify-center bg-background">
+              <div className="text-center">
+                <div className="font-semibold text-sm">Custom</div>
+                <div className="font-semibold text-sm">App</div>
+              </div>
+            </div>
+          </div>
         </div>
-        <div className="flex justify-center mt-2">
-          <ArrowDown className="h-5 w-5 text-orange-500" />
+
+        {/* Arrows pointing down */}
+        <div className="flex justify-center">
+          <svg width="600" height="60" className="max-w-full">
+            {/* Left arrow from VMS Web Browser */}
+            <line x1="100" y1="0" x2="300" y2="50" stroke="currentColor" strokeWidth="2" className="text-red-500" markerEnd="url(#arrowhead)" />
+            {/* Center arrow from VCLI */}
+            <line x1="300" y1="0" x2="300" y2="50" stroke="currentColor" strokeWidth="2" className="text-red-500" markerEnd="url(#arrowhead)" />
+            {/* Right arrow from Custom App */}
+            <line x1="500" y1="0" x2="300" y2="50" stroke="currentColor" strokeWidth="2" className="text-red-500" markerEnd="url(#arrowhead)" />
+
+            {/* Arrow marker definition */}
+            <defs>
+              <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" className="text-red-500">
+                <polygon points="0 0, 10 3, 0 6" fill="currentColor" className="text-red-500" />
+              </marker>
+            </defs>
+          </svg>
+        </div>
+
+        {/* VMS REST API Box */}
+        <div className="max-w-2xl mx-auto">
+          <div className="bg-blue-500 dark:bg-blue-600 text-white p-4 rounded-t-lg text-center font-bold text-lg">
+            VMS REST API
+          </div>
+          <div className="bg-blue-400 dark:bg-blue-500 text-white p-8 rounded-b-lg text-center">
+            <div className="font-semibold text-base">VMS Server in VMS</div>
+            <div className="font-semibold text-base">Container</div>
+          </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {/* Method 1: REST API */}
-        <Link href="/vastpy/list-views" className="flex flex-col items-center group cursor-pointer hover:opacity-90 transition-opacity">
-          {/* Nginx Route */}
-          <div className="mb-2 text-center">
-            <code className="text-[10px] font-mono bg-indigo-50 dark:bg-indigo-900/30 px-2 py-1 rounded text-indigo-900 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-700">
-              / pages
-            </code>
-          </div>
+      {/* Custom App Use Cases */}
+      <div className="space-y-4">
+        <h2 className="text-2xl font-bold text-center">Custom App Use Cases</h2>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {/* Use Case 1: REST API */}
+          <Link href="/vastpy/list-views" className="flex flex-col items-center group cursor-pointer hover:opacity-90 transition-opacity">
+            {/* Nginx Route */}
+            <div className="mb-2 text-center">
+              <code className="text-[10px] font-mono bg-indigo-50 dark:bg-indigo-900/30 px-2 py-1 rounded text-indigo-900 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-700">
+                / pages
+              </code>
+            </div>
           <div className="w-full space-y-2">
             {/* Step 1: Frontend */}
             <div className="relative">
@@ -253,6 +306,7 @@ const ThreeMethodsDiagram = () => {
             </div>
           </div>
         </Link>
+        </div>
       </div>
 
     </div>
