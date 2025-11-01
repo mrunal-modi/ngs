@@ -35,8 +35,8 @@ def load_config():
                 'endpoint': config['s3']['endpoint'],
                 'region': config['s3'].get('region', 'us-east-1'),
                 'verify_ssl': config['s3'].get('verify_ssl', False),
-                'access_key': secrets['vastdb']['access_key'],
-                'secret_key': secrets['vastdb']['secret_key'],
+                'access_key': secrets.get('s3_access_key', ''),
+                'secret_key': secrets.get('s3_secret_key', ''),
                 'default_bucket': config['s3'].get('default_bucket', '')
             }
 
