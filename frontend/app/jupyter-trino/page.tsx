@@ -1,11 +1,12 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
 export default function JupyterTrinoPage() {
   const [jupyterUrl, setJupyterUrl] = useState<string>('');
   const [loading, setLoading] = useState(true);
   const [iframeLoading, setIframeLoading] = useState(true);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
 
   // Determine Jupyter URL based on environment and point to trino-examples folder
   useEffect(() => {
@@ -21,6 +22,17 @@ export default function JupyterTrinoPage() {
     }
     setLoading(false);
   }, []);
+
+  // Hide spinner after a delay to show it's loading
+  useEffect(() => {
+    if (!loading && jupyterUrl) {
+      const timer = setTimeout(() => {
+        setIframeLoading(false);
+      }, 2000); // Show spinner for at least 2 seconds
+
+      return () => clearTimeout(timer);
+    }
+  }, [loading, jupyterUrl]);
 
   if (loading) {
     return (
@@ -39,12 +51,12 @@ export default function JupyterTrinoPage() {
         </div>
       )}
       <iframe
+        ref={iframeRef}
         id="jupyter-trino-iframe"
         src={jupyterUrl}
         className="w-full h-full border-0 rounded-lg"
         title="Jupyter Notebook - Trino SQL Examples"
         allow="clipboard-read; clipboard-write"
-        onLoad={() => setIframeLoading(false)}
       />
     </div>
   );
