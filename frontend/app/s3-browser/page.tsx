@@ -216,7 +216,7 @@ export default function S3BrowserPage() {
             </div>
             {selectedBucket ? (
               <iframe
-                src={`/s3-browser?bucket=${encodeURIComponent(selectedBucket)}`}
+                src={`/api/s3-browser?bucket=${encodeURIComponent(selectedBucket)}`}
                 className="w-full border-0"
                 style={{ height: 'calc(100% - 32px)' }}
                 title="S3 Browser (boto3)"
