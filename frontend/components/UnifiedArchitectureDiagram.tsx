@@ -73,19 +73,9 @@ const UnifiedArchitectureDiagram = () => {
   return (
     <div className="w-full p-4 bg-card border border-border rounded-lg">
       <h2 className="text-lg font-bold mb-2">VAST Demo Stack Architecture</h2>
-      <p className="text-xs text-muted-foreground mb-2">
+      <p className="text-xs text-muted-foreground mb-4">
         <strong>Multiprotocol Convergence:</strong> Same data, multiple access patterns
       </p>
-      <div className="grid grid-cols-2 gap-2 mb-4 text-[10px]">
-        <div className="bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800 rounded p-2">
-          <strong className="text-purple-700 dark:text-purple-300">Jupyter → NFS Write</strong>
-          <div className="text-muted-foreground">Low latency, POSIX semantics</div>
-        </div>
-        <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded p-2">
-          <strong className="text-amber-700 dark:text-amber-300">S3 Browser → boto3 Read</strong>
-          <div className="text-muted-foreground">HPC standard, object storage API</div>
-        </div>
-      </div>
 
       <div className="space-y-4">
         {/* Top Layer: Browser */}
