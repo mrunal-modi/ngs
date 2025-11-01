@@ -46,11 +46,11 @@ help:
 
 run: config-check
 	@echo "Starting VAST Demo Stack..."
-	@# Force stop all containers first (direct docker commands to avoid parse errors)
-	@echo "Stopping all running containers..."
-	@$(DOCKER) stop $$($(DOCKER) ps -q) 2>/dev/null || true
-	@$(DOCKER) rm $$($(DOCKER) ps -aq) 2>/dev/null || true
-	@# Remove images
+	@# Force stop all vast-* containers first (direct docker commands to avoid parse errors)
+	@echo "Stopping all VAST containers..."
+	@$(DOCKER) stop vast-nginx vast-frontend vast-jupyter vast-api vast-trino vast-s3-browser 2>/dev/null || true
+	@$(DOCKER) rm vast-nginx vast-frontend vast-jupyter vast-api vast-trino vast-s3-browser 2>/dev/null || true
+	@# Remove old images
 	@echo "Removing old images..."
 	@$(DOCKER) rmi $$($(DOCKER) images -q vast-demo-stack*) 2>/dev/null || true
 	@# Build images from scratch
