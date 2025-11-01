@@ -1,47 +1,33 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-
 export default function JupyterTrinoPage() {
-  const [jupyterUrl, setJupyterUrl] = useState<string>('');
-  const [isLoaded, setIsLoaded] = useState(false);
+  // Determine Jupyter URL based on environment
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
 
-  // Determine Jupyter URL based on environment and point to trino-examples folder
-  useEffect(() => {
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
-
-    if (apiUrl) {
-      // Local development - use server nginx proxy
-      const serverUrl = new URL(apiUrl);
-      setJupyterUrl(`${serverUrl.protocol}//${serverUrl.hostname}/jupyter-proxy/tree/trino-examples`);
-    } else {
-      // Production - use relative URL through nginx proxy
-      setJupyterUrl('/jupyter-proxy/tree/trino-examples');
-    }
-  }, []);
-
-  if (!jupyterUrl) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-      </div>
-    );
+  let jupyterUrl = '/jupyter-proxy/tree/trino-examples'; // Default: relative URL
+  if (apiUrl) {
+    // Local development - use server nginx proxy
+    const serverUrl = new URL(apiUrl);
+    jupyterUrl = `${serverUrl.protocol}//${serverUrl.hostname}/jupyter-proxy/tree/trino-examples`;
   }
 
   return (
-    <div className="h-[calc(100vh-4rem)] w-full relative">
-      {!isLoaded && (
-        <div className="absolute inset-0 flex items-center justify-center bg-background">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+    <div className="h-[calc(100vh-4rem)] w-full relative bg-background">
+      {/* Loading indicator - shows behind iframe while Jupyter loads */}
+      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+        <div className="flex flex-col items-center gap-3">
+          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
+          <p className="text-sm text-muted-foreground">Loading Jupyter...</p>
         </div>
-      )}
+      </div>
+
+      {/* Iframe - becomes opaque when content loads, covering the spinner */}
       <iframe
         id="jupyter-trino-iframe"
         src={jupyterUrl}
-        className="w-full h-full border-0"
+        className="w-full h-full border-0 relative z-10 bg-white"
         title="Jupyter Notebook - Trino SQL Examples"
         allow="clipboard-read; clipboard-write"
-        onLoad={() => setIsLoaded(true)}
       />
     </div>
   );
