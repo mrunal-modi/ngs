@@ -46,12 +46,13 @@ help:
 
 run: config-check
 	@echo "Starting VAST Demo Stack..."
-	@# Stop and remove all containers, volumes, and images
-	@echo "Cleaning up existing containers and images..."
-	@$(COMPOSE) --profile all down -v --rmi all 2>/dev/null || \
-	($(DOCKER) stop $$($(DOCKER) ps -q) 2>/dev/null || true; \
-	 $(DOCKER) rm $$($(DOCKER) ps -aq) 2>/dev/null || true; \
-	 $(DOCKER) rmi $$($(DOCKER) images -q vast-demo-stack*) 2>/dev/null || true)
+	@# Force stop all containers first (direct docker commands to avoid parse errors)
+	@echo "Stopping all running containers..."
+	@$(DOCKER) stop $$($(DOCKER) ps -q) 2>/dev/null || true
+	@$(DOCKER) rm $$($(DOCKER) ps -aq) 2>/dev/null || true
+	@# Remove images
+	@echo "Removing old images..."
+	@$(DOCKER) rmi $$($(DOCKER) images -q vast-demo-stack*) 2>/dev/null || true
 	@# Build images from scratch
 	@echo "Building images from scratch..."
 	$(COMPOSE) --profile all build --no-cache
