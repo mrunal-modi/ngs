@@ -12,11 +12,9 @@
 
 ### Quick Deploy
 ```bash
-cp sample.env .env                    # Configure environment
-cp backend/config.sample.yaml backend/config.yaml
-cp backend/secrets.sample.yaml backend/secrets.yaml
-# Edit .env, config.yaml, and secrets.yaml with your settings
-make run                              # Build and start all services
+make run                              # Auto-creates config.yaml and secrets.yaml from samples
+# Edit backend/config.yaml and backend/secrets.yaml with your VAST environment
+make run                              # Rebuild with your configuration
 ```
 
 ---
@@ -132,37 +130,10 @@ make run                              # Build and start all services
 
 ## Configuration System
 
-### Three-Layer Configuration (Kubernetes-Ready)
+### Two-File Configuration (Kubernetes-Ready)
 
-#### 1. `.env` (Docker Compose Only)
-**Purpose**: Docker orchestration settings (ports, container names)
-
-```bash
-# Container Names
-NGINX_CONTAINER_NAME=vast-nginx
-VASTPY_CONTAINER_NAME=vast-vastpy
-TRINO_CONTAINER_NAME=vast-trino
-JUPYTER_CONTAINER_NAME=vast-jupyter
-FRONTEND_CONTAINER_NAME=vast-frontend
-NETWORK_NAME=vast-network
-
-# Port Configuration
-API_GATEWAY_PORT=80
-VASTPY_PORT=8000
-TRINO_PORT=8080
-JUPYTER_PORT=8888
-FRONTEND_PORT=3000
-
-# Jupyter Workspace (must match config.yaml)
-JUPYTER_WORKSPACE_PATH=/mnt/mmodi/jupyter-notebooks
-JUPYTER_UID=5225
-JUPYTER_GID=2000
-```
-
-**Note**: `.env` is gitignored. Server auto-creates from `sample.env` via Makefile.
-
-#### 2. `backend/config.yaml` (Application Config)
-**Purpose**: Application settings (K8s-friendly, read by entrypoints)
+#### 1. `backend/config.yaml` (Application Config)
+**Purpose**: Application settings (K8s-friendly, read by containers)
 
 ```yaml
 # VAST Cluster Connection
@@ -171,24 +142,27 @@ vast:
   username: "admin"
   # password loaded from secrets.yaml
 
+# S3 Configuration
+s3:
+  endpoint: "http://172.200.204.100:80"
+  region: "us-east-1"
+  default_bucket: "mmodi-jupyter-notebooks"
+  verify_ssl: false
+
 # Jupyter Configuration
 jupyter:
-  workspace_path: "/mnt/mmodi/jupyter-notebooks"
-
-# NFS Mount
-nfs:
-  server: "172.200.204.100"
-  export_path: "/mmodi/jupyter-notebooks"
-  mount_options: "vers=3,nconnect=32,remoteports=172.200.204.100-172.200.204.110"
+  workspace_path: "./jupyter-notebooks"  # Local path or NFS mount
 
 # Trino Connection
 trino:
-  host: "trino"
+  host: "vast-trino"  # Container name, not service name
   port: 8080
   catalog: "vast"
 ```
 
-#### 3. `backend/secrets.yaml` (Credentials)
+**Note**: Auto-created from `backend/config.sample.yaml` by Makefile if missing.
+
+#### 2. `backend/secrets.yaml` (Credentials)
 **Purpose**: Sensitive data (passwords, keys)
 
 ```yaml
@@ -204,7 +178,14 @@ vastdb:
   secret_key: "your-secret-key"
 ```
 
+**Note**: Auto-created from `backend/secrets.sample.yaml` by Makefile if missing.
+
 **Security**: Never committed to git (.gitignore), server-side only
+
+#### Legacy `.env` (Optional)
+**Status**: No longer required. The Makefile optionally loads `.env` for backward compatibility, but all configuration is now in `config.yaml` and `secrets.yaml`.
+
+**Container naming and ports**: Hardcoded in [scripts/start-containers.sh](scripts/start-containers.sh) and [Makefile](Makefile) since we bypass docker-compose.
 
 ---
 
@@ -419,6 +400,24 @@ Browser → VAST API → boto3 → VAST S3 Endpoint (172.200.204.100:80)
 
 ## Deployment
 
+### Docker Deployment Strategy
+
+**Current Approach**: Direct `docker build` and `docker run` commands
+
+**Why**: Docker Compose v2.39.4 has a port validation bug that causes "invalid hostPort" errors even when ports are free. The Makefile bypasses docker-compose entirely for build and start operations.
+
+**Implementation**:
+- [Makefile](Makefile) - Uses direct `docker build` commands for images
+- [scripts/start-containers.sh](scripts/start-containers.sh) - Uses direct `docker run` commands for containers
+- [docker-compose.yml](docker-compose.yml) - Kept for documentation and future compatibility
+
+**Container Naming**:
+- Docker Compose uses service names for DNS: `trino`, `frontend`, `s3-browser`
+- Direct docker run uses container names: `vast-trino`, `vast-frontend`, `vast-s3-browser`
+- Nginx configuration ([backend/nginx/nginx.conf](backend/nginx/nginx.conf)) uses container names to match
+
+**Future**: Once Docker Compose fixes the port validation bug, can revert to standard `docker-compose build` and `docker-compose up` workflow.
+
 ### First Time Setup
 
 ```bash
@@ -426,60 +425,87 @@ Browser → VAST API → boto3 → VAST S3 Endpoint (172.200.204.100:80)
 git clone <repo>
 cd vast-demo-stack
 
-# 2. Copy configuration templates
-cp sample.env .env
-cp backend/config.sample.yaml backend/config.yaml
-cp backend/secrets.sample.yaml backend/secrets.yaml
+# 2. Create configuration files (auto-created from samples by Makefile)
+# backend/config.yaml  - Created from backend/config.sample.yaml
+# backend/secrets.yaml - Created from backend/secrets.sample.yaml
 
-# 3. Edit configuration files
-# Edit .env (Docker settings)
-# Edit backend/config.yaml (VAST connection, paths)
-# Edit backend/secrets.yaml (passwords, S3 keys)
-
-# 4. Build and start
+# 3. Build and start (creates config files if missing)
 make run
 
-# 5. Access
+# 4. Edit configuration files with your VAST environment
+# Edit backend/config.yaml (VAST connection, paths, S3 settings)
+# Edit backend/secrets.yaml (VAST passwords, S3 keys)
+
+# 5. Rebuild with your configuration
+make run
+
+# 6. Access
 # http://<server-ip>  (port 80 via nginx)
+```
+
+### Configuration Files
+
+**backend/config.yaml** (Non-sensitive application config):
+```yaml
+vast:
+  vip: "10.143.11.111"
+  username: "admin"
+
+s3:
+  endpoint: "http://172.200.204.100:80"
+  region: "us-east-1"
+  default_bucket: "mmodi-jupyter-notebooks"
+  verify_ssl: false
+
+jupyter:
+  workspace_path: "./jupyter-notebooks"  # Local path or NFS mount
+
+trino:
+  host: "vast-trino"
+  port: 8080
+  catalog: "vast"
+```
+
+**backend/secrets.yaml** (Sensitive credentials, gitignored):
+```yaml
+vast:
+  password: "your-vast-password"
+
+vastdb:
+  endpoint: "http://172.200.204.100:80"
+  data_endpoints: "172.200.204.100:80"
+  access_key: "your-s3-access-key"
+  secret_key: "your-s3-secret-key"
 ```
 
 ### Update/Rebuild
 
 ```bash
 # After git pull or config changes
-make rebuild
-
-# Quick restart
-make restart
+make run               # Clean rebuild (removes old containers/images)
 
 # View logs
 make logs
+
+# Stop all services
+make stop
+
+# Full cleanup (interactive confirmation)
+make clean
 ```
 
 ### Makefile Commands
 
 ```bash
 make help              # Show all commands
-make run               # Build and start (recommended after git pull)
-make rebuild           # Full rebuild with cache clear
-make start-backend     # Start backend services only
+make run               # Clean rebuild and start (removes all, builds from scratch)
 make stop              # Stop all services
-make restart           # Restart all services
-make logs              # View service logs
-make status            # Show container status
-make clean             # Stop and remove containers
-make cleanup           # Full cleanup (containers, images, volumes)
-
-# NFS Management
-make mount-nfs         # Mount VAST NFS
-make umount-nfs        # Unmount VAST NFS
-make fix-nfs-permissions  # Fix ownership
-make check-jupyter     # Diagnostic tool
-
-# Debugging
-make shell-api         # Shell in VAST API container
-make shell-jupyter     # Shell in Jupyter container
-make config-check      # Verify configuration
+make clean             # Remove all containers, volumes, and images (interactive)
+make logs              # View logs (all containers)
+make shell             # Open shell in container (default: vast-jupyter)
+                       # Usage: make shell CONTAINER=vast-api
+make exec              # Execute command in container
+                       # Usage: make exec CONTAINER=vast-api COMMAND='ls -la'
 ```
 
 ---
@@ -555,10 +581,21 @@ All containers on same bridge network:
 
 ## Key Design Decisions
 
-### Why Three Config Files?
-- `.env` = Docker-specific (ports, container names)
-- `config.yaml` = Application settings (K8s-compatible)
-- `secrets.yaml` = Credentials (never committed)
+### Why Two Config Files?
+- `config.yaml` = Application settings (K8s-compatible, non-sensitive)
+- `secrets.yaml` = Credentials (never committed, gitignored)
+- No `.env` needed - all config in YAML for Kubernetes compatibility
+
+### Why Bypass Docker Compose?
+- Docker Compose v2.39.4 has port validation bug
+- Direct `docker build` and `docker run` commands avoid the bug
+- [scripts/start-containers.sh](scripts/start-containers.sh) replicates compose functionality
+- Can revert to compose once bug is fixed
+
+### Why Container Names vs Service Names?
+- Docker Compose: DNS uses service names (`trino`, `frontend`)
+- Direct docker run: DNS uses container names (`vast-trino`, `vast-frontend`)
+- Nginx config uses container names to match docker run approach
 
 ### Why Nginx Gateway?
 - Single entry point (simplicity)
@@ -580,7 +617,7 @@ All containers on same bridge network:
 
 ### Why K8s-Ready Config?
 - Scales to Kubernetes when needed
-- Environment variable substitution
+- YAML-based configuration (not .env)
 - Secret management compatible
 - Helm chart ready
 
