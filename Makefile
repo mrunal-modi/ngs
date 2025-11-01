@@ -61,9 +61,19 @@ run: config-check
 	@$(DOCKER) network rm vast-network 2>/dev/null || true
 	@# Brief wait for cleanup
 	@sleep 1
-	@# Build images from scratch
+	@# Build images from scratch using direct docker build (bypass docker-compose validation bug)
 	@echo "Building images from scratch..."
-	@$(COMPOSE) --profile all build --no-cache
+	@echo "  Building vast-api..."
+	@$(DOCKER) build --no-cache -t vast-demo-stack-vast-api ./backend/vast-api
+	@echo "  Building trino..."
+	@$(DOCKER) build --no-cache -t vast-demo-stack-trino ./backend/trino
+	@echo "  Building jupyter..."
+	@$(DOCKER) build --no-cache -t vast-demo-stack-jupyter ./backend/jupyter
+	@echo "  Building s3-browser..."
+	@$(DOCKER) build --no-cache -t vast-demo-stack-s3-browser ./backend/s3-browser
+	@echo "  Building frontend..."
+	@$(DOCKER) build --no-cache -t vast-demo-stack-frontend ./frontend
+	@echo "✓ All images built successfully"
 	@# Start containers
 	@echo ""
 	@echo "Access points:"
