@@ -13,6 +13,8 @@ export interface AppDefinition {
   color: string;
   children?: AppDefinition[];
   showInSidebar?: boolean;
+  openInNewTab?: boolean;  // If true, open directly in new tab instead of navigating
+  externalUrl?: string;     // External URL to open when openInNewTab is true
 }
 
 // Define all apps for the VAST Demo Stack
@@ -27,11 +29,11 @@ export const vastApps: AppDefinition[] = [
     showInSidebar: true,
   },
   {
-    id: 'vastpy-example',
+    id: 'vast-rest-example',
     title: 'VAST REST API',
     description: 'Interactive REST API automation example',
     icon: <FileText size={18} />,
-    path: '/vastpy-example',
+    path: '/vast-rest-example',
     color: '#6366f1',
     showInSidebar: true,
   },
@@ -43,6 +45,8 @@ export const vastApps: AppDefinition[] = [
     path: '/jupyter-vastpy',
     color: '#a855f7',
     showInSidebar: true,
+    openInNewTab: true,
+    externalUrl: '/jupyter/tree/vastpy-examples',
   },
   {
     id: 'jupyter-trino',
@@ -52,6 +56,8 @@ export const vastApps: AppDefinition[] = [
     path: '/jupyter-trino',
     color: '#06b6d4',
     showInSidebar: true,
+    openInNewTab: true,
+    externalUrl: '/jupyter/tree/trino-examples',
   },
 ];
 

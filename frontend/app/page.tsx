@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { HelpCircle, ChevronDown, ChevronUp } from 'lucide-react';
 import { Button } from "@/components/ui/button";
-import ThreeMethodsDiagram from '@/components/ThreeMethodsDiagram';
+import UnifiedArchitectureDiagram from '@/components/UnifiedArchitectureDiagram';
 
 export default function HomePage() {
   const [showHelp, setShowHelp] = useState(false);
@@ -47,9 +47,9 @@ export default function HomePage() {
           </div>
         )}
 
-        {/* Three Methods Diagram */}
+        {/* Unified Architecture Diagram */}
         <div>
-          <ThreeMethodsDiagram />
+          <UnifiedArchitectureDiagram />
         </div>
       </div>
     </div>

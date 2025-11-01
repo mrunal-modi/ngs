@@ -57,13 +57,26 @@ export default function Sidebar({ isOpen, toggleSidebar, closeSidebar, isMobile 
       const isActive = pathname.startsWith(app.path);
       const hasActiveChild = hasChildren && app.children!.some((child) => pathname.startsWith(child.path));
 
+      // Handle click for apps that should open in new tab
+      const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+        if (app.openInNewTab && app.externalUrl) {
+          e.preventDefault();
+          window.open(app.externalUrl, '_blank');
+          if (isMobile) {
+            closeSidebar();
+          }
+        } else if (isMobile) {
+          closeSidebar();
+        }
+      };
+
       return (
         <li key={app.id} className="list-none p-0">
           <Link
             href={app.path}
             onMouseEnter={(e) => handleSideMenuOpen(e, app)}
             onMouseLeave={handleSideMenuClose}
-            onClick={isMobile ? closeSidebar : undefined}
+            onClick={handleClick}
             className={cn(
               'flex items-center px-4 py-2 min-h-10 transition-colors duration-200 relative',
               'text-foreground no-underline hover:bg-accent',

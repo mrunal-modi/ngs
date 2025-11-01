@@ -334,20 +334,26 @@ export default function VastPyExamplePage() {
                     <span className="text-[10px] font-medium">Query executed successfully</span>
                   </div>
 
-                  {/* Data Summary */}
+                  {/* Data Summary - Dynamic based on endpoint */}
                   <div className="grid grid-cols-2 gap-1.5 p-1.5 bg-muted rounded-lg">
                     <div>
-                      <div className="text-[9px] text-muted-foreground">Total Views</div>
+                      <div className="text-[9px] text-muted-foreground">
+                        {selectedEndpoint.id === 'views' && 'Total Views'}
+                        {selectedEndpoint.id === 'snapshots' && 'Total Snapshots'}
+                        {selectedEndpoint.id === 'quotas' && 'Total Quotas'}
+                      </div>
                       <div className="text-lg font-bold">{apiResponse.pagination?.total || 0}</div>
                     </div>
                     <div>
                       <div className="text-[9px] text-muted-foreground">Returned</div>
-                      <div className="text-lg font-bold">{apiResponse.views?.length || 0}</div>
+                      <div className="text-lg font-bold">
+                        {apiResponse.views?.length || apiResponse.snapshots?.length || apiResponse.quotas?.length || 0}
+                      </div>
                     </div>
                   </div>
 
-                  {/* Top 5 Views by Size - Table */}
-                  {apiResponse.views && apiResponse.views.length > 0 && (
+                  {/* Views Table */}
+                  {selectedEndpoint.id === 'views' && apiResponse.views && apiResponse.views.length > 0 && (
                     <div>
                       <h3 className="text-[10px] font-semibold mb-1">Top 5 Views by Size:</h3>
                       <div className="overflow-x-auto">
@@ -379,6 +385,85 @@ export default function VastPyExamplePage() {
                                     <td className="p-1 text-right font-mono">{logicalGB}</td>
                                     <td className="p-1 text-right font-mono">{physicalGB}</td>
                                     <td className="p-1 text-right font-mono">{efficiency}%</td>
+                                  </tr>
+                                );
+                              })}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Snapshots Table */}
+                  {selectedEndpoint.id === 'snapshots' && apiResponse.snapshots && apiResponse.snapshots.length > 0 && (
+                    <div>
+                      <h3 className="text-[10px] font-semibold mb-1">Recent Snapshots:</h3>
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-[10px] border-collapse">
+                          <thead>
+                            <tr className="border-b border-border">
+                              <th className="text-left p-1 font-semibold">#</th>
+                              <th className="text-left p-1 font-semibold">Name</th>
+                              <th className="text-left p-1 font-semibold">Path</th>
+                              <th className="text-right p-1 font-semibold">Created</th>
+                              <th className="text-right p-1 font-semibold">Size (GB)</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {apiResponse.snapshots
+                              .slice(0, 5)
+                              .map((snap: any, index: number) => {
+                                const sizeGB = ((snap.size || snap.logical_capacity || 0) / (1024**3)).toFixed(2);
+                                const created = snap.created_at || snap.creation_time || 'N/A';
+
+                                return (
+                                  <tr key={index} className="border-b border-border/50 hover:bg-muted/50">
+                                    <td className="p-1 text-muted-foreground">{index + 1}</td>
+                                    <td className="p-1 font-mono text-[9px]">{snap.name || snap.id}</td>
+                                    <td className="p-1 font-mono text-[9px]">{snap.path || snap.view_path || 'N/A'}</td>
+                                    <td className="p-1 text-right text-[9px]">{created}</td>
+                                    <td className="p-1 text-right font-mono">{sizeGB}</td>
+                                  </tr>
+                                );
+                              })}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Quotas Table */}
+                  {selectedEndpoint.id === 'quotas' && apiResponse.quotas && apiResponse.quotas.length > 0 && (
+                    <div>
+                      <h3 className="text-[10px] font-semibold mb-1">Active Quotas:</h3>
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-[10px] border-collapse">
+                          <thead>
+                            <tr className="border-b border-border">
+                              <th className="text-left p-1 font-semibold">#</th>
+                              <th className="text-left p-1 font-semibold">Path</th>
+                              <th className="text-right p-1 font-semibold">Hard Limit (GB)</th>
+                              <th className="text-right p-1 font-semibold">Used (GB)</th>
+                              <th className="text-right p-1 font-semibold">Usage %</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {apiResponse.quotas
+                              .slice(0, 5)
+                              .map((quota: any, index: number) => {
+                                const hardLimitGB = ((quota.hard_limit || quota.capacity || 0) / (1024**3)).toFixed(2);
+                                const usedGB = ((quota.used_capacity || quota.used || 0) / (1024**3)).toFixed(2);
+                                const usagePercent = quota.hard_limit > 0
+                                  ? ((quota.used_capacity / quota.hard_limit) * 100).toFixed(1)
+                                  : 'N/A';
+
+                                return (
+                                  <tr key={index} className="border-b border-border/50 hover:bg-muted/50">
+                                    <td className="p-1 text-muted-foreground">{index + 1}</td>
+                                    <td className="p-1 font-mono text-[9px]">{quota.path || quota.name}</td>
+                                    <td className="p-1 text-right font-mono">{hardLimitGB}</td>
+                                    <td className="p-1 text-right font-mono">{usedGB}</td>
+                                    <td className="p-1 text-right font-mono">{usagePercent}%</td>
                                   </tr>
                                 );
                               })}
