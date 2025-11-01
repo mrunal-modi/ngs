@@ -240,7 +240,7 @@ const UnifiedArchitectureDiagram = () => {
           }`}>
             <div className="flex flex-col items-center">
               <div className="text-[10px] font-semibold">boto3 SDK</div>
-              <div className="text-[9px] text-blue-600 dark:text-blue-400 font-bold">HPC Pattern</div>
+              <div className="text-[9px] text-blue-600 dark:text-blue-400 font-bold">+ S3 Read</div>
               <div className="text-2xl">↙</div>
             </div>
           </div>
@@ -257,16 +257,6 @@ const UnifiedArchitectureDiagram = () => {
               color="green"
               isHighlighted={!!hoveredPath}
             />
-          </div>
-        </div>
-
-        {/* Convergence Note */}
-        <div className="flex justify-center">
-          <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded p-2 max-w-md">
-            <p className="text-[10px] text-center text-green-900 dark:text-green-100">
-              <strong>True Multiprotocol:</strong> Both paths access the same VAST storage.
-              Write via NFS, read via S3 - data converges to one universal storage layer.
-            </p>
           </div>
         </div>
       </div>

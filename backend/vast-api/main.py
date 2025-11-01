@@ -13,7 +13,7 @@ import pysam
 import logging
 
 # Import modular VASTPY routers (renamed to 'routers' to avoid conflict with vastpy SDK)
-from routers import views_router, snapshots_router, quotas_router
+from routers import views_router, snapshots_router, quotas_router, s3_router
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -45,6 +45,7 @@ app.add_middleware(
 app.include_router(views_router, prefix="/api/vast", tags=["VAST Views"])
 app.include_router(snapshots_router, prefix="/api/vast", tags=["VAST Snapshots"])
 app.include_router(quotas_router, prefix="/api/vast", tags=["VAST Quotas"])
+app.include_router(s3_router, prefix="/api", tags=["S3"])
 
 # Configuration
 DATA_PATH = Path("/data")  # VAST mount point in container

@@ -16,10 +16,13 @@ interface StepData {
   iconColor: string;
 }
 
-// S3 Bucket interface
-interface S3Bucket {
+// VAST View interface (from VAST REST API)
+interface VastView {
+  id: number;
   name: string;
   path: string;
+  protocol: string;
+  bucket: string;
 }
 
 // Define the 4 steps in the S3 Browser workflow
@@ -90,41 +93,51 @@ function WorkflowStep({ step }: { step: StepData }) {
 }
 
 export default function S3BrowserPage() {
-  const [buckets, setBuckets] = useState<S3Bucket[]>([]);
+  const [views, setViews] = useState<VastView[]>([]);
   const [selectedBucket, setSelectedBucket] = useState<string>('');
+  const [defaultBucket, setDefaultBucket] = useState<string>('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Fetch S3 buckets from VAST REST API
+  // Fetch S3-enabled views from VAST REST API
   useEffect(() => {
-    const fetchBuckets = async () => {
+    const fetchViews = async () => {
       try {
         setLoading(true);
         setError(null);
 
-        const response = await fetch('/api/s3/buckets');
+        // Fetch S3-enabled views (views with S3 or S3+NFS protocol)
+        const response = await fetch('/api/vast/views?protocol=S3&page_size=100');
 
         if (!response.ok) {
-          throw new Error(`Failed to fetch buckets: ${response.statusText}`);
+          throw new Error(`Failed to fetch views: ${response.statusText}`);
         }
 
         const data = await response.json();
-        setBuckets(data.buckets || []);
+        const s3Views = data.views || [];
+        setViews(s3Views);
 
-        // Set default bucket from config (multiprotocol view)
-        const defaultBucket = data.default_bucket || (data.buckets?.[0]?.name);
-        if (defaultBucket) {
-          setSelectedBucket(defaultBucket);
+        // Fetch default bucket from config
+        const configResponse = await fetch('/api/s3/config');
+        const configData = await configResponse.json();
+        const defaultBkt = configData.default_bucket || '';
+        setDefaultBucket(defaultBkt);
+
+        // Set selected bucket to default or first available
+        if (defaultBkt) {
+          setSelectedBucket(defaultBkt);
+        } else if (s3Views.length > 0 && s3Views[0].bucket) {
+          setSelectedBucket(s3Views[0].bucket);
         }
       } catch (err) {
-        console.error('Error fetching S3 buckets:', err);
-        setError(err instanceof Error ? err.message : 'Failed to load buckets');
+        console.error('Error fetching S3 views:', err);
+        setError(err instanceof Error ? err.message : 'Failed to load S3 views');
       } finally {
         setLoading(false);
       }
     };
 
-    fetchBuckets();
+    fetchViews();
   }, []);
 
   return (
@@ -132,7 +145,7 @@ export default function S3BrowserPage() {
       <div className="mb-1.5">
         <h1 className="text-lg font-bold mb-0.5">S3 Browser (Multiprotocol Access)</h1>
         <p className="text-xs text-muted-foreground">
-          Browse data via S3 API | Same files as <a href="/jupyter-vastpy" className="text-primary hover:underline">Jupyter NFS</a>
+          Browse data via S3 API | Same files as <a href="/jupyter-trino" className="text-primary hover:underline">Jupyter NFS</a>
         </p>
       </div>
 
@@ -157,7 +170,7 @@ export default function S3BrowserPage() {
           </div>
         </div>
 
-        {/* Right Panel: Embedded FileBrowser */}
+        {/* Right Panel: S3 Browser */}
         <div className="flex flex-col gap-2 overflow-hidden">
           {/* S3 Bucket Selector */}
           <div className="bg-card border border-border rounded-lg p-2">
@@ -166,17 +179,17 @@ export default function S3BrowserPage() {
               <select
                 value={selectedBucket}
                 onChange={(e) => setSelectedBucket(e.target.value)}
-                disabled={loading || buckets.length === 0}
+                disabled={loading || views.length === 0}
                 className="flex-1 h-7 text-xs px-2 border border-border rounded bg-background text-foreground disabled:opacity-50"
               >
                 {loading ? (
-                  <option>Loading...</option>
-                ) : buckets.length === 0 ? (
-                  <option>No buckets available</option>
+                  <option>Loading S3 views...</option>
+                ) : views.length === 0 ? (
+                  <option>No S3-enabled views found</option>
                 ) : (
-                  buckets.map((bucket) => (
-                    <option key={bucket.name} value={bucket.name}>
-                      {bucket.name}
+                  views.map((view) => (
+                    <option key={view.id} value={view.bucket}>
+                      {view.bucket} ({view.path})
                     </option>
                   ))
                 )}
@@ -187,21 +200,33 @@ export default function S3BrowserPage() {
                 {error}
               </div>
             )}
+            {defaultBucket && selectedBucket === defaultBucket && (
+              <div className="mt-1 text-[10px] text-green-600 dark:text-green-400">
+                ✓ Default bucket (same as NFS: /mmodi/jupyter-notebooks)
+              </div>
+            )}
           </div>
 
           {/* S3 Browser Iframe (HPC-Style boto3) */}
           <div className="bg-card border border-border rounded-lg flex-1 overflow-hidden">
             <div className="bg-blue-50 dark:bg-blue-900/20 border-b border-border p-1.5">
               <p className="text-[10px] text-blue-900 dark:text-blue-100">
-                <strong>HPC Pattern:</strong> Direct boto3 S3 API (same as: <code className="text-[9px]">aws s3 ls s3://bucket/</code>)
+                <strong>Direct boto3 S3 API</strong> (same as: <code className="text-[9px]">aws s3 ls s3://{selectedBucket || 'bucket'}/</code>)
               </p>
             </div>
-            <iframe
-              src="/s3-browser"
-              className="w-full border-0"
-              style={{ height: 'calc(100% - 32px)' }}
-              title="S3 Browser (boto3)"
-            />
+            {selectedBucket ? (
+              <iframe
+                src={`/s3-browser?bucket=${encodeURIComponent(selectedBucket)}`}
+                className="w-full border-0"
+                style={{ height: 'calc(100% - 32px)' }}
+                title="S3 Browser (boto3)"
+                key={selectedBucket}
+              />
+            ) : (
+              <div className="flex items-center justify-center h-full text-xs text-muted-foreground">
+                Select an S3 bucket to browse
+              </div>
+            )}
           </div>
         </div>
       </div>
