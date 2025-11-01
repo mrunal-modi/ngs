@@ -1,16 +1,17 @@
 #!/bin/bash
 # Trino entrypoint that loads VastDB credentials from secrets.yaml
-# This allows Trino to use the same shared secrets as other services
+# This makes secrets.yaml the single source of truth (Kubernetes-friendly)
 
 set -e
 
-echo "Loading VastDB credentials from /etc/vast/secrets.yaml..."
+echo "🔐 Loading VastDB credentials from /etc/vast/secrets.yaml..."
 
 # Export S3/VastDB credentials from secrets.yaml using Python
 if [ -f "/etc/vast/secrets.yaml" ]; then
+    # Load and export credentials
     eval $(python3 - <<'PYTHON'
 import yaml
-import os
+import sys
 
 try:
     with open('/etc/vast/secrets.yaml', 'r') as f:
@@ -25,15 +26,30 @@ try:
         print(f"export VASTDB_ACCESS_KEY='{secrets['s3_access_key']}'")
     if 's3_secret_key' in secrets:
         print(f"export VASTDB_SECRET_KEY='{secrets['s3_secret_key']}'")
+
+    # Debug: Print success message
+    print("echo '✅ VastDB credentials loaded successfully'", file=sys.stderr)
+
 except Exception as e:
-    import sys
-    print(f"echo 'Warning: Could not load secrets.yaml: {e}'", file=sys.stderr)
+    print(f"echo '❌ Error loading secrets.yaml: {e}'", file=sys.stderr)
+    sys.exit(1)
 PYTHON
 )
-    echo "VastDB credentials loaded successfully"
+
+    # Verify exports worked
+    if [ -z "$VASTDB_ENDPOINT" ]; then
+        echo "❌ Error: VASTDB_ENDPOINT not set after loading secrets.yaml"
+        exit 1
+    fi
+
+    echo "📊 Trino will use:"
+    echo "   Endpoint: $VASTDB_ENDPOINT"
+    echo "   Access Key: ${VASTDB_ACCESS_KEY:0:10}..."
 else
-    echo "Warning: /etc/vast/secrets.yaml not found - using environment defaults"
+    echo "❌ Error: /etc/vast/secrets.yaml not found"
+    exit 1
 fi
 
 # Start Trino using the official entrypoint
+echo "🚀 Starting Trino..."
 exec /usr/lib/trino/bin/run-trino

@@ -48,14 +48,9 @@ services:
       - ./backend/config.yaml:/etc/vast/config.yaml:ro       # Shared config (same as VAST API/Jupyter)
       - ./backend/secrets.yaml:/etc/vast/secrets.yaml:ro     # Shared secrets (same as VAST API/Jupyter)
       - ./backend/trino/trino-entrypoint.sh:/usr/local/bin/trino-entrypoint.sh:ro
+    # Note: Trino entrypoint script loads credentials from secrets.yaml (single source of truth)
+    # This is Kubernetes-friendly - in K8s, secrets.yaml becomes a ConfigMap/Secret mount
     entrypoint: ["/usr/local/bin/trino-entrypoint.sh"]
-    environment:
-      # Environment variables are loaded from secrets.yaml by entrypoint script
-      # This keeps all credentials in one place (secrets.yaml)
-      - VASTDB_ENDPOINT=${VASTDB_ENDPOINT:-}
-      - VASTDB_DATA_ENDPOINTS=${VASTDB_DATA_ENDPOINTS:-}
-      - VASTDB_ACCESS_KEY=${VASTDB_ACCESS_KEY:-}
-      - VASTDB_SECRET_KEY=${VASTDB_SECRET_KEY:-}
     networks:
       - app-network
     profiles:
