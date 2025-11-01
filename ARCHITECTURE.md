@@ -42,7 +42,7 @@
         └──────────────────────────────────┘
 ```
 
-## Three Ways to Access VAST
+## Use Cases
 
 ### Method 1: REST API (Direct)
 ```

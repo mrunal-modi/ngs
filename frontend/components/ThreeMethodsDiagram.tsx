@@ -1,270 +1,260 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import { Database, Code, FileText, Server, ArrowDown } from 'lucide-react';
 
 const ThreeMethodsDiagram = () => {
   return (
     <div className="w-full p-6 bg-card border border-border rounded-lg">
-      <div className="mb-6">
-        <h3 className="text-lg font-semibold mb-2">Three Ways to Access VAST</h3>
-        <p className="text-sm text-muted-foreground">
-          Choose the right method for your use case
-        </p>
+      {/* Nginx Entry Point */}
+      <div className="mb-4">
+        <div className="bg-orange-100 dark:bg-orange-900/30 border-2 border-orange-300 dark:border-orange-600 rounded-lg p-3 text-center max-w-md mx-auto">
+          <div className="text-xs font-semibold text-orange-900 dark:text-orange-200 mb-1">All requests start here</div>
+          <code className="text-[11px] font-mono bg-orange-200/50 dark:bg-orange-800/50 px-2 py-1 rounded text-orange-900 dark:text-orange-100">nginx :80</code>
+          <div className="text-[10px] text-orange-700 dark:text-orange-300 mt-1">Reverse proxy routes to backend containers</div>
+        </div>
+        <div className="flex justify-center mt-2">
+          <ArrowDown className="h-5 w-5 text-orange-500" />
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* Method 1: REST API */}
-        <div className="flex flex-col items-center">
+        <Link href="/vastpy/list-views" className="flex flex-col items-center group cursor-pointer hover:opacity-90 transition-opacity">
+          {/* Nginx Route */}
+          <div className="mb-2 text-center">
+            <code className="text-[10px] font-mono bg-indigo-50 dark:bg-indigo-900/30 px-2 py-1 rounded text-indigo-900 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-700">
+              / pages
+            </code>
+          </div>
           <div className="w-full space-y-2">
             {/* Step 1: Frontend */}
             <div className="relative">
-              <div className="bg-blue-100 border-2 border-blue-300 rounded-lg p-4 text-center">
+              <div className="bg-gray-100 dark:bg-gray-800 border-2 border-gray-300 dark:border-gray-600 rounded-lg p-4 text-center">
                 <div className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-indigo-600 flex items-center justify-center text-white text-xs font-bold shadow-lg">
                   1
                 </div>
                 <div className="flex items-center justify-center mb-2">
-                  <FileText className="h-6 w-6 text-blue-700" />
+                  <FileText className="h-6 w-6 text-gray-700 dark:text-gray-300" />
                 </div>
-                <div className="text-xs font-semibold text-blue-900">Frontend</div>
-                <div className="text-xs text-blue-700 mt-1">Web UI Pages</div>
-                <div className="text-[10px] text-blue-600 mt-1">Browser makes request</div>
+                <div className="text-xs font-semibold text-gray-900 dark:text-gray-100">Frontend</div>
+                <div className="text-xs text-gray-700 dark:text-gray-300 mt-1">
+                  <code className="bg-gray-200/50 dark:bg-gray-700/50 px-1.5 py-0.5 rounded text-[10px] font-mono">frontend:3000</code>
+                </div>
+                <div className="text-[10px] text-gray-600 dark:text-gray-400 mt-1">Next.js UI pages</div>
               </div>
               {/* Arrow */}
               <div className="flex justify-center py-1">
-                <ArrowDown className="h-4 w-4 text-blue-400" />
+                <ArrowDown className="h-4 w-4 text-gray-400" />
               </div>
             </div>
 
             {/* Step 2: API */}
             <div className="relative">
-              <div className="bg-blue-200 border-2 border-blue-400 rounded-lg p-4 text-center">
+              <div className="bg-gray-200 dark:bg-gray-700 border-2 border-gray-400 dark:border-gray-500 rounded-lg p-4 text-center">
                 <div className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-indigo-600 flex items-center justify-center text-white text-xs font-bold shadow-lg">
                   2
                 </div>
                 <div className="flex items-center justify-center mb-2">
-                  <Server className="h-6 w-6 text-blue-800" />
+                  <Server className="h-6 w-6 text-gray-800 dark:text-gray-200" />
                 </div>
-                <div className="text-xs font-semibold text-blue-900">API</div>
-                <div className="text-xs text-blue-800 mt-1">VAST API Container</div>
-                <div className="text-[10px] text-blue-700 mt-1">FastAPI + vastpy SDK</div>
+                <div className="text-xs font-semibold text-gray-900 dark:text-gray-100">API</div>
+                <div className="text-xs text-gray-800 dark:text-gray-200 mt-1">
+                  <code className="bg-gray-300/50 dark:bg-gray-600/50 px-1.5 py-0.5 rounded text-[10px] font-mono">vast-api:8000</code>
+                </div>
+                <div className="text-[10px] text-gray-700 dark:text-gray-300 mt-1">FastAPI + vastpy SDK</div>
               </div>
               {/* Arrow */}
               <div className="flex justify-center py-1">
-                <ArrowDown className="h-4 w-4 text-blue-400" />
+                <ArrowDown className="h-4 w-4 text-gray-400" />
               </div>
             </div>
 
             {/* Step 3: Data */}
             <div className="relative">
-              <div className="bg-blue-300 border-2 border-blue-500 rounded-lg p-4 text-center">
+              <div className="bg-gray-300 dark:bg-gray-600 border-2 border-gray-500 dark:border-gray-400 rounded-lg p-4 text-center">
                 <div className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-indigo-600 flex items-center justify-center text-white text-xs font-bold shadow-lg">
                   3
                 </div>
                 <div className="flex items-center justify-center mb-2">
-                  <Database className="h-6 w-6 text-blue-900" />
+                  <Database className="h-6 w-6 text-gray-900 dark:text-gray-100" />
                 </div>
-                <div className="text-xs font-semibold text-blue-900">Data</div>
-                <div className="text-xs text-blue-900 mt-1">VAST REST API :443</div>
-                <div className="text-[10px] text-blue-800 mt-1">Views, Snapshots, Quotas</div>
+                <div className="text-xs font-semibold text-gray-900 dark:text-gray-100">Data</div>
+                <div className="text-xs text-gray-900 dark:text-gray-100 mt-1">
+                  <span className="bg-orange-100 text-orange-800 px-1.5 py-0.5 rounded text-[10px] font-semibold mr-1">Control</span>
+                  <code className="bg-gray-400/50 dark:bg-gray-500/50 px-1.5 py-0.5 rounded text-[10px] font-mono">VMS :443</code>
+                </div>
+                <div className="text-[10px] text-gray-800 dark:text-gray-200 mt-1">REST API Automation</div>
               </div>
             </div>
           </div>
 
           {/* Method Label */}
           <div className="mt-4 text-center">
-            <div className="inline-block bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-md">
-              Method 1: REST API
-            </div>
-            <div className="text-xs text-muted-foreground mt-2 font-medium">
-              For UI dashboards
+            <div className="inline-block bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-md group-hover:bg-indigo-700 transition-colors">
+              Automate using VAST REST API
             </div>
           </div>
-        </div>
+        </Link>
 
         {/* Method 2: Python SDK */}
-        <div className="flex flex-col items-center">
+        <Link href="/jupyter" className="flex flex-col items-center group cursor-pointer hover:opacity-90 transition-opacity">
+          {/* Nginx Route */}
+          <div className="mb-2 text-center">
+            <code className="text-[10px] font-mono bg-purple-50 dark:bg-purple-900/30 px-2 py-1 rounded text-purple-900 dark:text-purple-200 border border-purple-200 dark:border-purple-700">
+              /jupyter
+            </code>
+          </div>
           <div className="w-full space-y-2">
             {/* Step 1: Frontend */}
             <div className="relative">
-              <div className="bg-purple-100 border-2 border-purple-300 rounded-lg p-4 text-center">
+              <div className="bg-gray-100 dark:bg-gray-800 border-2 border-gray-300 dark:border-gray-600 rounded-lg p-4 text-center">
                 <div className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-purple-600 flex items-center justify-center text-white text-xs font-bold shadow-lg">
                   1
                 </div>
                 <div className="flex items-center justify-center mb-2">
-                  <Code className="h-6 w-6 text-purple-700" />
+                  <Code className="h-6 w-6 text-gray-700 dark:text-gray-300" />
                 </div>
-                <div className="text-xs font-semibold text-purple-900">Frontend</div>
-                <div className="text-xs text-purple-700 mt-1">Jupyter Notebooks</div>
-                <div className="text-[10px] text-purple-600 mt-1">Interactive Python</div>
+                <div className="text-xs font-semibold text-gray-900 dark:text-gray-100">Frontend</div>
+                <div className="text-xs text-gray-700 dark:text-gray-300 mt-1">
+                  <code className="bg-gray-200/50 dark:bg-gray-700/50 px-1.5 py-0.5 rounded text-[10px] font-mono">vast-jupyter:8888</code>
+                </div>
+                <div className="text-[10px] text-gray-600 dark:text-gray-400 mt-1">Interactive notebooks</div>
               </div>
               {/* Arrow */}
               <div className="flex justify-center py-1">
-                <ArrowDown className="h-4 w-4 text-purple-400" />
+                <ArrowDown className="h-4 w-4 text-gray-400" />
               </div>
             </div>
 
             {/* Step 2: API */}
             <div className="relative">
-              <div className="bg-purple-200 border-2 border-purple-400 rounded-lg p-4 text-center">
+              <div className="bg-gray-200 dark:bg-gray-700 border-2 border-gray-400 dark:border-gray-500 rounded-lg p-4 text-center">
                 <div className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-purple-600 flex items-center justify-center text-white text-xs font-bold shadow-lg">
                   2
                 </div>
                 <div className="flex items-center justify-center mb-2">
-                  <Server className="h-6 w-6 text-purple-800" />
+                  <Server className="h-6 w-6 text-gray-800 dark:text-gray-200" />
                 </div>
-                <div className="text-xs font-semibold text-purple-900">API</div>
-                <div className="text-xs text-purple-800 mt-1">vastpy SDK</div>
-                <div className="text-[10px] text-purple-700 mt-1">VASTClient() library</div>
+                <div className="text-xs font-semibold text-gray-900 dark:text-gray-100">API</div>
+                <div className="text-xs text-gray-800 dark:text-gray-200 mt-1">
+                  <code className="bg-gray-300/50 dark:bg-gray-600/50 px-1.5 py-0.5 rounded text-[10px] font-mono">vast-jupyter:8888</code>
+                </div>
+                <div className="text-[10px] text-gray-700 dark:text-gray-300 mt-1">vastpy SDK library</div>
               </div>
               {/* Arrow */}
               <div className="flex justify-center py-1">
-                <ArrowDown className="h-4 w-4 text-purple-400" />
+                <ArrowDown className="h-4 w-4 text-gray-400" />
               </div>
             </div>
 
             {/* Step 3: Data */}
             <div className="relative">
-              <div className="bg-purple-300 border-2 border-purple-500 rounded-lg p-4 text-center">
+              <div className="bg-gray-300 dark:bg-gray-600 border-2 border-gray-500 dark:border-gray-400 rounded-lg p-4 text-center">
                 <div className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-purple-600 flex items-center justify-center text-white text-xs font-bold shadow-lg">
                   3
                 </div>
                 <div className="flex items-center justify-center mb-2">
-                  <Database className="h-6 w-6 text-purple-900" />
+                  <Database className="h-6 w-6 text-gray-900 dark:text-gray-100" />
                 </div>
-                <div className="text-xs font-semibold text-purple-900">Data</div>
-                <div className="text-xs text-purple-900 mt-1">VAST REST API :443</div>
-                <div className="text-[10px] text-purple-800 mt-1">Python automation</div>
+                <div className="text-xs font-semibold text-gray-900 dark:text-gray-100">Data</div>
+                <div className="text-xs text-gray-900 dark:text-gray-100 mt-1">
+                  <span className="bg-orange-100 text-orange-800 px-1.5 py-0.5 rounded text-[10px] font-semibold mr-1">Control</span>
+                  <code className="bg-gray-400/50 dark:bg-gray-500/50 px-1.5 py-0.5 rounded text-[10px] font-mono">VMS :443</code>
+                </div>
+                <div className="text-[10px] text-gray-800 dark:text-gray-200 mt-1">Python Client SDK Automation</div>
               </div>
             </div>
           </div>
 
           {/* Method Label */}
           <div className="mt-4 text-center">
-            <div className="inline-block bg-purple-600 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-md">
-              Method 2: Python SDK
-            </div>
-            <div className="text-xs text-muted-foreground mt-2 font-medium">
-              For scripting & automation
+            <div className="inline-block bg-purple-600 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-md group-hover:bg-purple-700 transition-colors">
+              Automate using Python SDK (vastpy)
             </div>
           </div>
-        </div>
+        </Link>
 
         {/* Method 3: Trino SQL */}
-        <div className="flex flex-col items-center">
+        <Link href="/trino/list-catalogs" className="flex flex-col items-center group cursor-pointer hover:opacity-90 transition-opacity">
+          {/* Nginx Route */}
+          <div className="mb-2 text-center">
+            <code className="text-[10px] font-mono bg-cyan-50 dark:bg-cyan-900/30 px-2 py-1 rounded text-cyan-900 dark:text-cyan-200 border border-cyan-200 dark:border-cyan-700">
+              /api/trino/*
+            </code>
+          </div>
           <div className="w-full space-y-2">
             {/* Step 1: Frontend */}
             <div className="relative">
-              <div className="bg-cyan-100 border-2 border-cyan-300 rounded-lg p-4 text-center">
+              <div className="bg-gray-100 dark:bg-gray-800 border-2 border-gray-300 dark:border-gray-600 rounded-lg p-4 text-center">
                 <div className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-cyan-600 flex items-center justify-center text-white text-xs font-bold shadow-lg">
                   1
                 </div>
                 <div className="flex items-center justify-center mb-2">
-                  <Code className="h-6 w-6 text-cyan-700" />
+                  <Code className="h-6 w-6 text-gray-700 dark:text-gray-300" />
                 </div>
-                <div className="text-xs font-semibold text-cyan-900">Frontend</div>
-                <div className="text-xs text-cyan-700 mt-1">Jupyter Notebooks</div>
-                <div className="text-[10px] text-cyan-600 mt-1">SQL magic cells</div>
+                <div className="text-xs font-semibold text-gray-900 dark:text-gray-100">Frontend</div>
+                <div className="text-xs text-gray-700 dark:text-gray-300 mt-1">
+                  <code className="bg-gray-200/50 dark:bg-gray-700/50 px-1.5 py-0.5 rounded text-[10px] font-mono">vast-jupyter:8888</code>
+                </div>
+                <div className="text-[10px] text-gray-600 dark:text-gray-400 mt-1">SQL magic cells</div>
               </div>
               {/* Arrow */}
               <div className="flex justify-center py-1">
-                <ArrowDown className="h-4 w-4 text-cyan-400" />
+                <ArrowDown className="h-4 w-4 text-gray-400" />
               </div>
             </div>
 
             {/* Step 2: API */}
             <div className="relative">
-              <div className="bg-cyan-200 border-2 border-cyan-400 rounded-lg p-4 text-center">
+              <div className="bg-gray-200 dark:bg-gray-700 border-2 border-gray-400 dark:border-gray-500 rounded-lg p-4 text-center">
                 <div className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-cyan-600 flex items-center justify-center text-white text-xs font-bold shadow-lg">
                   2
                 </div>
                 <div className="flex items-center justify-center mb-2">
-                  <Server className="h-6 w-6 text-cyan-800" />
+                  <Server className="h-6 w-6 text-gray-800 dark:text-gray-200" />
                 </div>
-                <div className="text-xs font-semibold text-cyan-900">API</div>
-                <div className="text-xs text-cyan-800 mt-1">Trino SQL Engine</div>
-                <div className="text-[10px] text-cyan-700 mt-1">Distributed queries</div>
+                <div className="text-xs font-semibold text-gray-900 dark:text-gray-100">API</div>
+                <div className="text-xs text-gray-800 dark:text-gray-200 mt-1">
+                  <code className="bg-gray-300/50 dark:bg-gray-600/50 px-1.5 py-0.5 rounded text-[10px] font-mono">trino:8080</code>
+                </div>
+                <div className="text-[10px] text-gray-700 dark:text-gray-300 mt-1">SQL query engine</div>
               </div>
               {/* Arrow */}
               <div className="flex justify-center py-1">
-                <ArrowDown className="h-4 w-4 text-cyan-400" />
+                <ArrowDown className="h-4 w-4 text-gray-400" />
               </div>
             </div>
 
             {/* Step 3: Data */}
             <div className="relative">
-              <div className="bg-cyan-300 border-2 border-cyan-500 rounded-lg p-4 text-center">
+              <div className="bg-gray-300 dark:bg-gray-600 border-2 border-gray-500 dark:border-gray-400 rounded-lg p-4 text-center">
                 <div className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-cyan-600 flex items-center justify-center text-white text-xs font-bold shadow-lg">
                   3
                 </div>
                 <div className="flex items-center justify-center mb-2">
-                  <Database className="h-6 w-6 text-cyan-900" />
+                  <Database className="h-6 w-6 text-gray-900 dark:text-gray-100" />
                 </div>
-                <div className="text-xs font-semibold text-cyan-900">Data</div>
-                <div className="text-xs text-cyan-900 mt-1">VASTDB Catalogs</div>
-                <div className="text-[10px] text-cyan-800 mt-1">File metadata queries</div>
+                <div className="text-xs font-semibold text-gray-900 dark:text-gray-100">Data</div>
+                <div className="text-xs text-gray-900 dark:text-gray-100 mt-1">
+                  <span className="bg-green-100 text-green-800 px-1.5 py-0.5 rounded text-[10px] font-semibold mr-1">Metadata</span>
+                  <code className="bg-gray-400/50 dark:bg-gray-500/50 px-1.5 py-0.5 rounded text-[10px] font-mono">VASTDB</code>
+                </div>
+                <div className="text-[10px] text-gray-800 dark:text-gray-200 mt-1">File metadata queries</div>
               </div>
             </div>
           </div>
 
           {/* Method Label */}
           <div className="mt-4 text-center">
-            <div className="inline-block bg-cyan-600 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-md">
-              Method 3: Trino SQL
-            </div>
-            <div className="text-xs text-muted-foreground mt-2 font-medium">
-              For data analytics
+            <div className="inline-block bg-cyan-600 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-md group-hover:bg-cyan-700 transition-colors">
+              Query using Trino SQL
             </div>
           </div>
-        </div>
+        </Link>
       </div>
 
-      {/* Examples Section */}
-      <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-blue-50 border-2 border-blue-200 rounded-lg p-4">
-          <div className="text-xs font-semibold text-blue-900 mb-2 flex items-center gap-2">
-            <div className="w-5 h-5 rounded-full bg-indigo-600 flex items-center justify-center text-white text-[10px] font-bold">
-              Ex
-            </div>
-            Example Usage:
-          </div>
-          <code className="text-[11px] text-blue-800 block font-mono bg-white/50 p-2 rounded border border-blue-200">
-            <span className="text-blue-600">// In Frontend UI</span><br/>
-            <span className="text-blue-900">fetch</span>(<span className="text-emerald-700">'/api/vast/views'</span>)<br/>
-            &nbsp;&nbsp;.then(res =&gt; res.json())
-          </code>
-        </div>
-
-        <div className="bg-purple-50 border-2 border-purple-200 rounded-lg p-4">
-          <div className="text-xs font-semibold text-purple-900 mb-2 flex items-center gap-2">
-            <div className="w-5 h-5 rounded-full bg-purple-600 flex items-center justify-center text-white text-[10px] font-bold">
-              Ex
-            </div>
-            Example Usage:
-          </div>
-          <code className="text-[11px] text-purple-800 block font-mono bg-white/50 p-2 rounded border border-purple-200">
-            <span className="text-purple-600"># In Jupyter Notebook</span><br/>
-            <span className="text-purple-900">from</span> vastpy <span className="text-purple-900">import</span> VASTClient<br/>
-            client = VASTClient()<br/>
-            views = client.get_views()
-          </code>
-        </div>
-
-        <div className="bg-cyan-50 border-2 border-cyan-200 rounded-lg p-4">
-          <div className="text-xs font-semibold text-cyan-900 mb-2 flex items-center gap-2">
-            <div className="w-5 h-5 rounded-full bg-cyan-600 flex items-center justify-center text-white text-[10px] font-bold">
-              Ex
-            </div>
-            Example Usage:
-          </div>
-          <code className="text-[11px] text-cyan-800 block font-mono bg-white/50 p-2 rounded border border-cyan-200">
-            <span className="text-cyan-600"># In Jupyter Notebook</span><br/>
-            %load_ext sql<br/>
-            %%sql<br/>
-            <span className="text-cyan-900">SELECT</span> * <span className="text-cyan-900">FROM</span> catalog
-          </code>
-        </div>
-      </div>
     </div>
   );
 };

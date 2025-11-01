@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import Sidebar from './Sidebar';
+import Breadcrumbs from './Breadcrumbs';
 
 // Custom hook for responsive breakpoints
 function useMediaQuery(query: string): boolean {
@@ -62,6 +63,7 @@ export default function ClientLayout({
   }, [pathname, isMobile]);
 
   const sidebarWidth = isSidebarOpen ? 220 : 48;
+  const isJupyterPage = pathname === '/jupyter';
 
   return (
     <div className="flex min-h-screen">
@@ -79,9 +81,12 @@ export default function ClientLayout({
           transition: 'margin-left 200ms ease-in-out',
           width: isMobile ? '100%' : `calc(100% - ${sidebarWidth}px)`,
         }}
-        className="flex-1 p-6"
+        className="flex-1"
       >
-        {children}
+        <Breadcrumbs showOnHome={false} />
+        <div className={isJupyterPage ? '' : 'p-6'}>
+          {children}
+        </div>
       </main>
     </div>
   );
