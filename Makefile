@@ -46,29 +46,12 @@ help:
 
 run: config-check
 	@echo "Starting VAST Demo Stack..."
-	@# Kill any processes using our ports (handles both Docker and non-Docker processes)
-	@echo "Freeing up ports (80, 3000, 8000, 8080, 8081, 8888)..."
-	@for port in 80 3000 8000 8080 8081 8888; do \
-		pid=$$($(SUDO_CMD) lsof -ti:$$port 2>/dev/null); \
-		if [ ! -z "$$pid" ]; then \
-			echo "  Killing process on port $$port (PID: $$pid)"; \
-			$(SUDO_CMD) kill -9 $$pid 2>/dev/null || true; \
-		fi; \
-	done
-	@# Stop and remove containers by name
-	@echo "Stopping all VAST containers..."
-	@$(DOCKER) stop vast-nginx vast-frontend vast-jupyter vast-api vast-trino vast-s3-browser 2>/dev/null || true
-	@$(DOCKER) rm vast-nginx vast-frontend vast-jupyter vast-api vast-trino vast-s3-browser 2>/dev/null || true
-	@# Also try docker compose down (in case containers were managed by compose)
-	@$(COMPOSE) --profile all down 2>/dev/null || true
-	@# Remove old images
-	@echo "Removing old images..."
-	@$(DOCKER) rmi $$($(DOCKER) images -q vast-demo-stack*) 2>/dev/null || true
-	@# Brief pause to ensure ports are released
-	@sleep 1
+	@# Use docker-compose down first - this NEVER validates ports, just stops containers
+	@echo "Stopping all services..."
+	@$(COMPOSE) --profile all down --rmi all 2>/dev/null || true
 	@# Build images from scratch
 	@echo "Building images from scratch..."
-	$(COMPOSE) --profile all build --no-cache
+	@$(COMPOSE) --profile all build --no-cache
 	@# Start containers
 	@echo ""
 	@echo "Access points:"
