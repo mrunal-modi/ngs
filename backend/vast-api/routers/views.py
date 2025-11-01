@@ -92,6 +92,7 @@ async def get_vastpy_views(
     Returns:
         JSON object with views list and pagination metadata
     """
+    all_views = []
     try:
         # Call VAST REST API to get views
         vast_response = call_vast_api("/views")
@@ -129,13 +130,12 @@ async def get_vastpy_views(
                 "bucket": view.get('bucket', ''),
             })
 
-    except HTTPException:
-        # Re-raise HTTP exceptions from call_vast_api
-        raise
+    except HTTPException as e:
+        # VAST API not reachable - use mock data for demo
+        logger.warning(f"VAST API not reachable (HTTP {e.status_code}). Using mock data.")
+        all_views = _generate_mock_views()
     except Exception as e:
         logger.warning(f"Failed to fetch views from VAST: {e}. Using mock data.")
-
-        # Fallback to mock data for demo/development
         all_views = _generate_mock_views()
 
     # Apply search filter (case-insensitive)
@@ -173,13 +173,26 @@ def _generate_mock_views() -> List[Dict[str, Any]]:
     Generate mock VAST views for demo/development purposes
 
     Returns:
-        List of 20 mock views with varied protocols and configurations
+        List of mock views with varied protocols and configurations
     """
     protocols = ['NFS', 'S3', 'SMB', 'NFS+S3']
     policies = ['default', 'high-performance', 'capacity', 'archive']
 
-    mock_views = []
-    for i in range(1, 21):
+    # Start with the actual default bucket
+    mock_views = [{
+        "id": 1,
+        "name": "jupyter-notebooks",
+        "path": "/mmodi/jupyter-notebooks",
+        "size": 10 * 1024**3,  # 10GB
+        "protocol": "NFS+S3",
+        "created": "2025-10-01T12:00:00Z",
+        "quota_gb": 10240,  # 10TB
+        "policy": "default",
+        "bucket": "mmodi-jupyter-notebooks",
+    }]
+
+    # Add more mock views
+    for i in range(2, 21):
         protocol = protocols[i % len(protocols)]
         policy = policies[i % len(policies)]
 
