@@ -86,13 +86,13 @@ clean:
 	@echo "WARNING: This will remove all containers, volumes, and images!"
 	@read -p "Continue? (y/N): " confirm; \
 	if [ "$$confirm" = "y" ] || [ "$$confirm" = "Y" ]; then \
-		$(COMPOSE) --profile all down -v --rmi all; \
+		$(COMPOSE) --profile all down -v --rmi all || true; \
 		echo "✓ Cleanup complete"; \
 	else \
 		echo "Aborted"; \
 	fi
 
-rebuild: clean config-check build
+rebuild: down config-check build
 
 # Verify configuration files exist (auto-copy from .sample if missing)
 config-check:
