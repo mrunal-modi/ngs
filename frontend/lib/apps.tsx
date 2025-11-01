@@ -83,7 +83,7 @@ export const vastApps: AppDefinition[] = [
   {
     id: 's3',
     title: 'S3 Browser',
-    description: 'Browse and download files from VAST S3',
+    description: 'Browse, upload, and download files from VAST S3',
     icon: <FolderOpen size={18} />,
     path: '/s3/browse',
     color: '#f97316',

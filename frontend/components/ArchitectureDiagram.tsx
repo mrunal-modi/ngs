@@ -9,60 +9,55 @@ const ArchitectureDiagram = () => {
 
   const mermaidCode = `
 graph TB
-    subgraph laptop["Your Laptop"]
-        frontend["Next.js Frontend<br/>localhost:3000<br/>S3 Browser"]
+    subgraph browser["Browser (Your Laptop)"]
+        user["Access: http://10.143.11.111"]
     end
 
-    subgraph server["Server (via VPN)"]
-        nfsmount["NFS Mount<br/>/mnt/mmodi/jupyter-notebooks"]
+    subgraph server["Server (10.143.11.111)"]
+        nginx["Nginx :80<br/>Reverse Proxy"]
 
-        subgraph docker["Docker Containers"]
-            api["vast-api<br/>:8000<br/>(FastAPI)"]
-            jupyter["vast-jupyter<br/>:8890<br/>(Notebooks)"]
-        end
-
-        subgraph host["Host Config<br/>backend/"]
-            config["config.yaml"]
-            secrets["secrets.yaml"]
+        subgraph containers["Docker Containers"]
+            frontend["Frontend<br/>Next.js :3000"]
+            vastapi["VAST API<br/>FastAPI :8000<br/>(credentials here)"]
+            trino["Trino<br/>SQL Engine :8080"]
+            jupyter["Jupyter<br/>Notebooks :8888"]
         end
     end
 
-    subgraph vast["VAST Storage<br/>Multiprotocol View: /mmodi/jupyter-notebooks"]
-        view["VAST View<br/>Bucket: mmodi-jupyter-notebooks"]
-        nfs["NFS Protocol<br/>(High-performance writes)"]
-        s3["S3 Protocol<br/>(Standard API access)"]
-        mgmt["Management API<br/>(VASTPY)"]
-        trino["Trino Queries<br/>(SQL)"]
+    subgraph vast["VAST Storage Cluster"]
+        rest["REST API :443<br/>(Management)"]
+        s3api["S3 API<br/>(Object Storage)"]
+        vastdb["VASTDB<br/>(Catalog/Metadata)"]
+        nfs["NFS/SMB<br/>(File Access)"]
     end
 
-    frontend -->|"HTTP API<br/>via VPN"| api
-    api -->|"S3 Download"| s3
-    api --> mgmt
-    api --> trino
+    user -->|"All requests"| nginx
+    nginx -->|"/ pages"| frontend
+    nginx -->|"/api/s3"| vastapi
+    nginx -->|"/api/vast"| vastapi
+    nginx -->|"/api/trino"| trino
+    nginx -->|"/jupyter-proxy"| jupyter
 
-    jupyter -->|"Write Notebooks<br/>(NFS)"| nfsmount
-    nfsmount -->|"NFS Mount"| nfs
+    vastapi -->|"Method 1:<br/>REST API"| rest
+    vastapi -->|"S3 operations"| s3api
+    jupyter -->|"Method 2:<br/>vastpy SDK"| rest
+    jupyter -->|"Method 3:<br/>SQL queries"| trino
+    trino --> vastdb
+    jupyter -->|"notebooks"| nfs
 
-    nfs -.->|"Same Data"| view
-    s3 -.->|"Same Data"| view
-
-    jupyter -.->|"mounts config"| config
-    jupyter -.->|"mounts secrets"| secrets
-    api -.->|"mounts config"| config
-    api -.->|"mounts secrets"| secrets
-
-    style laptop fill:#e1f5ff
-    style server fill:#fff4e1
-    style vast fill:#f0f0f0
+    style browser fill:#e3f2fd
+    style server fill:#fff3e0
+    style vast fill:#f1f8e9
+    style user fill:#2196F3,color:#fff
+    style nginx fill:#FF9800,color:#fff
     style frontend fill:#4CAF50,color:#fff
-    style api fill:#2196F3,color:#fff
-    style jupyter fill:#FF9800,color:#fff
-    style nfsmount fill:#9C27B0,color:#fff
-    style view fill:#FFC107,color:#000
-    style nfs fill:#8BC34A,color:#000
-    style s3 fill:#03A9F4,color:#fff
-    style config fill:#FFC107
-    style secrets fill:#F44336,color:#fff
+    style vastapi fill:#9C27B0,color:#fff
+    style trino fill:#00BCD4,color:#fff
+    style jupyter fill:#FF5722,color:#fff
+    style rest fill:#8BC34A,color:#000
+    style s3api fill:#03A9F4,color:#fff
+    style vastdb fill:#FFC107,color:#000
+    style nfs fill:#607D8B,color:#fff
   `;
 
   useEffect(() => {
@@ -117,20 +112,46 @@ graph TB
   }, [mermaidCode]);
 
   return (
-    <div className="w-full p-4 bg-card border border-border rounded-lg">
-      <h3 className="text-sm font-semibold mb-3">Architecture</h3>
+    <div className="w-full p-6 bg-card border border-border rounded-lg">
+      <div className="mb-4">
+        <h3 className="text-lg font-semibold mb-2">Simple Architecture</h3>
+        <p className="text-sm text-muted-foreground">
+          Browser → Server (nginx) → Containers → VAST Storage
+        </p>
+      </div>
+
       {loading ? (
-        <div className="text-center p-4">
-          <div className="animate-spin h-6 w-6 border-4 border-primary border-t-transparent rounded-full mx-auto mb-2"></div>
-          <div className="text-xs text-muted-foreground">Loading diagram...</div>
+        <div className="text-center p-8">
+          <div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full mx-auto mb-3"></div>
+          <div className="text-sm text-muted-foreground">Loading diagram...</div>
         </div>
       ) : (
         <div
           className="flex justify-center overflow-x-auto"
-          style={{ maxHeight: '400px' }}
+          style={{ maxHeight: '500px' }}
           dangerouslySetInnerHTML={{ __html: diagramSvg }}
         />
       )}
+
+      <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+        <div className="p-3 bg-blue-50 border border-blue-200 rounded">
+          <div className="font-semibold mb-1 text-blue-900">Method 1: REST API</div>
+          <div className="text-blue-700">Frontend UI → VAST API → REST</div>
+          <div className="text-blue-600 mt-1">Example: List views, snapshots</div>
+        </div>
+
+        <div className="p-3 bg-purple-50 border border-purple-200 rounded">
+          <div className="font-semibold mb-1 text-purple-900">Method 2: Python SDK</div>
+          <div className="text-purple-700">Jupyter → vastpy → REST</div>
+          <div className="text-purple-600 mt-1">Example: VASTClient() in notebooks</div>
+        </div>
+
+        <div className="p-3 bg-cyan-50 border border-cyan-200 rounded">
+          <div className="font-semibold mb-1 text-cyan-900">Method 3: Trino SQL</div>
+          <div className="text-cyan-700">Jupyter → Trino → VASTDB</div>
+          <div className="text-cyan-600 mt-1">Example: %%sql queries</div>
+        </div>
+      </div>
     </div>
   );
 };

@@ -1,26 +1,25 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ExternalLink, RefreshCw, AlertCircle } from 'lucide-react';
+import { ExternalLink, RefreshCw } from 'lucide-react';
 
 export default function JupyterPage() {
   const [jupyterUrl, setJupyterUrl] = useState<string>('');
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
   // Determine Jupyter URL based on environment
   useEffect(() => {
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
 
     if (apiUrl) {
-      // Local development - use server IP with Jupyter port
+      // Local development - use server nginx proxy
       const serverUrl = new URL(apiUrl);
-      setJupyterUrl(`${serverUrl.protocol}//${serverUrl.hostname}:8888`);
+      setJupyterUrl(`${serverUrl.protocol}//${serverUrl.hostname}/jupyter-proxy/`);
     } else {
-      // Production - Jupyter is on same host, different port
-      setJupyterUrl(`${window.location.protocol}//${window.location.hostname}:8888`);
+      // Production - use relative URL through nginx proxy
+      setJupyterUrl('/jupyter-proxy/');
     }
     setLoading(false);
   }, []);
@@ -47,15 +46,17 @@ export default function JupyterPage() {
   }
 
   return (
-    <div className="p-6 h-screen flex flex-col">
-      <div className="max-w-full space-y-4 flex-1 flex flex-col">
-        {/* Header */}
+    <div className="h-screen flex flex-col">
+      {/* Compact Header */}
+      <div className="border-b bg-background px-6 py-3">
         <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl font-bold">Jupyter Notebooks</h1>
-            <p className="text-muted-foreground mt-1">
-              Interactive Python environment with VAST SDK
-            </p>
+          <div className="flex items-center gap-4">
+            <div>
+              <h1 className="text-xl font-bold">Jupyter Notebooks</h1>
+              <p className="text-xs text-muted-foreground">
+                Interactive Python environment with VAST SDK
+              </p>
+            </div>
           </div>
           <div className="flex gap-2">
             <Button
@@ -64,7 +65,8 @@ export default function JupyterPage() {
               onClick={reloadIframe}
               title="Reload Jupyter"
             >
-              <RefreshCw className="h-4 w-4" />
+              <RefreshCw className="h-4 w-4 mr-1" />
+              Reload
             </Button>
             <Button
               variant="outline"
@@ -72,81 +74,43 @@ export default function JupyterPage() {
               onClick={openInNewTab}
               title="Open in new tab"
             >
-              <ExternalLink className="h-4 w-4" />
+              <ExternalLink className="h-4 w-4 mr-1" />
+              New Tab
             </Button>
           </div>
         </div>
+      </div>
 
-        {/* Info Card */}
-        <Card className="border-primary/20 bg-primary/5">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-sm">Getting Started</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2 text-xs">
-            <div className="flex items-start gap-2">
-              <span className="text-primary font-bold">1.</span>
-              <p>Open <code className="bg-muted px-1 py-0.5 rounded text-[10px]">VAST_Demo_Examples.ipynb</code> from the file browser</p>
-            </div>
-            <div className="flex items-start gap-2">
-              <span className="text-primary font-bold">2.</span>
-              <p>Run cells with <code className="bg-muted px-1 py-0.5 rounded text-[10px]">Shift+Enter</code> to execute Python code</p>
-            </div>
-            <div className="flex items-start gap-2">
-              <span className="text-primary font-bold">3.</span>
-              <p>Use <code className="bg-muted px-1 py-0.5 rounded text-[10px]">from vastpy import VASTClient</code> to access VAST APIs directly</p>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Jupyter Iframe or Fallback */}
-        <Card className="flex-1 overflow-hidden">
-          <CardContent className="h-full p-6">
-            <div className="h-full flex flex-col items-center justify-center space-y-6">
-              <AlertCircle className="h-16 w-16 text-yellow-500" />
-              <div className="text-center space-y-2 max-w-2xl">
-                <h3 className="text-xl font-semibold">Jupyter Requires Direct Access</h3>
-                <p className="text-muted-foreground">
-                  For security reasons, Jupyter cannot be embedded in an iframe.
-                  Please use the button below to open Jupyter in a new tab.
-                </p>
-              </div>
-
-              <div className="space-y-4 w-full max-w-md">
-                <Button
-                  onClick={openInNewTab}
-                  className="w-full"
-                  size="lg"
-                >
-                  <ExternalLink className="mr-2 h-5 w-5" />
-                  Open Jupyter in New Tab
-                </Button>
-
-                <div className="text-center">
-                  <p className="text-xs text-muted-foreground">
-                    URL: <code className="bg-muted px-2 py-1 rounded">{jupyterUrl}</code>
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-8 p-4 bg-muted/50 rounded-lg max-w-2xl">
-                <h4 className="font-semibold text-sm mb-2">Quick Start:</h4>
-                <ol className="text-xs space-y-1 list-decimal list-inside text-muted-foreground">
-                  <li>Click "Open Jupyter in New Tab" above</li>
-                  <li>Navigate to <code className="bg-muted px-1 rounded">VAST_Demo_Examples.ipynb</code></li>
-                  <li>Run cells with <kbd className="bg-background px-2 py-0.5 rounded border">Shift+Enter</kbd></li>
-                  <li>Use <code className="bg-muted px-1 rounded">from vastpy import VASTClient</code> to access VAST</li>
-                </ol>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Footer Help */}
-        <div className="text-xs text-muted-foreground text-center">
-          <p>
-            Jupyter running at: <code className="bg-muted px-1 py-0.5 rounded">{jupyterUrl}</code>
-          </p>
+      {/* Info Banner */}
+      <div className="bg-primary/5 border-b px-6 py-2">
+        <div className="flex items-center gap-6 text-xs">
+          <div className="flex items-center gap-2">
+            <span className="font-semibold text-primary">Quick Start:</span>
+          </div>
+          <div className="flex items-center gap-1">
+            <span className="text-muted-foreground">1. Open</span>
+            <code className="bg-muted px-1 py-0.5 rounded">VAST_Demo_Examples.ipynb</code>
+          </div>
+          <div className="flex items-center gap-1">
+            <span className="text-muted-foreground">2. Run cells with</span>
+            <code className="bg-muted px-1 py-0.5 rounded">Shift+Enter</code>
+          </div>
+          <div className="flex items-center gap-1">
+            <span className="text-muted-foreground">3. Use</span>
+            <code className="bg-muted px-1 py-0.5 rounded">from vastpy import VASTClient</code>
+          </div>
         </div>
+      </div>
+
+      {/* Jupyter Iframe - Full Height */}
+      <div className="flex-1 overflow-hidden">
+        <iframe
+          id="jupyter-iframe"
+          src={jupyterUrl}
+          className="w-full h-full border-0"
+          title="Jupyter Notebook"
+          allow="clipboard-read; clipboard-write"
+        />
       </div>
     </div>
   );

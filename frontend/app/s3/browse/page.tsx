@@ -1,9 +1,9 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { FileIcon, FolderIcon, Download, RefreshCw, Home } from 'lucide-react';
+import { FileIcon, FolderIcon, Download, RefreshCw, Home, Upload, X } from 'lucide-react';
 
 interface S3Object {
   key: string;
@@ -24,6 +24,10 @@ export default function S3BrowsePage() {
   const [objects, setObjects] = useState<S3Object[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<string | null>(null);
+  const [dragActive, setDragActive] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Function to load objects
   const loadObjects = async (newPrefix: string = prefix) => {
@@ -36,8 +40,9 @@ export default function S3BrowsePage() {
         prefix: newPrefix
       });
 
+      const API_URL = process.env.NEXT_PUBLIC_API_URL || '';
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/s3/objects?${params}`
+        `${API_URL}/api/s3/objects?${params}`
       );
 
       if (!response.ok) {
@@ -82,13 +87,96 @@ export default function S3BrowsePage() {
 
   // Function to download file
   const downloadFile = (key: string) => {
+    const API_URL = process.env.NEXT_PUBLIC_API_URL || '';
     const params = new URLSearchParams({
       bucket,
       key
     });
 
-    const url = `${process.env.NEXT_PUBLIC_API_URL}/api/s3/download?${params}`;
+    const url = `${API_URL}/api/s3/download?${params}`;
     window.open(url, '_blank');
+  };
+
+  // Function to handle file upload
+  const uploadFile = async (file: File) => {
+    setUploading(true);
+    setError(null);
+    setUploadProgress(`Uploading ${file.name}...`);
+
+    try {
+      const API_URL = process.env.NEXT_PUBLIC_API_URL || '';
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const key = prefix + file.name;
+      const params = new URLSearchParams({
+        bucket,
+        key
+      });
+
+      const response = await fetch(
+        `${API_URL}/api/s3/upload?${params}`,
+        {
+          method: 'POST',
+          body: formData,
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`Upload failed: ${response.statusText}`);
+      }
+
+      const result = await response.json();
+      setUploadProgress(`Uploaded ${file.name} successfully!`);
+
+      // Refresh the file list after successful upload
+      setTimeout(() => {
+        loadObjects();
+        setUploadProgress(null);
+      }, 1500);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to upload file');
+      setUploadProgress(null);
+      console.error('Error uploading file:', err);
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  // Handle file input change
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files.length > 0) {
+      const file = e.target.files[0];
+      uploadFile(file);
+    }
+  };
+
+  // Handle drag events
+  const handleDrag = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.type === "dragenter" || e.type === "dragover") {
+      setDragActive(true);
+    } else if (e.type === "dragleave") {
+      setDragActive(false);
+    }
+  };
+
+  // Handle file drop
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setDragActive(false);
+
+    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+      const file = e.dataTransfer.files[0];
+      uploadFile(file);
+    }
+  };
+
+  // Trigger file input click
+  const handleUploadClick = () => {
+    fileInputRef.current?.click();
   };
 
   // Function to format file size
@@ -195,6 +283,52 @@ export default function S3BrowsePage() {
           <p className="text-red-600">{error}</p>
         </Card>
       )}
+
+      {/* Upload Progress */}
+      {uploadProgress && (
+        <Card className="p-4 mb-4 border-green-500 bg-green-50">
+          <p className="text-green-600">{uploadProgress}</p>
+        </Card>
+      )}
+
+      {/* Upload Dropzone */}
+      <Card
+        className={`p-6 mb-4 border-2 border-dashed transition-colors ${
+          dragActive
+            ? 'border-primary bg-primary/5'
+            : 'border-muted-foreground/25 hover:border-primary/50'
+        }`}
+        onDragEnter={handleDrag}
+        onDragLeave={handleDrag}
+        onDragOver={handleDrag}
+        onDrop={handleDrop}
+      >
+        <div className="flex flex-col items-center justify-center gap-3">
+          <Upload className={`h-10 w-10 ${dragActive ? 'text-primary' : 'text-muted-foreground'}`} />
+          <div className="text-center">
+            <p className="font-medium mb-1">
+              {dragActive ? 'Drop file here' : 'Upload file to S3'}
+            </p>
+            <p className="text-sm text-muted-foreground">
+              Drag and drop a file here, or click to browse
+            </p>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleUploadClick}
+            disabled={uploading}
+          >
+            {uploading ? 'Uploading...' : 'Choose File'}
+          </Button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            onChange={handleFileChange}
+            className="hidden"
+          />
+        </div>
+      </Card>
 
       {/* Content */}
       <Card className="p-6">

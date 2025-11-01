@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { Wifi, WifiOff, HelpCircle, CheckCircle, ChevronDown, ChevronUp } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import ArchitectureDiagram from '@/components/ArchitectureDiagram';
+import ThreeMethodsDiagram from '@/components/ThreeMethodsDiagram';
 
 export default function HomePage() {
   const [health, setHealth] = useState<any>(null);
@@ -79,6 +80,11 @@ export default function HomePage() {
             </div>
           </div>
         )}
+
+        {/* Three Methods Diagram */}
+        <div>
+          <ThreeMethodsDiagram />
+        </div>
 
         {/* Architecture Diagram */}
         <div>
