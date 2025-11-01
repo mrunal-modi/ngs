@@ -64,6 +64,7 @@ export default function ClientLayout({
 
   const sidebarWidth = isSidebarOpen ? 220 : 48;
   const isJupyterPage = pathname === '/jupyter';
+  const isJupyterSubPage = pathname?.startsWith('/jupyter-');
 
   // Full-screen layout for Jupyter (no sidebar, no breadcrumbs)
   if (isJupyterPage) {
@@ -93,7 +94,7 @@ export default function ClientLayout({
         className="flex-1"
       >
         <Breadcrumbs showOnHome={false} />
-        <div className="p-6">
+        <div className={isJupyterSubPage ? "" : "p-6"}>
           {children}
         </div>
       </main>

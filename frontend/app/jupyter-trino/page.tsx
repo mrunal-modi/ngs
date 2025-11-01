@@ -29,7 +29,7 @@ export default function JupyterTrinoPage() {
   }
 
   return (
-    <div className="h-[calc(100vh-8rem)] w-full relative">
+    <div className="h-[calc(100vh-4rem)] w-full relative">
       {!isLoaded && (
         <div className="absolute inset-0 flex items-center justify-center bg-background">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
@@ -38,7 +38,7 @@ export default function JupyterTrinoPage() {
       <iframe
         id="jupyter-trino-iframe"
         src={jupyterUrl}
-        className="w-full h-full border-0 rounded-lg"
+        className="w-full h-full border-0"
         title="Jupyter Notebook - Trino SQL Examples"
         allow="clipboard-read; clipboard-write"
         onLoad={() => setIsLoaded(true)}
