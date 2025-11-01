@@ -89,23 +89,23 @@ function WorkflowStep({
     <div className="flex flex-col items-center">
       <div className="relative">
         {/* Step number indicator */}
-        <div className={`absolute -top-1 -right-1 w-5 h-5 rounded-full
+        <div className={`absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full
           ${statusClass}
-          flex items-center justify-center text-white text-xs font-medium z-10`}>
+          flex items-center justify-center text-white text-[10px] font-medium z-10`}>
           {status === 'complete' ? '✓' : step.id}
         </div>
 
         {/* Main step icon container */}
-        <div className={`w-16 h-16 rounded-lg ${step.bgColor}
+        <div className={`w-12 h-12 rounded-lg ${step.bgColor}
           ${step.borderColor} border-2 flex items-center justify-center`}>
-          <Icon className={`w-8 h-8 ${step.iconColor}`} />
+          <Icon className={`w-6 h-6 ${step.iconColor}`} />
         </div>
       </div>
 
       {/* Step title */}
-      <div className="mt-2 text-center">
-        <div className="text-sm font-semibold">{step.title}</div>
-        <div className="text-xs text-muted-foreground">{step.subtitle}</div>
+      <div className="mt-1 text-center">
+        <div className="text-xs font-semibold">{step.title}</div>
+        <div className="text-[10px] text-muted-foreground">{step.subtitle}</div>
       </div>
     </div>
   );
@@ -159,25 +159,25 @@ export default function VastPyExamplePage() {
   };
 
   return (
-    <div className="container mx-auto max-w-7xl">
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold mb-2">VAST REST API Demo</h1>
-        <p className="text-muted-foreground">
+    <div className="container mx-auto max-w-7xl h-[calc(100vh-8rem)] flex flex-col">
+      <div className="mb-3">
+        <h1 className="text-2xl font-bold mb-1">VAST REST API Demo</h1>
+        <p className="text-sm text-muted-foreground">
           Interactive demonstration of REST API automation for VAST storage management
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 flex-1 overflow-hidden">
         {/* Left Panel: Diagram + Query API */}
-        <div className="space-y-6">
+        <div className="flex flex-col gap-3 overflow-y-auto">
           {/* Part 1: Workflow Diagram */}
-          <div className="bg-card border border-border rounded-lg p-6">
-            <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-              <div className="w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm">1</div>
+          <div className="bg-card border border-border rounded-lg p-3">
+            <h2 className="text-sm font-semibold mb-2 flex items-center gap-2">
+              <div className="w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs">1</div>
               Workflow Diagram
             </h2>
 
-            <div className="space-y-4">
+            <div className="space-y-2">
               {WORKFLOW_STEPS.map((step, index) => (
                 <div key={step.id}>
                   <WorkflowStep
@@ -185,8 +185,8 @@ export default function VastPyExamplePage() {
                     status={getStepStatus(step.id)}
                   />
                   {index < WORKFLOW_STEPS.length - 1 && (
-                    <div className="flex justify-center my-2">
-                      <ArrowDown className={`h-6 w-6 ${
+                    <div className="flex justify-center my-1">
+                      <ArrowDown className={`h-4 w-4 ${
                         getStepStatus(step.id) === 'complete' || getStepStatus(step.id) === 'active'
                           ? 'text-indigo-500 animate-pulse'
                           : 'text-gray-300'
@@ -199,25 +199,25 @@ export default function VastPyExamplePage() {
           </div>
 
           {/* Part 2: Query API */}
-          <div className="bg-card border border-border rounded-lg p-6">
-            <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-              <div className="w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm">2</div>
+          <div className="bg-card border border-border rounded-lg p-3">
+            <h2 className="text-sm font-semibold mb-2 flex items-center gap-2">
+              <div className="w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs">2</div>
               Query API
             </h2>
 
-            <div className="space-y-4">
+            <div className="space-y-2">
               {/* API Endpoint Display */}
               <div>
-                <label className="text-sm font-medium mb-2 block">API Endpoint</label>
-                <div className="bg-muted p-3 rounded-md font-mono text-sm">
+                <label className="text-xs font-medium mb-1 block">API Endpoint</label>
+                <div className="bg-muted p-2 rounded-md font-mono text-xs">
                   GET /api/vast/views
                 </div>
               </div>
 
               {/* Parameters */}
               <div>
-                <label className="text-sm font-medium mb-2 block">Parameters</label>
-                <div className="bg-muted p-3 rounded-md font-mono text-sm space-y-1">
+                <label className="text-xs font-medium mb-1 block">Parameters</label>
+                <div className="bg-muted p-2 rounded-md font-mono text-xs space-y-0.5">
                   <div>page: 1</div>
                   <div>page_size: 5</div>
                 </div>
@@ -227,16 +227,16 @@ export default function VastPyExamplePage() {
               <button
                 onClick={executeQuery}
                 disabled={loading}
-                className="w-full px-4 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 font-medium transition-colors"
+                className="w-full px-3 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 text-sm font-medium transition-colors"
               >
                 {loading ? (
                   <>
-                    <Loader2 className="h-5 w-5 animate-spin" />
+                    <Loader2 className="h-4 w-4 animate-spin" />
                     Executing...
                   </>
                 ) : (
                   <>
-                    <Play className="h-5 w-5" />
+                    <Play className="h-4 w-4" />
                     Execute Query
                   </>
                 )}
@@ -246,15 +246,15 @@ export default function VastPyExamplePage() {
         </div>
 
         {/* Right Panel: Output + Render */}
-        <div className="space-y-6">
+        <div className="flex flex-col gap-3 overflow-y-auto">
           {/* Part 3: API Response Output */}
-          <div className="bg-card border border-border rounded-lg p-6">
-            <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-              <div className="w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm">3</div>
+          <div className="bg-card border border-border rounded-lg p-3 flex-1 flex flex-col min-h-0">
+            <h2 className="text-sm font-semibold mb-2 flex items-center gap-2">
+              <div className="w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs">3</div>
               API Response
             </h2>
 
-            <div className="bg-slate-950 text-slate-50 p-4 rounded-md overflow-auto max-h-96 font-mono text-xs">
+            <div className="bg-slate-950 text-slate-50 p-3 rounded-md overflow-auto flex-1 font-mono text-[10px]">
               {error ? (
                 <div className="text-red-400">
                   Error: {error}
@@ -270,63 +270,65 @@ export default function VastPyExamplePage() {
           </div>
 
           {/* Part 4: Rendered Output */}
-          <div className="bg-card border border-border rounded-lg p-6">
-            <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-              <div className="w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm">4</div>
+          <div className="bg-card border border-border rounded-lg p-3 flex-1 flex flex-col min-h-0">
+            <h2 className="text-sm font-semibold mb-2 flex items-center gap-2">
+              <div className="w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs">4</div>
               Rendered Output
             </h2>
 
-            {error ? (
-              <div className="bg-destructive/10 border border-destructive text-destructive px-4 py-3 rounded-md">
-                <p className="font-semibold">Error</p>
-                <p className="text-sm">{error}</p>
-              </div>
-            ) : apiResponse ? (
-              <div className="space-y-3">
-                {/* Success Summary */}
-                <div className="flex items-center gap-2 text-green-600 dark:text-green-400">
-                  <CheckCircle2 className="h-5 w-5" />
-                  <span className="font-medium">Query executed successfully</span>
+            <div className="overflow-auto flex-1">
+              {error ? (
+                <div className="bg-destructive/10 border border-destructive text-destructive px-3 py-2 rounded-md">
+                  <p className="text-xs font-semibold">Error</p>
+                  <p className="text-xs">{error}</p>
                 </div>
-
-                {/* Data Summary */}
-                <div className="grid grid-cols-2 gap-4 p-4 bg-muted rounded-lg">
-                  <div>
-                    <div className="text-sm text-muted-foreground">Total Views</div>
-                    <div className="text-2xl font-bold">{apiResponse.pagination?.total || 0}</div>
+              ) : apiResponse ? (
+                <div className="space-y-2">
+                  {/* Success Summary */}
+                  <div className="flex items-center gap-2 text-green-600 dark:text-green-400">
+                    <CheckCircle2 className="h-4 w-4" />
+                    <span className="text-xs font-medium">Query executed successfully</span>
                   </div>
-                  <div>
-                    <div className="text-sm text-muted-foreground">Returned</div>
-                    <div className="text-2xl font-bold">{apiResponse.views?.length || 0}</div>
-                  </div>
-                </div>
 
-                {/* Sample Data */}
-                {apiResponse.views && apiResponse.views.length > 0 && (
-                  <div>
-                    <h3 className="text-sm font-semibold mb-2">Sample Views:</h3>
-                    <div className="space-y-2">
-                      {apiResponse.views.slice(0, 3).map((view: any, index: number) => (
-                        <div key={index} className="p-3 bg-muted rounded-md">
-                          <div className="font-medium">{view.name}</div>
-                          <div className="text-sm text-muted-foreground mt-1">
-                            Protocol: <span className="font-mono">{view.protocol}</span>
-                          </div>
-                          <div className="text-sm text-muted-foreground">
-                            Path: <span className="font-mono text-xs">{view.path}</span>
-                          </div>
-                        </div>
-                      ))}
+                  {/* Data Summary */}
+                  <div className="grid grid-cols-2 gap-2 p-2 bg-muted rounded-lg">
+                    <div>
+                      <div className="text-[10px] text-muted-foreground">Total Views</div>
+                      <div className="text-xl font-bold">{apiResponse.pagination?.total || 0}</div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] text-muted-foreground">Returned</div>
+                      <div className="text-xl font-bold">{apiResponse.views?.length || 0}</div>
                     </div>
                   </div>
-                )}
-              </div>
-            ) : (
-              <div className="text-center py-8 text-muted-foreground">
-                <Code className="h-12 w-12 mx-auto mb-2 opacity-50" />
-                <p>Execute a query to see rendered results</p>
-              </div>
-            )}
+
+                  {/* Sample Data */}
+                  {apiResponse.views && apiResponse.views.length > 0 && (
+                    <div>
+                      <h3 className="text-xs font-semibold mb-1">Sample Views:</h3>
+                      <div className="space-y-1.5">
+                        {apiResponse.views.slice(0, 3).map((view: any, index: number) => (
+                          <div key={index} className="p-2 bg-muted rounded-md">
+                            <div className="text-xs font-medium">{view.name}</div>
+                            <div className="text-[10px] text-muted-foreground mt-0.5">
+                              Protocol: <span className="font-mono">{view.protocol}</span>
+                            </div>
+                            <div className="text-[10px] text-muted-foreground">
+                              Path: <span className="font-mono">{view.path}</span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="text-center py-6 text-muted-foreground">
+                  <Code className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                  <p className="text-xs">Execute a query to see rendered results</p>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </div>
