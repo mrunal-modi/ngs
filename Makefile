@@ -1,23 +1,43 @@
 .PHONY: help start start-backend start-jupyter start-all stop restart logs build clean cleanup status shell shell-api shell-jupyter exec config-check check-nfs-mount auto-mount-nfs run rebuild mount-nfs umount-nfs fix-nfs-permissions check-jupyter diagnose
 
-# Load environment variables from .env file
-ifneq (,$(wildcard ./.env))
-	include .env
-	export
-endif
-
-# Set defaults if not in .env (updated for new naming)
+# Default configuration (all settings baked into Makefile)
 NGINX_CONTAINER_NAME ?= vast-nginx
 VAST_API_CONTAINER_NAME ?= vast-api
 TRINO_CONTAINER_NAME ?= vast-trino
 JUPYTER_CONTAINER_NAME ?= vast-jupyter
+FILEBROWSER_CONTAINER_NAME ?= vast-filebrowser
 FRONTEND_CONTAINER_NAME ?= vast-frontend
 NETWORK_NAME ?= vast-network
 API_GATEWAY_PORT ?= 80
 VAST_API_PORT ?= 8000
 TRINO_PORT ?= 8080
 JUPYTER_PORT ?= 8888
+FILEBROWSER_PORT ?= 8081
 FRONTEND_PORT ?= 3000
+JUPYTER_UID ?= 1000
+JUPYTER_GID ?= 100
+
+# Read JUPYTER_WORKSPACE_PATH from config.yaml (if available)
+# Falls back to ./jupyter-notebooks if config.yaml doesn't exist yet
+JUPYTER_WORKSPACE_PATH ?= $(shell ./scripts/get-config-value.sh jupyter.workspace_path ./jupyter-notebooks 2>/dev/null || echo ./jupyter-notebooks)
+
+# Export all variables for docker-compose
+export NGINX_CONTAINER_NAME
+export VAST_API_CONTAINER_NAME
+export TRINO_CONTAINER_NAME
+export JUPYTER_CONTAINER_NAME
+export FILEBROWSER_CONTAINER_NAME
+export FRONTEND_CONTAINER_NAME
+export NETWORK_NAME
+export API_GATEWAY_PORT
+export VAST_API_PORT
+export TRINO_PORT
+export JUPYTER_PORT
+export FILEBROWSER_PORT
+export FRONTEND_PORT
+export JUPYTER_WORKSPACE_PATH
+export JUPYTER_UID
+export JUPYTER_GID
 
 # Legacy support (for backwards compatibility)
 CONTAINER_NAME ?= $(VAST_API_CONTAINER_NAME)
@@ -25,18 +45,23 @@ API_PORT ?= $(VAST_API_PORT)
 
 # Default target
 help:
-	@echo "Available commands:"
+	@echo "VAST Demo Stack - Available Commands"
 	@echo ""
 	@echo "  QUICK START:"
-	@echo "  make run              - Rebuild and start all services (recommended after git pull)"
+	@echo "  make run              - Build and start all services (recommended)"
 	@echo "  make rebuild          - Full rebuild with cache clear"
 	@echo ""
+	@echo "  CONFIGURATION:"
+	@echo "  - Edit config.yaml with VAST endpoints and settings"
+	@echo "  - Edit secrets.yaml with credentials and keys"
+	@echo "  - All defaults are baked into Makefile (no .env needed)"
+	@echo ""
 	@echo "  SERVER DEPLOYMENT (run on server with VAST access):"
-	@echo "  make start-backend    - Start ONLY backend services (API + Jupyter)"
+	@echo "  make start-backend    - Start ONLY backend services"
 	@echo "  make start-jupyter    - Start ONLY Jupyter notebook"
 	@echo "  make start-all        - Start all services"
 	@echo ""
-	@echo "  GENERAL:"
+	@echo "  MANAGEMENT:"
 	@echo "  make stop             - Stop all services"
 	@echo "  make restart          - Restart all services"
 	@echo "  make logs             - View service logs"
@@ -48,48 +73,39 @@ help:
 	@echo "  NFS MANAGEMENT:"
 	@echo "  make mount-nfs           - Mount VAST NFS for Jupyter notebooks"
 	@echo "  make umount-nfs          - Unmount VAST NFS"
-	@echo "  make fix-nfs-permissions - Fix NFS ownership to match Jupyter container user"
-	@echo "  make check-jupyter       - Comprehensive Jupyter setup diagnostics"
+	@echo "  make fix-nfs-permissions - Fix NFS ownership to match Jupyter user"
+	@echo "  make check-jupyter       - Comprehensive Jupyter diagnostics"
 	@echo "  make diagnose            - Alias for check-jupyter"
-	@echo "  (Note: Example notebooks are auto-copied by Jupyter container on startup)"
 	@echo ""
 	@echo "  DEBUGGING:"
 	@echo "  make shell-api        - Open shell in API container"
 	@echo "  make shell-jupyter    - Open shell in Jupyter container"
 	@echo "  make exec CMD=...     - Execute command in API container"
-	@echo "  make config-check     - Verify configuration"
+	@echo "  make config-check     - Verify configuration files"
 	@echo ""
-	@echo "  NOTE: Frontend is included in 'make run' and accessible via nginx gateway"
+	@echo "  ACCESS:"
+	@echo "  Frontend:   http://localhost  (via nginx gateway)"
+	@echo "  Jupyter:    http://localhost:8888"
+	@echo "  FileBrowser: http://localhost/filebrowser"
 
 # Verify configuration files exist (auto-copy from .sample if missing)
 config-check:
-	@if [ ! -f .env ]; then \
-		if [ -f sample.env ]; then \
-			echo "⚠️  .env not found, copying from sample.env..."; \
-			cp sample.env .env; \
-			echo "⚠️  IMPORTANT: Edit .env with your configuration before continuing!"; \
-			echo "   Press Ctrl+C to cancel, or Enter to continue with sample values..."; \
-			read dummy; \
-		else \
-			echo "ERROR: .env and sample.env not found!"; \
-			exit 1; \
-		fi; \
-	fi
-	@if [ ! -f backend/config.yaml ]; then \
+	@echo "=== Configuration Check ==="
+	@if [ ! -f config.yaml ] && [ ! -f backend/config.yaml ]; then \
 		if [ -f backend/config.sample.yaml ]; then \
-			echo "⚠️  backend/config.yaml not found, copying from backend/config.sample.yaml..."; \
-			cp backend/config.sample.yaml backend/config.yaml; \
-			echo "⚠️  IMPORTANT: Edit backend/config.yaml with your VAST environment!"; \
+			echo "⚠️  config.yaml not found, copying from backend/config.sample.yaml..."; \
+			cp backend/config.sample.yaml config.yaml; \
+			echo "⚠️  IMPORTANT: Edit config.yaml with your VAST environment!"; \
 		else \
 			echo "ERROR: backend/config.sample.yaml not found!"; \
 			exit 1; \
 		fi; \
 	fi
-	@if [ ! -f backend/secrets.yaml ]; then \
+	@if [ ! -f secrets.yaml ] && [ ! -f backend/secrets.yaml ]; then \
 		if [ -f backend/secrets.sample.yaml ]; then \
-			echo "⚠️  backend/secrets.yaml not found, copying from backend/secrets.sample.yaml..."; \
-			cp backend/secrets.sample.yaml backend/secrets.yaml; \
-			echo "⚠️  IMPORTANT: Edit backend/secrets.yaml with your credentials!"; \
+			echo "⚠️  secrets.yaml not found, copying from backend/secrets.sample.yaml..."; \
+			cp backend/secrets.sample.yaml secrets.yaml; \
+			echo "⚠️  IMPORTANT: Edit secrets.yaml with your credentials!"; \
 		else \
 			echo "ERROR: backend/secrets.sample.yaml not found!"; \
 			exit 1; \
@@ -97,11 +113,13 @@ config-check:
 	fi
 	@echo "✓ Configuration files ready"
 	@echo "  Nginx Gateway: $(NGINX_CONTAINER_NAME) (port $(API_GATEWAY_PORT))"
-	@echo "  VAST_API Service: $(VAST_API_CONTAINER_NAME) (port $(VAST_API_PORT))"
-	@echo "  Trino Service: $(TRINO_CONTAINER_NAME) (port $(TRINO_PORT))"
-	@echo "  Jupyter Service: $(JUPYTER_CONTAINER_NAME) (port $(JUPYTER_PORT))"
-	@echo "  Frontend Service: $(FRONTEND_CONTAINER_NAME) (port $(FRONTEND_PORT))"
+	@echo "  VAST API: $(VAST_API_CONTAINER_NAME) (port $(VAST_API_PORT))"
+	@echo "  Trino: $(TRINO_CONTAINER_NAME) (port $(TRINO_PORT))"
+	@echo "  Jupyter: $(JUPYTER_CONTAINER_NAME) (port $(JUPYTER_PORT))"
+	@echo "  FileBrowser: $(FILEBROWSER_CONTAINER_NAME) (port $(FILEBROWSER_PORT))"
+	@echo "  Frontend: $(FRONTEND_CONTAINER_NAME) (port $(FRONTEND_PORT))"
 	@echo "  Network: $(NETWORK_NAME)"
+	@echo "  Workspace: $(JUPYTER_WORKSPACE_PATH)"
 
 # Check NFS mount if configured (separate target for reuse)
 check-nfs-mount:
@@ -123,7 +141,7 @@ check-nfs-mount:
 	else \
 		echo ""; \
 		echo "ℹ️  NFS mount not configured (using local ./jupyter-notebooks)"; \
-		echo "   To enable VAST NFS storage, set JUPYTER_WORKSPACE_PATH in backend/.env"; \
+		echo "   To enable VAST NFS storage, set jupyter.workspace_path in config.yaml"; \
 	fi
 
 # Auto-mount NFS if needed (called by run target)

@@ -331,6 +331,7 @@ async def upload_file_to_s3(
 async def list_s3_buckets():
     """
     List all S3 buckets in VAST storage
+    Returns default multiprotocol bucket from config
     """
     try:
         import boto3
@@ -341,7 +342,8 @@ async def list_s3_buckets():
             return {
                 "error": "S3 not configured",
                 "message": "Set VAST_S3_ENDPOINT, VAST_S3_ACCESS_KEY, and VAST_S3_SECRET_KEY environment variables",
-                "buckets": []
+                "buckets": [],
+                "default_bucket": None
             }
 
         # Initialize S3 client
@@ -355,12 +357,21 @@ async def list_s3_buckets():
 
         # List buckets
         response = s3_client.list_buckets()
-        buckets = [{"name": bucket['Name'], "created": bucket['CreationDate'].isoformat()}
-                   for bucket in response.get('Buckets', [])]
+        bucket_list = [{"name": bucket['Name'], "path": bucket['Name']}
+                       for bucket in response.get('Buckets', [])]
+
+        # Get default bucket from config (for multiprotocol demo)
+        # This should match the Jupyter workspace S3 bucket
+        default_bucket = config._config.get("s3", {}).get("default_bucket")
+
+        # If no default in config, use first bucket or environment variable
+        if not default_bucket and bucket_list:
+            default_bucket = bucket_list[0]['name']
 
         return {
-            "total": len(buckets),
-            "buckets": buckets
+            "total": len(bucket_list),
+            "buckets": bucket_list,
+            "default_bucket": default_bucket
         }
 
     except ImportError:

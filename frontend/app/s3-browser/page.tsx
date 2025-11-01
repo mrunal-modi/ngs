@@ -1,9 +1,16 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import {
-  Monitor, Server, FolderOpen, Database, ArrowDown, ExternalLink
+  Monitor, Server, FolderOpen, Database, ArrowDown
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 // Step data interface
 interface StepData {
@@ -14,6 +21,12 @@ interface StepData {
   bgColor: string;
   borderColor: string;
   iconColor: string;
+}
+
+// S3 Bucket interface
+interface S3Bucket {
+  name: string;
+  path: string;
 }
 
 // Define the 4 steps in the S3 Browser workflow
@@ -84,9 +97,42 @@ function WorkflowStep({ step }: { step: StepData }) {
 }
 
 export default function S3BrowserPage() {
-  const handleOpenFileBrowser = () => {
-    window.open('/filebrowser', '_blank');
-  };
+  const [buckets, setBuckets] = useState<S3Bucket[]>([]);
+  const [selectedBucket, setSelectedBucket] = useState<string>('');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // Fetch S3 buckets from VAST REST API
+  useEffect(() => {
+    const fetchBuckets = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+
+        const response = await fetch('/api/s3/buckets');
+
+        if (!response.ok) {
+          throw new Error(`Failed to fetch buckets: ${response.statusText}`);
+        }
+
+        const data = await response.json();
+        setBuckets(data.buckets || []);
+
+        // Set default bucket from config (multiprotocol view)
+        const defaultBucket = data.default_bucket || (data.buckets?.[0]?.name);
+        if (defaultBucket) {
+          setSelectedBucket(defaultBucket);
+        }
+      } catch (err) {
+        console.error('Error fetching S3 buckets:', err);
+        setError(err instanceof Error ? err.message : 'Failed to load buckets');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchBuckets();
+  }, []);
 
   return (
     <div className="container mx-auto max-w-7xl h-[calc(100vh-12rem)] flex flex-col">
@@ -118,40 +164,54 @@ export default function S3BrowserPage() {
           </div>
         </div>
 
-        {/* Right Panel: FileBrowser Info */}
-        <div className="flex flex-col gap-2 overflow-y-auto">
-          <div className="bg-card border border-border rounded-lg p-4 flex-1 flex flex-col items-center justify-center min-h-0">
-            <FolderOpen className="h-16 w-16 text-amber-600 dark:text-amber-400 mb-4" />
-            <h2 className="text-base font-semibold mb-2">S3 File Browser</h2>
-            <p className="text-xs text-muted-foreground text-center mb-4 max-w-md">
-              Browse files via S3 API. Same data that Jupyter writes via NFS - demonstrating
-              VAST's multiprotocol access. Write once (NFS), read anywhere (S3)!
-            </p>
-            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded p-3 mb-4 max-w-md">
-              <div className="text-xs font-semibold text-blue-900 dark:text-blue-100 mb-1">
-                Multiprotocol Demo
-              </div>
-              <div className="text-[11px] text-blue-700 dark:text-blue-300">
-                <div className="flex items-center gap-1 mb-0.5">
-                  <span className="text-green-600 dark:text-green-400">✓ NFS Write</span>
-                  <span>→ Jupyter notebooks create files</span>
-                </div>
-                <div className="flex items-center gap-1">
-                  <span className="text-blue-600 dark:text-blue-400">✓ S3 Read</span>
-                  <span>→ FileBrowser accesses same files</span>
-                </div>
-              </div>
+        {/* Right Panel: Embedded FileBrowser */}
+        <div className="flex flex-col gap-2 overflow-hidden">
+          {/* S3 Bucket Selector */}
+          <div className="bg-card border border-border rounded-lg p-2">
+            <div className="flex items-center gap-2">
+              <label className="text-xs font-semibold whitespace-nowrap">S3 Bucket:</label>
+              <Select
+                value={selectedBucket}
+                onValueChange={setSelectedBucket}
+                disabled={loading || buckets.length === 0}
+              >
+                <SelectTrigger className="h-7 text-xs">
+                  <SelectValue placeholder={loading ? "Loading..." : "Select bucket"} />
+                </SelectTrigger>
+                <SelectContent>
+                  {buckets.map((bucket) => (
+                    <SelectItem key={bucket.name} value={bucket.name} className="text-xs">
+                      {bucket.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
-            <Button
-              onClick={handleOpenFileBrowser}
-              className="gap-2"
-            >
-              <ExternalLink className="h-4 w-4" />
-              Open File Browser
-            </Button>
-            <div className="mt-2 text-[10px] text-muted-foreground">
-              Default credentials: admin / admin
-            </div>
+            {error && (
+              <div className="mt-1 text-[10px] text-red-600 dark:text-red-400">
+                {error}
+              </div>
+            )}
+          </div>
+
+          {/* FileBrowser Iframe */}
+          <div className="bg-card border border-border rounded-lg flex-1 overflow-hidden">
+            {selectedBucket ? (
+              <iframe
+                src="/filebrowser"
+                className="w-full h-full border-0"
+                title="S3 File Browser"
+              />
+            ) : (
+              <div className="w-full h-full flex items-center justify-center">
+                <div className="text-center text-muted-foreground">
+                  <FolderOpen className="h-12 w-12 mx-auto mb-2 opacity-50" />
+                  <p className="text-xs">
+                    {loading ? 'Loading buckets...' : 'Select an S3 bucket to browse'}
+                  </p>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>

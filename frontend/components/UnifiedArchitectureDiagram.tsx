@@ -140,7 +140,7 @@ const UnifiedArchitectureDiagram = () => {
           {/* Jupyter Container - VASTPy */}
           <div className="flex flex-col items-center">
             <Link
-              href="/jupyter-vastpy"
+              href="/jupyter-trino"
               onMouseEnter={() => setHoveredPath('vastpy')}
               onMouseLeave={() => setHoveredPath(null)}
               className="cursor-pointer flex flex-col items-center"
@@ -153,28 +153,7 @@ const UnifiedArchitectureDiagram = () => {
                 isHighlighted={hoveredPath === 'vastpy' || hoveredPath === 'trino'}
               />
               <div className="mt-1 text-center w-40">
-                <span className="text-[9px] text-purple-600 dark:text-purple-400 hover:underline">Click to explore →</span>
-              </div>
-            </Link>
-          </div>
-
-          {/* S3 Browser Container */}
-          <div className="flex flex-col items-center">
-            <Link
-              href="/s3-browser"
-              onMouseEnter={() => setHoveredPath('s3')}
-              onMouseLeave={() => setHoveredPath(null)}
-              className="cursor-pointer flex flex-col items-center"
-            >
-              <ContainerBox
-                name="S3 Browser"
-                port="Port 3000"
-                icon={FolderOpen}
-                color="amber"
-                isHighlighted={hoveredPath === 's3'}
-              />
-              <div className="mt-1 text-center w-40">
-                <span className="text-[9px] text-amber-600 dark:text-amber-400 hover:underline">Click to explore →</span>
+                <span className="text-[9px] text-purple-600 dark:text-purple-400 hover:underline">Trino SQL queries →</span>
               </div>
             </Link>
           </div>
@@ -196,6 +175,27 @@ const UnifiedArchitectureDiagram = () => {
               />
               <div className="mt-1 text-center w-40">
                 <span className="text-[9px] text-cyan-600 dark:text-cyan-400 hover:underline">Click to explore →</span>
+              </div>
+            </Link>
+          </div>
+
+          {/* S3 Browser Container (FileBrowser) */}
+          <div className="flex flex-col items-center">
+            <Link
+              href="/s3-browser"
+              onMouseEnter={() => setHoveredPath('s3')}
+              onMouseLeave={() => setHoveredPath(null)}
+              className="cursor-pointer flex flex-col items-center"
+            >
+              <ContainerBox
+                name="FileBrowser"
+                port="Port 8081"
+                icon={FolderOpen}
+                color="amber"
+                isHighlighted={hoveredPath === 's3'}
+              />
+              <div className="mt-1 text-center w-40">
+                <span className="text-[9px] text-amber-600 dark:text-amber-400 hover:underline">Click to explore →</span>
               </div>
             </Link>
           </div>
@@ -224,32 +224,23 @@ const UnifiedArchitectureDiagram = () => {
             </div>
           </div>
 
-          {/* Arrow from S3 Browser - S3 Read */}
+          {/* Arrow from Trino to VAST */}
           <div className={`absolute left-[62.5%] top-0 transition-all duration-200 ${
+            hoveredPath === 'trino' ? 'text-cyan-600 dark:text-cyan-400' : 'text-gray-400'
+          }`}>
+            <div className="flex flex-col items-center">
+              <div className="text-[10px] font-semibold">SQL (VASTDB)</div>
+              <div className="text-2xl">↓</div>
+            </div>
+          </div>
+
+          {/* Arrow from FileBrowser - S3 Read */}
+          <div className={`absolute right-[12.5%] top-0 transition-all duration-200 ${
             hoveredPath === 's3' ? 'text-amber-600 dark:text-amber-400' : 'text-gray-400'
           }`}>
             <div className="flex flex-col items-center">
               <div className="text-[10px] font-semibold">S3 API</div>
               <div className="text-[9px] text-blue-600 dark:text-blue-400 font-bold">S3 Read</div>
-              <div className="text-2xl">↓</div>
-            </div>
-          </div>
-
-          {/* Arrow from Jupyter to Trino */}
-          <div className={`absolute left-[45%] top-6 transition-all duration-200 ${
-            hoveredPath === 'trino' ? 'text-purple-600 dark:text-purple-400' : 'text-gray-400'
-          }`}>
-            <div className="flex flex-col items-center">
-              <div className="text-[10px] font-semibold">SQL →</div>
-            </div>
-          </div>
-
-          {/* Arrow from Trino to VAST */}
-          <div className={`absolute right-[12.5%] top-0 transition-all duration-200 ${
-            hoveredPath === 'trino' ? 'text-cyan-600 dark:text-cyan-400' : 'text-gray-400'
-          }`}>
-            <div className="flex flex-col items-center">
-              <div className="text-[10px] font-semibold">SQL (VASTDB)</div>
               <div className="text-2xl">↙</div>
             </div>
           </div>
