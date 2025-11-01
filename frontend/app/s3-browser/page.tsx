@@ -4,13 +4,6 @@ import { useState, useEffect } from 'react';
 import {
   Monitor, Server, FolderOpen, Database, ArrowDown
 } from 'lucide-react';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 
 // Step data interface
 interface StepData {
@@ -170,22 +163,24 @@ export default function S3BrowserPage() {
           <div className="bg-card border border-border rounded-lg p-2">
             <div className="flex items-center gap-2">
               <label className="text-xs font-semibold whitespace-nowrap">S3 Bucket:</label>
-              <Select
+              <select
                 value={selectedBucket}
-                onValueChange={setSelectedBucket}
+                onChange={(e) => setSelectedBucket(e.target.value)}
                 disabled={loading || buckets.length === 0}
+                className="flex-1 h-7 text-xs px-2 border border-border rounded bg-background text-foreground disabled:opacity-50"
               >
-                <SelectTrigger className="h-7 text-xs">
-                  <SelectValue placeholder={loading ? "Loading..." : "Select bucket"} />
-                </SelectTrigger>
-                <SelectContent>
-                  {buckets.map((bucket) => (
-                    <SelectItem key={bucket.name} value={bucket.name} className="text-xs">
+                {loading ? (
+                  <option>Loading...</option>
+                ) : buckets.length === 0 ? (
+                  <option>No buckets available</option>
+                ) : (
+                  buckets.map((bucket) => (
+                    <option key={bucket.name} value={bucket.name}>
                       {bucket.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                    </option>
+                  ))
+                )}
+              </select>
             </div>
             {error && (
               <div className="mt-1 text-[10px] text-red-600 dark:text-red-400">
