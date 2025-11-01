@@ -94,6 +94,8 @@ function WorkflowStep({ step }: { step: StepData }) {
 
 export default function S3BrowserPage() {
   const [views, setViews] = useState<VastView[]>([]);
+  const [filteredViews, setFilteredViews] = useState<VastView[]>([]);
+  const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedBucket, setSelectedBucket] = useState<string>('');
   const [defaultBucket, setDefaultBucket] = useState<string>('');
   const [selectedViewPath, setSelectedViewPath] = useState<string>('');
@@ -107,16 +109,21 @@ export default function S3BrowserPage() {
         setLoading(true);
         setError(null);
 
-        // Fetch S3-enabled views (views with S3 or S3+NFS protocol)
-        const response = await fetch('/api/vast/views?protocol=S3&page_size=100');
+        // Fetch ALL views (we'll filter for S3-enabled ones client-side)
+        const response = await fetch('/api/vast/views?page_size=1000');
 
         if (!response.ok) {
           throw new Error(`Failed to fetch views: ${response.statusText}`);
         }
 
         const data = await response.json();
-        const s3Views = data.views || [];
+        // Filter for views that have S3 in their protocol (S3, S3+NFS, NFS+S3, etc.)
+        const allViews = data.views || [];
+        const s3Views = allViews.filter((v: VastView) =>
+          v.protocol && v.protocol.toUpperCase().includes('S3') && v.bucket
+        );
         setViews(s3Views);
+        setFilteredViews(s3Views);
 
         // Fetch default bucket from config
         const configResponse = await fetch('/api/s3/config');
@@ -146,6 +153,21 @@ export default function S3BrowserPage() {
 
     fetchViews();
   }, []);
+
+  // Filter views based on search query
+  useEffect(() => {
+    if (!searchQuery.trim()) {
+      setFilteredViews(views);
+    } else {
+      const query = searchQuery.toLowerCase();
+      const filtered = views.filter(v =>
+        v.bucket.toLowerCase().includes(query) ||
+        v.path.toLowerCase().includes(query) ||
+        v.name.toLowerCase().includes(query)
+      );
+      setFilteredViews(filtered);
+    }
+  }, [searchQuery, views]);
 
   // Update view path when bucket changes
   const handleBucketChange = (bucketName: string) => {
@@ -190,26 +212,39 @@ export default function S3BrowserPage() {
         <div className="flex flex-col gap-2 overflow-hidden">
           {/* S3 Bucket Selector */}
           <div className="bg-card border border-border rounded-lg p-2">
-            <div className="flex items-center gap-2">
-              <label className="text-xs font-semibold whitespace-nowrap">S3 Bucket:</label>
-              <select
-                value={selectedBucket}
-                onChange={(e) => handleBucketChange(e.target.value)}
-                disabled={loading || views.length === 0}
-                className="flex-1 h-7 text-xs px-2 border border-border rounded bg-background text-foreground disabled:opacity-50"
-              >
-                {loading ? (
-                  <option>Loading S3 views...</option>
-                ) : views.length === 0 ? (
-                  <option>No S3-enabled views found</option>
-                ) : (
-                  views.map((view) => (
-                    <option key={view.id} value={view.bucket}>
-                      {view.bucket} ({view.path})
-                    </option>
-                  ))
-                )}
-              </select>
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center gap-2">
+                <label className="text-xs font-semibold whitespace-nowrap">Search:</label>
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Filter by bucket, path, or name..."
+                  disabled={loading}
+                  className="flex-1 h-7 text-xs px-2 border border-border rounded bg-background text-foreground disabled:opacity-50"
+                />
+              </div>
+              <div className="flex items-center gap-2">
+                <label className="text-xs font-semibold whitespace-nowrap">S3 Bucket:</label>
+                <select
+                  value={selectedBucket}
+                  onChange={(e) => handleBucketChange(e.target.value)}
+                  disabled={loading || filteredViews.length === 0}
+                  className="flex-1 h-7 text-xs px-2 border border-border rounded bg-background text-foreground disabled:opacity-50"
+                >
+                  {loading ? (
+                    <option>Loading S3 views...</option>
+                  ) : filteredViews.length === 0 ? (
+                    <option>No matching S3 views found</option>
+                  ) : (
+                    filteredViews.map((view) => (
+                      <option key={view.id} value={view.bucket}>
+                        {view.bucket} ({view.path})
+                      </option>
+                    ))
+                  )}
+                </select>
+              </div>
             </div>
             {error && (
               <div className="mt-1 text-[10px] text-red-600 dark:text-red-400">
