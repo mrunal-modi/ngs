@@ -38,7 +38,9 @@ services:
 
   # Trino Query Engine (Distributed SQL for VAST data)
   trino:
-    image: vastdataorg/trino-vast:429
+    build:
+      context: ./backend/trino
+      dockerfile: Dockerfile
     container_name: ${TRINO_CONTAINER_NAME:-vast-trino}
     restart: unless-stopped
     ports:
