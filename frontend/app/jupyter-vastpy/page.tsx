@@ -5,6 +5,7 @@ import { useState, useEffect } from 'react';
 export default function JupyterVastPyPage() {
   const [jupyterUrl, setJupyterUrl] = useState<string>('');
   const [loading, setLoading] = useState(true);
+  const [iframeLoading, setIframeLoading] = useState(true);
 
   // Determine Jupyter URL based on environment and point to vastpy-examples folder
   useEffect(() => {
@@ -30,14 +31,20 @@ export default function JupyterVastPyPage() {
   }
 
   return (
-    <div className="h-[calc(100vh-8rem)] w-full">
+    <div className="h-[calc(100vh-8rem)] w-full relative">
+      {iframeLoading && (
+        <div className="absolute inset-0 flex flex-col items-center justify-center bg-background z-10">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mb-4"></div>
+          <p className="text-sm text-muted-foreground">Loading Jupyter Notebook...</p>
+        </div>
+      )}
       <iframe
         id="jupyter-vastpy-iframe"
         src={jupyterUrl}
         className="w-full h-full border-0 rounded-lg"
         title="Jupyter Notebook - VASTPy Examples"
         allow="clipboard-read; clipboard-write"
-        sandbox="allow-same-origin allow-scripts allow-forms allow-downloads allow-modals allow-popups"
+        onLoad={() => setIframeLoading(false)}
       />
     </div>
   );
