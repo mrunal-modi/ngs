@@ -30,13 +30,14 @@ export default function JupyterPage() {
   }
 
   return (
-    <div className="w-full" style={{ height: 'calc(100vh - 48px - 48px)' }}>
+    <div className="fixed inset-0 w-full h-full">
       <iframe
         id="jupyter-iframe"
         src={jupyterUrl}
         className="w-full h-full border-0"
         title="Jupyter Notebook"
         allow="clipboard-read; clipboard-write"
+        sandbox="allow-same-origin allow-scripts allow-forms allow-downloads allow-modals allow-popups"
       />
     </div>
   );
