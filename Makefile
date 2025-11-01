@@ -75,7 +75,7 @@ run: config-check
 
 down:
 	@echo "Stopping all services..."
-	$(COMPOSE) --profile all down
+	$(COMPOSE) --profile all down 2>/dev/null || $(DOCKER) stop $$($(DOCKER) ps -q) 2>/dev/null || true
 
 restart: down run
 
@@ -86,7 +86,10 @@ clean:
 	@echo "WARNING: This will remove all containers, volumes, and images!"
 	@read -p "Continue? (y/N): " confirm; \
 	if [ "$$confirm" = "y" ] || [ "$$confirm" = "Y" ]; then \
-		$(COMPOSE) --profile all down -v --rmi all || true; \
+		$(COMPOSE) --profile all down -v --rmi all 2>/dev/null || \
+		($(DOCKER) stop $$($(DOCKER) ps -q) 2>/dev/null || true; \
+		 $(DOCKER) rm $$($(DOCKER) ps -aq) 2>/dev/null || true; \
+		 $(DOCKER) rmi $$($(DOCKER) images -q vast-demo-stack*) 2>/dev/null || true); \
 		echo "✓ Cleanup complete"; \
 	else \
 		echo "Aborted"; \
