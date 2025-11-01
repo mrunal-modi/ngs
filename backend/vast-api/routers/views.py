@@ -72,7 +72,7 @@ def call_vast_api(endpoint: str, method: str = "GET", **kwargs) -> Any:
 @router.get("/views")
 async def get_vastpy_views(
     page: int = Query(1, ge=1, description="Page number"),
-    page_size: int = Query(20, ge=1, le=100, description="Items per page"),
+    page_size: int = Query(20, ge=1, le=10000, description="Items per page"),
     search: str = Query("", description="Search term for name or path"),
     protocol: str = Query("", description="Filter by protocol (NFS, S3, SMB)")
 ):
@@ -85,7 +85,7 @@ async def get_vastpy_views(
 
     Args:
         page: Page number (1-indexed)
-        page_size: Number of items per page (max 100)
+        page_size: Number of items per page (max 10000)
         search: Filter views by name or path (case-insensitive)
         protocol: Filter by protocol type (NFS, S3, SMB, NFS+S3)
 
