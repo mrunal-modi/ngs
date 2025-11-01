@@ -96,6 +96,7 @@ export default function S3BrowserPage() {
   const [views, setViews] = useState<VastView[]>([]);
   const [selectedBucket, setSelectedBucket] = useState<string>('');
   const [defaultBucket, setDefaultBucket] = useState<string>('');
+  const [selectedViewPath, setSelectedViewPath] = useState<string>('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -126,8 +127,14 @@ export default function S3BrowserPage() {
         // Set selected bucket to default or first available
         if (defaultBkt) {
           setSelectedBucket(defaultBkt);
+          // Find the view with matching bucket and set its path
+          const matchingView = s3Views.find((v: VastView) => v.bucket === defaultBkt);
+          if (matchingView) {
+            setSelectedViewPath(matchingView.path);
+          }
         } else if (s3Views.length > 0 && s3Views[0].bucket) {
           setSelectedBucket(s3Views[0].bucket);
+          setSelectedViewPath(s3Views[0].path);
         }
       } catch (err) {
         console.error('Error fetching S3 views:', err);
@@ -139,6 +146,15 @@ export default function S3BrowserPage() {
 
     fetchViews();
   }, []);
+
+  // Update view path when bucket changes
+  const handleBucketChange = (bucketName: string) => {
+    setSelectedBucket(bucketName);
+    const view = views.find(v => v.bucket === bucketName);
+    if (view) {
+      setSelectedViewPath(view.path);
+    }
+  };
 
   return (
     <div className="container mx-auto max-w-7xl h-[calc(100vh-12rem)] flex flex-col">
@@ -178,7 +194,7 @@ export default function S3BrowserPage() {
               <label className="text-xs font-semibold whitespace-nowrap">S3 Bucket:</label>
               <select
                 value={selectedBucket}
-                onChange={(e) => setSelectedBucket(e.target.value)}
+                onChange={(e) => handleBucketChange(e.target.value)}
                 disabled={loading || views.length === 0}
                 className="flex-1 h-7 text-xs px-2 border border-border rounded bg-background text-foreground disabled:opacity-50"
               >
@@ -200,9 +216,9 @@ export default function S3BrowserPage() {
                 {error}
               </div>
             )}
-            {defaultBucket && selectedBucket === defaultBucket && (
+            {defaultBucket && selectedBucket === defaultBucket && selectedViewPath && (
               <div className="mt-1 text-[10px] text-green-600 dark:text-green-400">
-                ✓ Default bucket (same as NFS: /mmodi/jupyter-notebooks)
+                ✓ Default bucket (same as NFS: {selectedViewPath})
               </div>
             )}
           </div>
