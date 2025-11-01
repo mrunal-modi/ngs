@@ -111,11 +111,37 @@ function WorkflowStep({
   );
 }
 
+// API endpoint options
+const API_ENDPOINTS = [
+  {
+    id: 'views',
+    name: 'Show Views',
+    endpoint: '/api/vast/views',
+    params: { page: 1, page_size: 5 },
+    description: 'List storage views and their capacity'
+  },
+  {
+    id: 'snapshots',
+    name: 'Show Snapshots',
+    endpoint: '/api/vast/snapshots',
+    params: { page: 1, page_size: 5 },
+    description: 'List all snapshots in the system'
+  },
+  {
+    id: 'quotas',
+    name: 'Show Quotas',
+    endpoint: '/api/vast/quotas',
+    params: { page: 1, page_size: 5 },
+    description: 'List quota policies and usage'
+  }
+];
+
 export default function VastPyExamplePage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [currentStep, setCurrentStep] = useState<number>(0);
   const [apiResponse, setApiResponse] = useState<any>(null);
+  const [selectedEndpoint, setSelectedEndpoint] = useState(API_ENDPOINTS[0]);
 
   // Execute API query
   const executeQuery = async () => {
@@ -132,7 +158,8 @@ export default function VastPyExamplePage() {
       }
 
       // Make actual API call
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || ''}/api/vast/views?page=1&page_size=5`);
+      const params = new URLSearchParams(selectedEndpoint.params as any).toString();
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || ''}${selectedEndpoint.endpoint}?${params}`);
 
       if (!response.ok) {
         throw new Error('Failed to fetch data from VAST API');
@@ -161,9 +188,12 @@ export default function VastPyExamplePage() {
   return (
     <div className="container mx-auto max-w-7xl h-[calc(100vh-8rem)] flex flex-col">
       <div className="mb-3">
-        <h1 className="text-2xl font-bold mb-1">VAST REST API Demo</h1>
+        <h1 className="text-2xl font-bold mb-1">VAST REST API Workflow Demo</h1>
         <p className="text-sm text-muted-foreground">
-          Interactive demonstration of REST API automation for VAST storage management
+          See how API requests flow through the infrastructure: Browser → NGINX → API Container → VAST Management API
+        </p>
+        <p className="text-xs text-muted-foreground mt-1">
+          💡 For VASTPy Python library examples, visit <a href="/jupyter-vastpy" className="text-primary hover:underline">Jupyter VASTPy</a>
         </p>
       </div>
 
@@ -172,8 +202,7 @@ export default function VastPyExamplePage() {
         <div className="flex flex-col gap-3 overflow-y-auto">
           {/* Part 1: Workflow Diagram */}
           <div className="bg-card border border-border rounded-lg p-3">
-            <h2 className="text-sm font-semibold mb-2 flex items-center gap-2">
-              <div className="w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs">1</div>
+            <h2 className="text-sm font-semibold mb-2">
               Workflow Diagram
             </h2>
 
@@ -200,17 +229,36 @@ export default function VastPyExamplePage() {
 
           {/* Part 2: Query API */}
           <div className="bg-card border border-border rounded-lg p-3">
-            <h2 className="text-sm font-semibold mb-2 flex items-center gap-2">
-              <div className="w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs">2</div>
+            <h2 className="text-sm font-semibold mb-2">
               Query API
             </h2>
 
             <div className="space-y-2">
+              {/* API Endpoint Dropdown */}
+              <div>
+                <label className="text-xs font-medium mb-1 block">Select API Endpoint</label>
+                <select
+                  value={selectedEndpoint.id}
+                  onChange={(e) => {
+                    const endpoint = API_ENDPOINTS.find(ep => ep.id === e.target.value);
+                    if (endpoint) setSelectedEndpoint(endpoint);
+                  }}
+                  className="w-full p-2 bg-muted rounded-md text-xs border border-border focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                >
+                  {API_ENDPOINTS.map(endpoint => (
+                    <option key={endpoint.id} value={endpoint.id}>
+                      {endpoint.name}
+                    </option>
+                  ))}
+                </select>
+                <p className="text-[10px] text-muted-foreground mt-1">{selectedEndpoint.description}</p>
+              </div>
+
               {/* API Endpoint Display */}
               <div>
-                <label className="text-xs font-medium mb-1 block">API Endpoint</label>
+                <label className="text-xs font-medium mb-1 block">Endpoint</label>
                 <div className="bg-muted p-2 rounded-md font-mono text-xs">
-                  GET /api/vast/views
+                  GET {selectedEndpoint.endpoint}
                 </div>
               </div>
 
@@ -218,8 +266,9 @@ export default function VastPyExamplePage() {
               <div>
                 <label className="text-xs font-medium mb-1 block">Parameters</label>
                 <div className="bg-muted p-2 rounded-md font-mono text-xs space-y-0.5">
-                  <div>page: 1</div>
-                  <div>page_size: 5</div>
+                  {Object.entries(selectedEndpoint.params).map(([key, value]) => (
+                    <div key={key}>{key}: {value}</div>
+                  ))}
                 </div>
               </div>
 
@@ -249,8 +298,7 @@ export default function VastPyExamplePage() {
         <div className="flex flex-col gap-3 overflow-y-auto">
           {/* Part 3: API Response Output */}
           <div className="bg-card border border-border rounded-lg p-3 flex-1 flex flex-col min-h-0">
-            <h2 className="text-sm font-semibold mb-2 flex items-center gap-2">
-              <div className="w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs">3</div>
+            <h2 className="text-sm font-semibold mb-2">
               API Response
             </h2>
 
@@ -271,8 +319,7 @@ export default function VastPyExamplePage() {
 
           {/* Part 4: Rendered Output */}
           <div className="bg-card border border-border rounded-lg p-3 flex-1 flex flex-col min-h-0">
-            <h2 className="text-sm font-semibold mb-2 flex items-center gap-2">
-              <div className="w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs">4</div>
+            <h2 className="text-sm font-semibold mb-2">
               Rendered Output
             </h2>
 
@@ -302,22 +349,44 @@ export default function VastPyExamplePage() {
                     </div>
                   </div>
 
-                  {/* Sample Data */}
+                  {/* Top 5 Views by Size - Table */}
                   {apiResponse.views && apiResponse.views.length > 0 && (
                     <div>
-                      <h3 className="text-xs font-semibold mb-1">Sample Views:</h3>
-                      <div className="space-y-1.5">
-                        {apiResponse.views.slice(0, 3).map((view: any, index: number) => (
-                          <div key={index} className="p-2 bg-muted rounded-md">
-                            <div className="text-xs font-medium">{view.name}</div>
-                            <div className="text-[10px] text-muted-foreground mt-0.5">
-                              Protocol: <span className="font-mono">{view.protocol}</span>
-                            </div>
-                            <div className="text-[10px] text-muted-foreground">
-                              Path: <span className="font-mono">{view.path}</span>
-                            </div>
-                          </div>
-                        ))}
+                      <h3 className="text-xs font-semibold mb-2">Top 5 Views by Size:</h3>
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-xs border-collapse">
+                          <thead>
+                            <tr className="border-b border-border">
+                              <th className="text-left p-2 font-semibold">#</th>
+                              <th className="text-left p-2 font-semibold">Path</th>
+                              <th className="text-right p-2 font-semibold">Logical (GB)</th>
+                              <th className="text-right p-2 font-semibold">Physical (GB)</th>
+                              <th className="text-right p-2 font-semibold">Efficiency</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {apiResponse.views
+                              .sort((a: any, b: any) => (b.physical_capacity || 0) - (a.physical_capacity || 0))
+                              .slice(0, 5)
+                              .map((view: any, index: number) => {
+                                const logicalGB = ((view.logical_capacity || 0) / (1024**3)).toFixed(2);
+                                const physicalGB = ((view.physical_capacity || 0) / (1024**3)).toFixed(2);
+                                const efficiency = view.physical_capacity > 0
+                                  ? ((view.logical_capacity / view.physical_capacity) * 100).toFixed(1)
+                                  : 'N/A';
+
+                                return (
+                                  <tr key={index} className="border-b border-border/50 hover:bg-muted/50">
+                                    <td className="p-2 text-muted-foreground">{index + 1}</td>
+                                    <td className="p-2 font-mono text-[10px]">{view.path || view.name}</td>
+                                    <td className="p-2 text-right font-mono">{logicalGB}</td>
+                                    <td className="p-2 text-right font-mono">{physicalGB}</td>
+                                    <td className="p-2 text-right font-mono">{efficiency}%</td>
+                                  </tr>
+                                );
+                              })}
+                          </tbody>
+                        </table>
                       </div>
                     </div>
                   )}
