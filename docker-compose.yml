@@ -94,6 +94,26 @@ services:
       - jupyter
       - all
 
+  # FileBrowser Service (S3 Browser with S3 backend)
+  filebrowser:
+    image: filebrowser/filebrowser:latest
+    container_name: ${FILEBROWSER_CONTAINER_NAME:-vast-filebrowser}
+    restart: unless-stopped
+    ports:
+      - "${FILEBROWSER_PORT:-8081}:80"         # Access FileBrowser at http://<server-ip>:8081
+    volumes:
+      - ${JUPYTER_WORKSPACE_PATH:-./jupyter-notebooks}:/srv  # Same NFS mount as Jupyter (read-only demo)
+      - ./backend/filebrowser/filebrowser.json:/.filebrowser.json:ro
+    environment:
+      - FB_NOAUTH=false
+      - FB_DATABASE=/tmp/filebrowser.db
+    networks:
+      - app-network
+    profiles:
+      - backend
+      - filebrowser
+      - all
+
   # Frontend Service (Next.js)
   frontend:
     build:

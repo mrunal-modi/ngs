@@ -1,8 +1,7 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
 import {
-  Monitor, Server, FolderOpen, Database, ArrowDown, Upload
+  Monitor, Server, FolderOpen, Database, ArrowDown, ExternalLink
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -39,21 +38,21 @@ const WORKFLOW_STEPS: StepData[] = [
   },
   {
     id: 3,
-    title: 'S3 Browser',
-    subtitle: 'Web interface',
+    title: 'FileBrowser Container',
+    subtitle: 'filebrowser:80',
     icon: FolderOpen,
-    bgColor: 'bg-green-100 dark:bg-green-900/30',
-    borderColor: 'border-green-500 dark:border-green-400',
-    iconColor: 'text-green-600 dark:text-green-400',
+    bgColor: 'bg-amber-100 dark:bg-amber-900/30',
+    borderColor: 'border-amber-500 dark:border-amber-400',
+    iconColor: 'text-amber-600 dark:text-amber-400',
   },
   {
     id: 4,
-    title: 'VAST S3',
-    subtitle: 'S3 protocol access',
+    title: 'VAST Storage',
+    subtitle: 'S3 + NFS',
     icon: Database,
-    bgColor: 'bg-teal-100 dark:bg-teal-900/30',
-    borderColor: 'border-teal-500 dark:border-teal-400',
-    iconColor: 'text-teal-600 dark:text-teal-400',
+    bgColor: 'bg-green-100 dark:bg-green-900/30',
+    borderColor: 'border-green-500 dark:border-green-400',
+    iconColor: 'text-green-600 dark:text-green-400',
   },
 ];
 
@@ -84,85 +83,17 @@ function WorkflowStep({ step }: { step: StepData }) {
   );
 }
 
-interface S3Bucket {
-  name: string;
-  path?: string;
-}
-
 export default function S3BrowserPage() {
-  const [buckets, setBuckets] = useState<S3Bucket[]>([]);
-  const [selectedBucket, setSelectedBucket] = useState('');
-  const [uploading, setUploading] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [objects, setObjects] = useState<any[]>([]);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
-  // Fetch buckets from VAST REST API
-  const fetchBuckets = async () => {
-    setLoading(true);
-    try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || ''}/api/vast/views`);
-      if (!response.ok) throw new Error('Failed to fetch views');
-
-      const data = await response.json();
-
-      // Filter views that have S3 protocol enabled
-      const s3Views = data.views?.filter((view: any) =>
-        view.protocols?.includes('S3') || view.bucket_name
-      ).map((view: any) => ({
-        name: view.bucket_name || view.name,
-        path: view.path
-      })) || [];
-
-      setBuckets(s3Views);
-
-      // Set default bucket to first one or the configured one
-      if (s3Views.length > 0) {
-        const defaultBucket = s3Views.find((b: S3Bucket) => b.name === 'mmodi-jupyter-notebooks') || s3Views[0];
-        setSelectedBucket(defaultBucket.name);
-      }
-    } catch (error) {
-      console.error('Failed to fetch buckets:', error);
-      // Fallback to default bucket
-      setBuckets([{ name: 'mmodi-jupyter-notebooks', path: '/mmodi/jupyter-notebooks' }]);
-      setSelectedBucket('mmodi-jupyter-notebooks');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Load buckets on mount
-  useEffect(() => {
-    fetchBuckets();
-  }, []);
-
-  const handleFileSelect = () => {
-    fileInputRef.current?.click();
-  };
-
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-
-    setUploading(true);
-    try {
-      // TODO: Implement S3 upload logic
-      console.log('Uploading files:', files);
-      // Placeholder for upload functionality
-      await new Promise(resolve => setTimeout(resolve, 1000));
-    } catch (error) {
-      console.error('Upload failed:', error);
-    } finally {
-      setUploading(false);
-    }
+  const handleOpenFileBrowser = () => {
+    window.open('/filebrowser', '_blank');
   };
 
   return (
     <div className="container mx-auto max-w-7xl h-[calc(100vh-12rem)] flex flex-col">
       <div className="mb-1.5">
-        <h1 className="text-lg font-bold mb-0.5">S3 Browser</h1>
+        <h1 className="text-lg font-bold mb-0.5">S3 Browser (Multiprotocol Access)</h1>
         <p className="text-xs text-muted-foreground">
-          Browse VAST S3 buckets and objects | <a href="/vast-rest-example" className="text-primary hover:underline">REST API Demo</a>
+          Browse data via S3 API | Same files as <a href="/jupyter-vastpy" className="text-primary hover:underline">Jupyter NFS</a>
         </p>
       </div>
 
@@ -187,72 +118,39 @@ export default function S3BrowserPage() {
           </div>
         </div>
 
-        {/* Right Panel: Upload + Object Display */}
-        <div className="flex flex-col gap-2 overflow-hidden">
-          {/* Top: Bucket Selection + Upload/Dropzone */}
-          <div className="bg-card border border-border rounded-lg p-2">
-            <h2 className="text-xs font-semibold mb-1">Upload Objects</h2>
-
-            {/* Bucket Selector */}
-            <div className="mb-2">
-              <label className="text-[10px] font-medium mb-0.5 block">Select S3 Bucket</label>
-              <select
-                value={selectedBucket}
-                onChange={(e) => setSelectedBucket(e.target.value)}
-                disabled={loading}
-                className="w-full p-1.5 bg-muted rounded-md text-xs border border-border focus:outline-none focus:ring-2 focus:ring-green-500 disabled:opacity-50"
-              >
-                {loading ? (
-                  <option>Loading buckets...</option>
-                ) : buckets.length === 0 ? (
-                  <option>No S3 buckets found</option>
-                ) : (
-                  buckets.map((bucket) => (
-                    <option key={bucket.name} value={bucket.name}>
-                      {bucket.name}
-                    </option>
-                  ))
-                )}
-              </select>
-              {selectedBucket && buckets.length > 0 && (
-                <p className="text-[9px] text-muted-foreground mt-0.5">
-                  View path: {buckets.find(b => b.name === selectedBucket)?.path || 'N/A'}
-                </p>
-              )}
-            </div>
-
-            {/* File Upload Area */}
-            <input
-              type="file"
-              ref={fileInputRef}
-              onChange={handleFileChange}
-              multiple
-              className="hidden"
-            />
-            <div
-              onClick={handleFileSelect}
-              className="border-2 border-dashed border-border rounded-lg p-4 flex flex-col items-center justify-center bg-muted/30 hover:bg-muted/50 transition-colors cursor-pointer"
-            >
-              <Upload className="h-8 w-8 text-green-600 dark:text-green-400 mb-2" />
-              <p className="text-xs font-medium mb-0.5">
-                {uploading ? 'Uploading...' : 'Click to select files to upload'}
-              </p>
-              <p className="text-[10px] text-muted-foreground">
-                Upload files to {selectedBucket}
-              </p>
-            </div>
-          </div>
-
-          {/* Bottom: Object List */}
-          <div className="bg-card border border-border rounded-lg p-2 flex-1 flex flex-col min-h-0 overflow-hidden">
-            <h2 className="text-xs font-semibold mb-1">S3 Objects</h2>
-
-            <div className="overflow-auto flex-1">
-              <div className="text-center py-8 text-muted-foreground">
-                <FolderOpen className="h-12 w-12 mx-auto mb-2 opacity-50" />
-                <p className="text-xs">No objects to display</p>
-                <p className="text-[10px] mt-1">Upload files to see them here</p>
+        {/* Right Panel: FileBrowser Info */}
+        <div className="flex flex-col gap-2 overflow-y-auto">
+          <div className="bg-card border border-border rounded-lg p-4 flex-1 flex flex-col items-center justify-center min-h-0">
+            <FolderOpen className="h-16 w-16 text-amber-600 dark:text-amber-400 mb-4" />
+            <h2 className="text-base font-semibold mb-2">S3 File Browser</h2>
+            <p className="text-xs text-muted-foreground text-center mb-4 max-w-md">
+              Browse files via S3 API. Same data that Jupyter writes via NFS - demonstrating
+              VAST's multiprotocol access. Write once (NFS), read anywhere (S3)!
+            </p>
+            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded p-3 mb-4 max-w-md">
+              <div className="text-xs font-semibold text-blue-900 dark:text-blue-100 mb-1">
+                Multiprotocol Demo
               </div>
+              <div className="text-[11px] text-blue-700 dark:text-blue-300">
+                <div className="flex items-center gap-1 mb-0.5">
+                  <span className="text-green-600 dark:text-green-400">✓ NFS Write</span>
+                  <span>→ Jupyter notebooks create files</span>
+                </div>
+                <div className="flex items-center gap-1">
+                  <span className="text-blue-600 dark:text-blue-400">✓ S3 Read</span>
+                  <span>→ FileBrowser accesses same files</span>
+                </div>
+              </div>
+            </div>
+            <Button
+              onClick={handleOpenFileBrowser}
+              className="gap-2"
+            >
+              <ExternalLink className="h-4 w-4" />
+              Open File Browser
+            </Button>
+            <div className="mt-2 text-[10px] text-muted-foreground">
+              Default credentials: admin / admin
             </div>
           </div>
         </div>
