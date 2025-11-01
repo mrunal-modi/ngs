@@ -46,7 +46,7 @@ export const vastApps: AppDefinition[] = [
     color: '#a855f7',
     showInSidebar: true,
     openInNewTab: true,
-    externalUrl: '/jupyter/tree/vastpy-examples',
+    externalUrl: '/jupyter/tree/work/vastpy-examples',
   },
   {
     id: 'jupyter-trino',
@@ -57,7 +57,16 @@ export const vastApps: AppDefinition[] = [
     color: '#06b6d4',
     showInSidebar: true,
     openInNewTab: true,
-    externalUrl: '/jupyter/tree/trino-examples',
+    externalUrl: '/jupyter/tree/work/trino-examples',
+  },
+  {
+    id: 's3-browser',
+    title: 'S3 Browser',
+    description: 'Browse VAST S3 buckets',
+    icon: <FolderOpen size={18} />,
+    path: '/s3-browser',
+    color: '#10b981',
+    showInSidebar: true,
   },
 ];
 
