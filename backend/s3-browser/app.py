@@ -256,12 +256,20 @@ async def root():
                 }
             });
 
-            // Load default bucket on startup
+            // Load bucket from URL parameter or default
             window.onload = function() {
-                fetch('/api/default-bucket').then(r => r.json()).then(data => {
-                    currentBucket = data.bucket;
+                const urlParams = new URLSearchParams(window.location.search);
+                const bucketParam = urlParams.get('bucket');
+
+                if (bucketParam) {
+                    currentBucket = bucketParam;
                     listObjects();
-                });
+                } else {
+                    fetch('/api/default-bucket').then(r => r.json()).then(data => {
+                        currentBucket = data.bucket;
+                        listObjects();
+                    });
+                }
             };
         </script>
     </body>
