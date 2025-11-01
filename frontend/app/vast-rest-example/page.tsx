@@ -187,26 +187,23 @@ export default function VastPyExamplePage() {
 
   return (
     <div className="container mx-auto max-w-7xl h-[calc(100vh-8rem)] flex flex-col">
-      <div className="mb-3">
-        <h1 className="text-2xl font-bold mb-1">VAST REST API Workflow Demo</h1>
-        <p className="text-sm text-muted-foreground">
-          See how API requests flow through the infrastructure: Browser → NGINX → API Container → VAST Management API
-        </p>
-        <p className="text-xs text-muted-foreground mt-1">
-          💡 For VASTPy Python library examples, visit <a href="/jupyter-vastpy" className="text-primary hover:underline">Jupyter VASTPy</a>
+      <div className="mb-1.5">
+        <h1 className="text-lg font-bold mb-0.5">VAST REST API Workflow Demo</h1>
+        <p className="text-xs text-muted-foreground">
+          Browser → NGINX → API Container → VAST Management API | <a href="/jupyter-vastpy" className="text-primary hover:underline">VASTPy Examples</a>
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 flex-1 overflow-hidden">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5 flex-1 overflow-hidden">
         {/* Left Panel: Diagram + Query API */}
-        <div className="flex flex-col gap-3 overflow-y-auto">
+        <div className="flex flex-col gap-2 overflow-y-auto">
           {/* Part 1: Workflow Diagram */}
-          <div className="bg-card border border-border rounded-lg p-3">
-            <h2 className="text-sm font-semibold mb-2">
+          <div className="bg-card border border-border rounded-lg p-2">
+            <h2 className="text-xs font-semibold mb-1">
               Workflow Diagram
             </h2>
 
-            <div className="space-y-2">
+            <div className="space-y-1">
               {WORKFLOW_STEPS.map((step, index) => (
                 <div key={step.id}>
                   <WorkflowStep
@@ -214,8 +211,8 @@ export default function VastPyExamplePage() {
                     status={getStepStatus(step.id)}
                   />
                   {index < WORKFLOW_STEPS.length - 1 && (
-                    <div className="flex justify-center my-1">
-                      <ArrowDown className={`h-4 w-4 ${
+                    <div className="flex justify-center my-0.5">
+                      <ArrowDown className={`h-3 w-3 ${
                         getStepStatus(step.id) === 'complete' || getStepStatus(step.id) === 'active'
                           ? 'text-indigo-500 animate-pulse'
                           : 'text-gray-300'
@@ -228,22 +225,22 @@ export default function VastPyExamplePage() {
           </div>
 
           {/* Part 2: Query API */}
-          <div className="bg-card border border-border rounded-lg p-3">
-            <h2 className="text-sm font-semibold mb-2">
+          <div className="bg-card border border-border rounded-lg p-2">
+            <h2 className="text-xs font-semibold mb-1">
               Query API
             </h2>
 
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               {/* API Endpoint Dropdown */}
               <div>
-                <label className="text-xs font-medium mb-1 block">Select API Endpoint</label>
+                <label className="text-[10px] font-medium mb-0.5 block">Select API Endpoint</label>
                 <select
                   value={selectedEndpoint.id}
                   onChange={(e) => {
                     const endpoint = API_ENDPOINTS.find(ep => ep.id === e.target.value);
                     if (endpoint) setSelectedEndpoint(endpoint);
                   }}
-                  className="w-full p-2 bg-muted rounded-md text-xs border border-border focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full p-1.5 bg-muted rounded-md text-xs border border-border focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 >
                   {API_ENDPOINTS.map(endpoint => (
                     <option key={endpoint.id} value={endpoint.id}>
@@ -251,21 +248,21 @@ export default function VastPyExamplePage() {
                     </option>
                   ))}
                 </select>
-                <p className="text-[10px] text-muted-foreground mt-1">{selectedEndpoint.description}</p>
+                <p className="text-[9px] text-muted-foreground mt-0.5">{selectedEndpoint.description}</p>
               </div>
 
               {/* API Endpoint Display */}
               <div>
-                <label className="text-xs font-medium mb-1 block">Endpoint</label>
-                <div className="bg-muted p-2 rounded-md font-mono text-xs">
+                <label className="text-[10px] font-medium mb-0.5 block">Endpoint</label>
+                <div className="bg-muted p-1.5 rounded-md font-mono text-[10px]">
                   GET {selectedEndpoint.endpoint}
                 </div>
               </div>
 
               {/* Parameters */}
               <div>
-                <label className="text-xs font-medium mb-1 block">Parameters</label>
-                <div className="bg-muted p-2 rounded-md font-mono text-xs space-y-0.5">
+                <label className="text-[10px] font-medium mb-0.5 block">Parameters</label>
+                <div className="bg-muted p-1.5 rounded-md font-mono text-[10px] space-y-0.5">
                   {Object.entries(selectedEndpoint.params).map(([key, value]) => (
                     <div key={key}>{key}: {value}</div>
                   ))}
@@ -276,16 +273,16 @@ export default function VastPyExamplePage() {
               <button
                 onClick={executeQuery}
                 disabled={loading}
-                className="w-full px-3 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 text-sm font-medium transition-colors"
+                className="w-full px-2 py-1.5 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5 text-xs font-medium transition-colors"
               >
                 {loading ? (
                   <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <Loader2 className="h-3 w-3 animate-spin" />
                     Executing...
                   </>
                 ) : (
                   <>
-                    <Play className="h-4 w-4" />
+                    <Play className="h-3 w-3" />
                     Execute Query
                   </>
                 )}
@@ -295,14 +292,14 @@ export default function VastPyExamplePage() {
         </div>
 
         {/* Right Panel: Output + Render */}
-        <div className="flex flex-col gap-3 overflow-y-auto">
+        <div className="flex flex-col gap-2 overflow-y-auto">
           {/* Part 3: API Response Output */}
-          <div className="bg-card border border-border rounded-lg p-3 flex-1 flex flex-col min-h-0">
-            <h2 className="text-sm font-semibold mb-2">
+          <div className="bg-card border border-border rounded-lg p-2 flex-1 flex flex-col min-h-0">
+            <h2 className="text-xs font-semibold mb-1">
               API Response
             </h2>
 
-            <div className="bg-slate-950 text-slate-50 p-3 rounded-md overflow-auto flex-1 font-mono text-[10px]">
+            <div className="bg-slate-950 text-slate-50 p-2 rounded-md overflow-auto flex-1 font-mono text-[10px]">
               {error ? (
                 <div className="text-red-400">
                   Error: {error}
@@ -318,50 +315,50 @@ export default function VastPyExamplePage() {
           </div>
 
           {/* Part 4: Rendered Output */}
-          <div className="bg-card border border-border rounded-lg p-3 flex-1 flex flex-col min-h-0">
-            <h2 className="text-sm font-semibold mb-2">
+          <div className="bg-card border border-border rounded-lg p-2 flex-1 flex flex-col min-h-0">
+            <h2 className="text-xs font-semibold mb-1">
               Rendered Output
             </h2>
 
             <div className="overflow-auto flex-1">
               {error ? (
-                <div className="bg-destructive/10 border border-destructive text-destructive px-3 py-2 rounded-md">
-                  <p className="text-xs font-semibold">Error</p>
-                  <p className="text-xs">{error}</p>
+                <div className="bg-destructive/10 border border-destructive text-destructive px-2 py-1.5 rounded-md">
+                  <p className="text-[10px] font-semibold">Error</p>
+                  <p className="text-[10px]">{error}</p>
                 </div>
               ) : apiResponse ? (
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   {/* Success Summary */}
-                  <div className="flex items-center gap-2 text-green-600 dark:text-green-400">
-                    <CheckCircle2 className="h-4 w-4" />
-                    <span className="text-xs font-medium">Query executed successfully</span>
+                  <div className="flex items-center gap-1.5 text-green-600 dark:text-green-400">
+                    <CheckCircle2 className="h-3 w-3" />
+                    <span className="text-[10px] font-medium">Query executed successfully</span>
                   </div>
 
                   {/* Data Summary */}
-                  <div className="grid grid-cols-2 gap-2 p-2 bg-muted rounded-lg">
+                  <div className="grid grid-cols-2 gap-1.5 p-1.5 bg-muted rounded-lg">
                     <div>
-                      <div className="text-[10px] text-muted-foreground">Total Views</div>
-                      <div className="text-xl font-bold">{apiResponse.pagination?.total || 0}</div>
+                      <div className="text-[9px] text-muted-foreground">Total Views</div>
+                      <div className="text-lg font-bold">{apiResponse.pagination?.total || 0}</div>
                     </div>
                     <div>
-                      <div className="text-[10px] text-muted-foreground">Returned</div>
-                      <div className="text-xl font-bold">{apiResponse.views?.length || 0}</div>
+                      <div className="text-[9px] text-muted-foreground">Returned</div>
+                      <div className="text-lg font-bold">{apiResponse.views?.length || 0}</div>
                     </div>
                   </div>
 
                   {/* Top 5 Views by Size - Table */}
                   {apiResponse.views && apiResponse.views.length > 0 && (
                     <div>
-                      <h3 className="text-xs font-semibold mb-2">Top 5 Views by Size:</h3>
+                      <h3 className="text-[10px] font-semibold mb-1">Top 5 Views by Size:</h3>
                       <div className="overflow-x-auto">
-                        <table className="w-full text-xs border-collapse">
+                        <table className="w-full text-[10px] border-collapse">
                           <thead>
                             <tr className="border-b border-border">
-                              <th className="text-left p-2 font-semibold">#</th>
-                              <th className="text-left p-2 font-semibold">Path</th>
-                              <th className="text-right p-2 font-semibold">Logical (GB)</th>
-                              <th className="text-right p-2 font-semibold">Physical (GB)</th>
-                              <th className="text-right p-2 font-semibold">Efficiency</th>
+                              <th className="text-left p-1 font-semibold">#</th>
+                              <th className="text-left p-1 font-semibold">Path</th>
+                              <th className="text-right p-1 font-semibold">Logical (GB)</th>
+                              <th className="text-right p-1 font-semibold">Physical (GB)</th>
+                              <th className="text-right p-1 font-semibold">Efficiency</th>
                             </tr>
                           </thead>
                           <tbody>
@@ -377,11 +374,11 @@ export default function VastPyExamplePage() {
 
                                 return (
                                   <tr key={index} className="border-b border-border/50 hover:bg-muted/50">
-                                    <td className="p-2 text-muted-foreground">{index + 1}</td>
-                                    <td className="p-2 font-mono text-[10px]">{view.path || view.name}</td>
-                                    <td className="p-2 text-right font-mono">{logicalGB}</td>
-                                    <td className="p-2 text-right font-mono">{physicalGB}</td>
-                                    <td className="p-2 text-right font-mono">{efficiency}%</td>
+                                    <td className="p-1 text-muted-foreground">{index + 1}</td>
+                                    <td className="p-1 font-mono text-[9px]">{view.path || view.name}</td>
+                                    <td className="p-1 text-right font-mono">{logicalGB}</td>
+                                    <td className="p-1 text-right font-mono">{physicalGB}</td>
+                                    <td className="p-1 text-right font-mono">{efficiency}%</td>
                                   </tr>
                                 );
                               })}
@@ -392,9 +389,9 @@ export default function VastPyExamplePage() {
                   )}
                 </div>
               ) : (
-                <div className="text-center py-6 text-muted-foreground">
-                  <Code className="h-8 w-8 mx-auto mb-2 opacity-50" />
-                  <p className="text-xs">Execute a query to see rendered results</p>
+                <div className="text-center py-4 text-muted-foreground">
+                  <Code className="h-6 w-6 mx-auto mb-1.5 opacity-50" />
+                  <p className="text-[10px]">Execute a query to see rendered results</p>
                 </div>
               )}
             </div>

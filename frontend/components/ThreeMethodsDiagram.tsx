@@ -2,92 +2,298 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Monitor, Server, Database, Code, FileText, ArrowRight, ArrowDown } from 'lucide-react';
+import { Monitor, Server, Database, Code, FileText, Box, ArrowDown } from 'lucide-react';
+
+// Step Component
+function WorkflowStep({
+  stepNumber,
+  title,
+  subtitle,
+  icon: Icon,
+  bgColor,
+  borderColor,
+  iconColor,
+}: {
+  stepNumber: number;
+  title: string;
+  subtitle: string;
+  icon: React.ElementType;
+  bgColor: string;
+  borderColor: string;
+  iconColor: string;
+}) {
+  return (
+    <div className="flex flex-col items-center">
+      <div className="relative">
+        <div className={`absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-gray-400 text-white flex items-center justify-center text-white text-[10px] font-medium z-10`}>
+          {stepNumber}
+        </div>
+        <div className={`w-12 h-12 rounded-lg ${bgColor} ${borderColor} border-2 flex items-center justify-center`}>
+          <Icon className={`w-6 h-6 ${iconColor}`} />
+        </div>
+      </div>
+      <div className="mt-1 text-center">
+        <div className="text-xs font-semibold">{title}</div>
+        <div className="text-[10px] text-muted-foreground">{subtitle}</div>
+      </div>
+    </div>
+  );
+}
 
 const ThreeMethodsDiagram = () => {
   return (
-    <div className="w-full p-6 bg-card border border-border rounded-lg space-y-8">
-      {/* Unified Architecture Diagram */}
-      <div className="space-y-6">
-        {/* Browser (Client) - Step 1 */}
-        <div className="flex justify-center">
-          <div className="relative bg-blue-100 dark:bg-blue-900/30 border-2 border-blue-500 dark:border-blue-400 rounded-lg p-4 text-center min-w-[200px]">
-            <div className="absolute -top-3 -left-3 w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white text-sm font-bold shadow-lg">
-              1
+    <div className="w-full p-4 bg-card border border-border rounded-lg">
+      <h2 className="text-lg font-bold mb-3">Access Methods & Workflows</h2>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {/* Method 1: REST API */}
+        <Link href="/vast-rest-example" className="group">
+          <div className="bg-card border border-border rounded-lg p-3 hover:bg-muted/50 transition-colors cursor-pointer h-full">
+            <h3 className="text-sm font-semibold mb-2 text-indigo-600 dark:text-indigo-400">REST API Workflow</h3>
+
+            <div className="space-y-1">
+              <WorkflowStep
+                stepNumber={1}
+                title="Browser"
+                subtitle="Your laptop"
+                icon={Monitor}
+                bgColor="bg-blue-100 dark:bg-blue-900/30"
+                borderColor="border-blue-500 dark:border-blue-400"
+                iconColor="text-blue-600 dark:text-blue-400"
+              />
+
+              <div className="flex justify-center">
+                <div className="text-[9px] text-muted-foreground">HTTP request →</div>
+              </div>
+
+              <div className="flex justify-center">
+                <ArrowDown className="h-3 w-3 text-gray-300" />
+              </div>
+
+              <WorkflowStep
+                stepNumber={2}
+                title="NGINX"
+                subtitle="Routes requests"
+                icon={Server}
+                bgColor="bg-orange-100 dark:bg-orange-900/30"
+                borderColor="border-orange-500 dark:border-orange-400"
+                iconColor="text-orange-600 dark:text-orange-400"
+              />
+
+              <div className="flex justify-center">
+                <div className="text-[9px] text-muted-foreground">/api/vast/* →</div>
+              </div>
+
+              <div className="flex justify-center">
+                <ArrowDown className="h-3 w-3 text-gray-300" />
+              </div>
+
+              <WorkflowStep
+                stepNumber={3}
+                title="API Container"
+                subtitle="vast-api:8000"
+                icon={Box}
+                bgColor="bg-indigo-100 dark:bg-indigo-900/30"
+                borderColor="border-indigo-500 dark:border-indigo-400"
+                iconColor="text-indigo-600 dark:text-indigo-400"
+              />
+
+              <div className="flex justify-center">
+                <div className="text-[9px] text-muted-foreground">REST calls →</div>
+              </div>
+
+              <div className="flex justify-center">
+                <ArrowDown className="h-3 w-3 text-gray-300" />
+              </div>
+
+              <WorkflowStep
+                stepNumber={4}
+                title="VAST REST API"
+                subtitle="Management ops"
+                icon={Database}
+                bgColor="bg-purple-100 dark:bg-purple-900/30"
+                borderColor="border-purple-500 dark:border-purple-400"
+                iconColor="text-purple-600 dark:text-purple-400"
+              />
             </div>
-            <Monitor className="h-8 w-8 mx-auto mb-2 text-blue-600 dark:text-blue-400" />
-            <div className="font-bold text-lg">Browser (Client)</div>
-            <div className="text-xs text-muted-foreground mt-1">Your laptop/desktop</div>
+
+            <div className="mt-3 text-center text-[10px] text-muted-foreground group-hover:text-primary">
+              Click to explore →
+            </div>
           </div>
-        </div>
+        </Link>
 
-        {/* Arrow Down */}
-        <div className="flex justify-center">
-          <ArrowDown className="h-8 w-8 text-orange-500 animate-pulse" />
-        </div>
+        {/* Method 2: VASTPy SDK */}
+        <Link href="/jupyter-vastpy" className="group">
+          <div className="bg-card border border-border rounded-lg p-3 hover:bg-muted/50 transition-colors cursor-pointer h-full">
+            <h3 className="text-sm font-semibold mb-2 text-purple-600 dark:text-purple-400">VASTPy SDK Workflow</h3>
 
-        {/* Server - Nginx - Step 2 */}
-        <div className="flex justify-center">
-          <div className="relative bg-orange-100 dark:bg-orange-900/30 border-2 border-orange-500 dark:border-orange-400 rounded-lg p-4 text-center min-w-[250px]">
-            <div className="absolute -top-3 -left-3 w-8 h-8 rounded-full bg-orange-600 flex items-center justify-center text-white text-sm font-bold shadow-lg">
-              2
+            <div className="space-y-1">
+              <WorkflowStep
+                stepNumber={1}
+                title="Browser"
+                subtitle="Your laptop"
+                icon={Monitor}
+                bgColor="bg-blue-100 dark:bg-blue-900/30"
+                borderColor="border-blue-500 dark:border-blue-400"
+                iconColor="text-blue-600 dark:text-blue-400"
+              />
+
+              <div className="flex justify-center">
+                <div className="text-[9px] text-muted-foreground">HTTP request →</div>
+              </div>
+
+              <div className="flex justify-center">
+                <ArrowDown className="h-3 w-3 text-gray-300" />
+              </div>
+
+              <WorkflowStep
+                stepNumber={2}
+                title="NGINX"
+                subtitle="Routes requests"
+                icon={Server}
+                bgColor="bg-orange-100 dark:bg-orange-900/30"
+                borderColor="border-orange-500 dark:border-orange-400"
+                iconColor="text-orange-600 dark:text-orange-400"
+              />
+
+              <div className="flex justify-center">
+                <div className="text-[9px] text-muted-foreground">/jupyter/* →</div>
+              </div>
+
+              <div className="flex justify-center">
+                <ArrowDown className="h-3 w-3 text-gray-300" />
+              </div>
+
+              <WorkflowStep
+                stepNumber={3}
+                title="Jupyter Container"
+                subtitle="vast-jupyter:8888"
+                icon={Code}
+                bgColor="bg-purple-100 dark:bg-purple-900/30"
+                borderColor="border-purple-500 dark:border-purple-400"
+                iconColor="text-purple-600 dark:text-purple-400"
+              />
+
+              <div className="flex justify-center">
+                <div className="text-[9px] text-muted-foreground">VASTPy SDK →</div>
+              </div>
+
+              <div className="flex justify-center">
+                <ArrowDown className="h-3 w-3 text-gray-300" />
+              </div>
+
+              <WorkflowStep
+                stepNumber={4}
+                title="VAST REST API"
+                subtitle="Python SDK calls"
+                icon={Database}
+                bgColor="bg-indigo-100 dark:bg-indigo-900/30"
+                borderColor="border-indigo-500 dark:border-indigo-400"
+                iconColor="text-indigo-600 dark:text-indigo-400"
+              />
             </div>
-            <Server className="h-8 w-8 mx-auto mb-2 text-orange-600 dark:text-orange-400" />
-            <div className="font-bold text-lg">Server - NGINX</div>
-            <code className="text-xs bg-orange-200/50 dark:bg-orange-800/50 px-2 py-1 rounded">:80</code>
-            <div className="text-xs text-muted-foreground mt-1">Routes to containers</div>
+
+            <div className="mt-3 text-center text-[10px] text-muted-foreground group-hover:text-primary">
+              Click to explore →
+            </div>
           </div>
-        </div>
+        </Link>
 
-        {/* Arrow Down with routing indicators */}
-        <div className="flex justify-center items-center gap-4">
-          <div className="text-xs text-muted-foreground">Routes to ↓</div>
-        </div>
+        {/* Method 3: Trino SQL */}
+        <Link href="/jupyter-trino" className="group">
+          <div className="bg-card border border-border rounded-lg p-3 hover:bg-muted/50 transition-colors cursor-pointer h-full">
+            <h3 className="text-sm font-semibold mb-2 text-cyan-600 dark:text-cyan-400">Trino SQL Workflow</h3>
 
-        {/* Three Containers - Step 3 */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-          {/* Container 1: VAST API Container */}
-          <Link href="/vastpy-example" className="group">
-            <div className="relative bg-indigo-50 dark:bg-indigo-900/20 border-2 border-indigo-500 dark:border-indigo-400 rounded-lg p-4 text-center group-hover:bg-indigo-100 dark:group-hover:bg-indigo-900/30 transition-colors cursor-pointer">
-              <div className="absolute -top-3 -left-3 w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center text-white text-sm font-bold shadow-lg">
-                3
+            <div className="space-y-1">
+              <WorkflowStep
+                stepNumber={1}
+                title="Browser"
+                subtitle="Your laptop"
+                icon={Monitor}
+                bgColor="bg-blue-100 dark:bg-blue-900/30"
+                borderColor="border-blue-500 dark:border-blue-400"
+                iconColor="text-blue-600 dark:text-blue-400"
+              />
+
+              <div className="flex justify-center">
+                <div className="text-[9px] text-muted-foreground">HTTP request →</div>
               </div>
-              <FileText className="h-8 w-8 mx-auto mb-2 text-indigo-600 dark:text-indigo-400" />
-              <div className="font-bold">vast-api</div>
-              <code className="text-xs bg-indigo-200/50 dark:bg-indigo-800/50 px-2 py-1 rounded mt-1 inline-block">:8000</code>
-              <div className="text-xs text-muted-foreground mt-2">REST API Automation</div>
-              <div className="text-xs text-muted-foreground">Click to explore →</div>
-            </div>
-          </Link>
 
-          {/* Container 2: Jupyter Container (has both vastpy + trino client) */}
-          <Link href="/jupyter-vastpy" className="group">
-            <div className="relative bg-purple-50 dark:bg-purple-900/20 border-2 border-purple-500 dark:border-purple-400 rounded-lg p-4 text-center group-hover:bg-purple-100 dark:group-hover:bg-purple-900/30 transition-colors cursor-pointer">
-              <div className="absolute -top-3 -left-3 w-8 h-8 rounded-full bg-purple-600 flex items-center justify-center text-white text-sm font-bold shadow-lg">
-                3
+              <div className="flex justify-center">
+                <ArrowDown className="h-3 w-3 text-gray-300" />
               </div>
-              <Code className="h-8 w-8 mx-auto mb-2 text-purple-600 dark:text-purple-400" />
-              <div className="font-bold">vast-jupyter</div>
-              <code className="text-xs bg-purple-200/50 dark:bg-purple-800/50 px-2 py-1 rounded mt-1 inline-block">:8888</code>
-              <div className="text-xs text-muted-foreground mt-2">Python SDK (vastpy)</div>
-              <div className="text-xs text-muted-foreground">Click to explore →</div>
-            </div>
-          </Link>
 
-          {/* Container 3: Trino SQL Engine */}
-          <Link href="/jupyter-trino" className="group">
-            <div className="relative bg-cyan-50 dark:bg-cyan-900/20 border-2 border-cyan-500 dark:border-cyan-400 rounded-lg p-4 text-center group-hover:bg-cyan-100 dark:group-hover:bg-cyan-900/30 transition-colors cursor-pointer">
-              <div className="absolute -top-3 -left-3 w-8 h-8 rounded-full bg-cyan-600 flex items-center justify-center text-white text-sm font-bold shadow-lg">
-                3
+              <WorkflowStep
+                stepNumber={2}
+                title="NGINX"
+                subtitle="Routes requests"
+                icon={Server}
+                bgColor="bg-orange-100 dark:bg-orange-900/30"
+                borderColor="border-orange-500 dark:border-orange-400"
+                iconColor="text-orange-600 dark:text-orange-400"
+              />
+
+              <div className="flex justify-center">
+                <div className="text-[9px] text-muted-foreground">/jupyter/* →</div>
               </div>
-              <Database className="h-8 w-8 mx-auto mb-2 text-cyan-600 dark:text-cyan-400" />
-              <div className="font-bold">vast-trino</div>
-              <code className="text-xs bg-cyan-200/50 dark:bg-cyan-800/50 px-2 py-1 rounded mt-1 inline-block">:8080</code>
-              <div className="text-xs text-muted-foreground mt-2">SQL Query Engine</div>
-              <div className="text-[10px] text-muted-foreground mt-1">(Jupyter connects here)</div>
+
+              <div className="flex justify-center">
+                <ArrowDown className="h-3 w-3 text-gray-300" />
+              </div>
+
+              <WorkflowStep
+                stepNumber={3}
+                title="Jupyter Container"
+                subtitle="vast-jupyter:8888"
+                icon={Code}
+                bgColor="bg-purple-100 dark:bg-purple-900/30"
+                borderColor="border-purple-500 dark:border-purple-400"
+                iconColor="text-purple-600 dark:text-purple-400"
+              />
+
+              <div className="flex justify-center">
+                <div className="text-[9px] text-muted-foreground">Trino client →</div>
+              </div>
+
+              <div className="flex justify-center">
+                <ArrowDown className="h-3 w-3 text-gray-300" />
+              </div>
+
+              <WorkflowStep
+                stepNumber={4}
+                title="Trino Container"
+                subtitle="vast-trino:8080"
+                icon={Database}
+                bgColor="bg-cyan-100 dark:bg-cyan-900/30"
+                borderColor="border-cyan-500 dark:border-cyan-400"
+                iconColor="text-cyan-600 dark:text-cyan-400"
+              />
+
+              <div className="flex justify-center">
+                <div className="text-[9px] text-muted-foreground">SQL queries →</div>
+              </div>
+
+              <div className="flex justify-center">
+                <ArrowDown className="h-3 w-3 text-gray-300" />
+              </div>
+
+              <WorkflowStep
+                stepNumber={5}
+                title="VastDB"
+                subtitle="Data storage"
+                icon={Database}
+                bgColor="bg-green-100 dark:bg-green-900/30"
+                borderColor="border-green-500 dark:border-green-400"
+                iconColor="text-green-600 dark:text-green-400"
+              />
             </div>
-          </Link>
-        </div>
+
+            <div className="mt-3 text-center text-[10px] text-muted-foreground group-hover:text-primary">
+              Click to explore →
+            </div>
+          </div>
+        </Link>
       </div>
     </div>
   );

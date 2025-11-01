@@ -53,6 +53,6 @@ EXPOSE 8888
 
 # Use custom entrypoint to copy examples before starting Jupyter
 # Start JupyterLab with no token (demo-friendly) and allow iframe embedding
-# Set base_url to /jupyter-proxy for nginx reverse proxy
+# Set base_url to /jupyter for nginx reverse proxy
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
-CMD ["--ServerApp.token=''", "--ServerApp.password=''", "--ServerApp.allow_origin='*'", "--ServerApp.disable_check_xsrf=True", "--ServerApp.base_url=/jupyter-proxy"]
+CMD ["--ServerApp.token=''", "--ServerApp.password=''", "--ServerApp.allow_origin='*'", "--ServerApp.disable_check_xsrf=True", "--ServerApp.base_url=/jupyter"]
