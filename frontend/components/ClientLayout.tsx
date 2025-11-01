@@ -93,7 +93,7 @@ export default function ClientLayout({
         }}
         className="flex-1"
       >
-        <Breadcrumbs showOnHome={false} />
+        {!isJupyterSubPage && <Breadcrumbs showOnHome={false} />}
         <div className={isJupyterSubPage ? "" : "p-6"}>
           {children}
         </div>

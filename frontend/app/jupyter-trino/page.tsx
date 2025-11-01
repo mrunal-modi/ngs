@@ -12,9 +12,9 @@ export default function JupyterTrinoPage() {
   }
 
   return (
-    <div className="h-[calc(100vh-4rem)] w-full relative bg-background">
+    <div className="w-full h-screen relative bg-background">
       {/* Loading indicator - shows behind iframe while Jupyter loads */}
-      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+      <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-0">
         <div className="flex flex-col items-center gap-3">
           <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
           <p className="text-sm text-muted-foreground">Loading Jupyter...</p>
@@ -25,7 +25,7 @@ export default function JupyterTrinoPage() {
       <iframe
         id="jupyter-trino-iframe"
         src={jupyterUrl}
-        className="w-full h-full border-0 relative z-10 bg-white"
+        className="w-full h-full border-0 z-10 bg-white absolute inset-0"
         title="Jupyter Notebook - Trino SQL Examples"
         allow="clipboard-read; clipboard-write"
       />
