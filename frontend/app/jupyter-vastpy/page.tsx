@@ -41,7 +41,6 @@ export default function JupyterVastPyPage() {
         className="w-full h-full border-0 rounded-lg"
         title="Jupyter Notebook - VASTPy Examples"
         allow="clipboard-read; clipboard-write"
-        sandbox="allow-same-origin allow-scripts allow-forms allow-downloads allow-modals"
         onLoad={() => setIsLoaded(true)}
       />
     </div>
