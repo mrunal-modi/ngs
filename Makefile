@@ -74,7 +74,9 @@ run: config-check
 	@echo "  Building frontend..."
 	@$(DOCKER) build --no-cache -t vast-demo-stack-frontend ./frontend
 	@echo "✓ All images built successfully"
-	@# Start containers
+	@# Start containers using direct docker run (bypass docker-compose up validation bug)
+	@echo ""
+	@./scripts/start-containers.sh
 	@echo ""
 	@echo "Access points:"
 	@echo "  - Frontend:        http://localhost (or http://<server-ip>)"
@@ -83,9 +85,6 @@ run: config-check
 	@echo "  - VAST API:        http://localhost:8000"
 	@echo "  - S3 Browser:      http://localhost/s3-browser"
 	@echo ""
-	$(COMPOSE) --profile all up -d
-	@echo ""
-	@echo "✓ All services started"
 	@$(DOCKER) ps --filter "name=vast-" --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
 
 stop:
