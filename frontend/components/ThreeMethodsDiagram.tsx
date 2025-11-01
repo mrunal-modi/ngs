@@ -46,8 +46,8 @@ const ThreeMethodsDiagram = () => {
 
         {/* Three Containers - Step 3 */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-          {/* Container 1: Frontend + VAST API */}
-          <Link href="/vastpy/list-views" className="group">
+          {/* Container 1: VAST REST API */}
+          <Link href="/vastpy-example" className="group">
             <div className="relative bg-indigo-50 dark:bg-indigo-900/20 border-2 border-indigo-500 dark:border-indigo-400 rounded-lg p-4 text-center group-hover:bg-indigo-100 dark:group-hover:bg-indigo-900/30 transition-colors cursor-pointer">
               <div className="absolute -top-3 -left-3 w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center text-white text-sm font-bold shadow-lg">
                 3
@@ -60,8 +60,8 @@ const ThreeMethodsDiagram = () => {
             </div>
           </Link>
 
-          {/* Container 2: Jupyter */}
-          <Link href="/jupyter" className="group">
+          {/* Container 2: Python SDK (Jupyter) */}
+          <Link href="/jupyter-vastpy" className="group">
             <div className="relative bg-purple-50 dark:bg-purple-900/20 border-2 border-purple-500 dark:border-purple-400 rounded-lg p-4 text-center group-hover:bg-purple-100 dark:group-hover:bg-purple-900/30 transition-colors cursor-pointer">
               <div className="absolute -top-3 -left-3 w-8 h-8 rounded-full bg-purple-600 flex items-center justify-center text-white text-sm font-bold shadow-lg">
                 3
@@ -69,13 +69,13 @@ const ThreeMethodsDiagram = () => {
               <Code className="h-8 w-8 mx-auto mb-2 text-purple-600 dark:text-purple-400" />
               <div className="font-bold">Jupyter Container</div>
               <code className="text-xs bg-purple-200/50 dark:bg-purple-800/50 px-2 py-1 rounded mt-1 inline-block">jupyter:8888</code>
-              <div className="text-xs text-muted-foreground mt-2">Python SDK Automation</div>
+              <div className="text-xs text-muted-foreground mt-2">Python SDK Examples</div>
               <div className="text-xs text-muted-foreground">Click to explore →</div>
             </div>
           </Link>
 
-          {/* Container 3: Trino */}
-          <Link href="/trino/list-catalogs" className="group">
+          {/* Container 3: Trino SQL (Jupyter) */}
+          <Link href="/jupyter-trino" className="group">
             <div className="relative bg-cyan-50 dark:bg-cyan-900/20 border-2 border-cyan-500 dark:border-cyan-400 rounded-lg p-4 text-center group-hover:bg-cyan-100 dark:group-hover:bg-cyan-900/30 transition-colors cursor-pointer">
               <div className="absolute -top-3 -left-3 w-8 h-8 rounded-full bg-cyan-600 flex items-center justify-center text-white text-sm font-bold shadow-lg">
                 3
@@ -83,7 +83,7 @@ const ThreeMethodsDiagram = () => {
               <Database className="h-8 w-8 mx-auto mb-2 text-cyan-600 dark:text-cyan-400" />
               <div className="font-bold">Trino Container</div>
               <code className="text-xs bg-cyan-200/50 dark:bg-cyan-800/50 px-2 py-1 rounded mt-1 inline-block">trino:8080</code>
-              <div className="text-xs text-muted-foreground mt-2">SQL Query Engine</div>
+              <div className="text-xs text-muted-foreground mt-2">SQL Query Examples</div>
               <div className="text-xs text-muted-foreground">Click to explore →</div>
             </div>
           </Link>

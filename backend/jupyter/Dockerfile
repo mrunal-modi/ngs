@@ -28,8 +28,10 @@ RUN pip install --no-cache-dir -r /tmp/requirements.txt
 COPY config.py /home/jovyan/config.py
 
 # Copy example notebooks (these will be copied to NFS on startup)
-COPY examples/ /home/jovyan/examples/
-RUN chown -R jovyan:users /home/jovyan/examples
+COPY vastpy-examples/ /home/jovyan/vastpy-examples/
+COPY trino-examples/ /home/jovyan/trino-examples/
+RUN chown -R jovyan:users /home/jovyan/vastpy-examples && \
+    chown -R jovyan:users /home/jovyan/trino-examples
 
 # Copy startup scripts
 COPY copy-examples.sh /usr/local/bin/copy-examples.sh
