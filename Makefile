@@ -46,8 +46,10 @@ help:
 
 run: config-check
 	@echo "Starting VAST Demo Stack..."
-	@# Force stop all vast-* containers first (direct docker commands to avoid parse errors)
+	@# Use docker compose down first (doesn't validate ports) to stop any running containers
 	@echo "Stopping all VAST containers..."
+	@$(COMPOSE) --profile all down 2>/dev/null || true
+	@# Also explicitly stop by name in case they weren't managed by compose
 	@$(DOCKER) stop vast-nginx vast-frontend vast-jupyter vast-api vast-trino vast-s3-browser 2>/dev/null || true
 	@$(DOCKER) rm vast-nginx vast-frontend vast-jupyter vast-api vast-trino vast-s3-browser 2>/dev/null || true
 	@# Remove old images
