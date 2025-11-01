@@ -5,15 +5,29 @@ Endpoints for S3 configuration and bucket operations
 
 from fastapi import APIRouter
 import logging
-
-# Import config from same level (absolute import, not relative)
-import sys
+import yaml
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).parent.parent))
-from config import config
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
+
+
+def load_config():
+    """Load config.yaml from standard locations"""
+    possible_locations = [
+        Path(__file__).parent.parent / "config.yaml",  # Backend root
+        Path("/etc/vast/config.yaml"),  # Container location
+    ]
+
+    for config_path in possible_locations:
+        if config_path.exists():
+            try:
+                with open(config_path, 'r') as f:
+                    return yaml.safe_load(f) or {}
+            except Exception as e:
+                logger.error(f"Error loading {config_path}: {e}")
+
+    return {}
 
 
 @router.get("/s3/config")
@@ -25,8 +39,9 @@ async def get_s3_config():
         JSON object with S3 endpoint and default bucket
     """
     try:
-        # Get S3 config from config.yaml (no secrets)
-        s3_config = config._config.get("s3", {})
+        # Load config.yaml (no secrets)
+        config_data = load_config()
+        s3_config = config_data.get("s3", {})
 
         return {
             "endpoint": s3_config.get("endpoint", ""),
