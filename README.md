@@ -56,20 +56,28 @@ Frontend  VAST   Trino   Jupyter
    ↓         ↓      ↓        ↓
         ┌────┴──────┴────────┘
         ↓
-   VAST Storage Cluster
-   • REST API (management)
-   • S3 (object storage)
-   • VASTDB (metadata queries)
-   • NFS/SMB (file access)
+   VAST Storage Platform
+   • Datastore (S3, NFS/SMB)
+   • Database (VastDB)
+   • DataEngine (Kafka, streaming)
 ```
 
-### Three Ways to Access VAST
+### Management & Automation APIs
 
 | Method | Used By | Example |
 |--------|---------|---------|
 | **REST API** | Frontend UI | List views, snapshots, quotas |
 | **Python SDK** | Jupyter notebooks | `VASTClient().get_views()` |
 | **Trino SQL** | Jupyter notebooks | `%%sql SELECT * FROM catalog` |
+
+### Data Access Protocols
+
+| Protocol | Use Case | Example |
+|----------|----------|---------|
+| **S3** | Object storage | `boto3` client for file upload/download |
+| **NFS/SMB** | File access | POSIX file operations, mounted shares |
+| **VastDB** | Database queries | SQL queries via Trino connector |
+| **Kafka** | Streaming data | Event streaming and processing |
 
 ## 🎯 Use Cases
 
