@@ -264,9 +264,16 @@ docker-compose up -d jupyter
 - Check logs: `docker-compose logs vast-api`
 
 ### Can't connect to Trino
-- Verify Trino running: `docker-compose ps trino`
-- Check connection string: `trino://jovyan@trino:8080/vast`
+- Verify Trino running: `docker ps --filter "name=vast-trino"`
+- Check connection string: `trino://jovyan@vast-trino:8080/vast`
 - Ensure catalog name is correct
+
+### Jupyter Permission Denied (can't create notebooks)
+- **Cause**: NFS mount ownership doesn't match Jupyter container user
+- **Auto-fix**: Run `make run` (automatically fixes permissions on startup)
+- **Manual fix**: `sudo ./scripts/fix-nfs-permissions.sh`
+- **Verify**: Jupyter container runs as UID 1001, GID 100
+- Check ownership: `ls -la /mnt/mmodi/jupyter-notebooks/` should show `1001:users`
 
 ## 🤝 Contributing
 

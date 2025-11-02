@@ -562,10 +562,12 @@ All containers on same bridge network:
 - ✅ **Fixed**: Add `%config SqlMagic.autopandas = True`
 - See: `backend/jupyter/trino-examples/00-fix-sql-magic.ipynb`
 
-**3. Jupyter Notebooks Not Persisting**
-- Check NFS mount: `make check-jupyter`
-- Fix permissions: `make fix-nfs-permissions`
-- Verify: `JUPYTER_WORKSPACE_PATH` in `.env` matches `config.yaml`
+**3. Jupyter Notebooks Not Persisting / Permission Denied**
+- **Cause**: NFS mount ownership doesn't match Jupyter container user (UID 1001, GID 100)
+- **Auto-fix**: `make run` automatically checks and fixes permissions on startup
+- **Manual fix**: `sudo ./scripts/fix-nfs-permissions.sh`
+- **Verify**: `ls -la /mnt/mmodi/jupyter-notebooks/` should show `1001:users`
+- Note: Jupyter container runs as UID 1001, GID 100 (users group)
 
 **4. VAST API Connection Fails**
 - Check `backend/secrets.yaml` has correct credentials

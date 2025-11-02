@@ -46,6 +46,11 @@ help:
 
 run: config-check
 	@echo "Starting VAST Demo Stack..."
+	@# Check and fix NFS permissions if NFS mount exists
+	@if [ -d "$(JUPYTER_WORKSPACE_PATH)" ] && [ "$$(stat -c %u 2>/dev/null || stat -f %u)" != "1001" ]; then \
+		echo "=== Checking NFS Permissions ==="; \
+		./scripts/fix-nfs-permissions.sh || true; \
+	fi
 	@# First, kill any containers using our ports directly (bypass docker-compose entirely)
 	@echo "Force-stopping all vast-* containers..."
 	@for container in $$($(DOCKER) ps -a --filter "name=vast-" --format "{{.Names}}" 2>/dev/null); do \
