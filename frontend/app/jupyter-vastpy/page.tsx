@@ -16,43 +16,43 @@ interface StepData {
   iconColor: string;
 }
 
-// Define the 4 steps in the VASTPy workflow
+// Define the multiprotocol workflow steps
 const WORKFLOW_STEPS: StepData[] = [
   {
     id: 1,
-    title: 'Browser (Client)',
-    subtitle: 'Your laptop/desktop',
-    icon: Monitor,
-    bgColor: 'bg-blue-100 dark:bg-blue-900/30',
-    borderColor: 'border-blue-500 dark:border-blue-400',
-    iconColor: 'text-blue-600 dark:text-blue-400',
-  },
-  {
-    id: 2,
-    title: 'Server - NGINX',
-    subtitle: 'Routes requests',
-    icon: Server,
-    bgColor: 'bg-orange-100 dark:bg-orange-900/30',
-    borderColor: 'border-orange-500 dark:border-orange-400',
-    iconColor: 'text-orange-600 dark:text-orange-400',
-  },
-  {
-    id: 3,
-    title: 'Jupyter Container',
-    subtitle: 'jupyter:8888',
+    title: 'Jupyter (Write)',
+    subtitle: 'VASTPy → NFS mount',
     icon: Code,
     bgColor: 'bg-purple-100 dark:bg-purple-900/30',
     borderColor: 'border-purple-500 dark:border-purple-400',
     iconColor: 'text-purple-600 dark:text-purple-400',
   },
   {
-    id: 4,
-    title: 'VAST REST API',
-    subtitle: 'Python SDK + NFS',
+    id: 2,
+    title: 'VAST Storage',
+    subtitle: 'Multiprotocol (S3 + NFS)',
     icon: Database,
     bgColor: 'bg-green-100 dark:bg-green-900/30',
     borderColor: 'border-green-500 dark:border-green-400',
     iconColor: 'text-green-600 dark:text-green-400',
+  },
+  {
+    id: 3,
+    title: 'S3 Browser (Read)',
+    subtitle: 'boto3 → S3 API',
+    icon: Server,
+    bgColor: 'bg-amber-100 dark:bg-amber-900/30',
+    borderColor: 'border-amber-500 dark:border-amber-400',
+    iconColor: 'text-amber-600 dark:text-amber-400',
+  },
+  {
+    id: 4,
+    title: 'Your Browser',
+    subtitle: 'View via Web UI',
+    icon: Monitor,
+    bgColor: 'bg-blue-100 dark:bg-blue-900/30',
+    borderColor: 'border-blue-500 dark:border-blue-400',
+    iconColor: 'text-blue-600 dark:text-blue-400',
   },
 ];
 
@@ -91,9 +91,9 @@ export default function JupyterVastPyPage() {
   return (
     <div className="container mx-auto max-w-7xl h-[calc(100vh-12rem)] flex flex-col">
       <div className="mb-1.5">
-        <h1 className="text-lg font-bold mb-0.5">VASTPy SDK Automation Examples</h1>
+        <h1 className="text-lg font-bold mb-0.5">Jupyter Notebooks (Multiprotocol Demo)</h1>
         <p className="text-xs text-muted-foreground">
-          Python SDK examples for VAST automation | <a href="/vast-rest-example" className="text-primary hover:underline">REST API Demo</a>
+          Write files via NFS → VAST Storage → Read via S3 | <a href="/s3-browser" className="text-primary hover:underline">View in S3 Browser</a>
         </p>
       </div>
 
@@ -122,17 +122,18 @@ export default function JupyterVastPyPage() {
         <div className="flex flex-col gap-2 overflow-y-auto">
           <div className="bg-card border border-border rounded-lg p-4 flex-1 flex flex-col items-center justify-center min-h-0">
             <Code className="h-16 w-16 text-purple-600 dark:text-purple-400 mb-4" />
-            <h2 className="text-base font-semibold mb-2">VASTPy SDK Examples</h2>
+            <h2 className="text-base font-semibold mb-2">Write Files via NFS</h2>
             <p className="text-xs text-muted-foreground text-center mb-4 max-w-md">
-              Explore interactive Jupyter notebooks with Python SDK examples for VAST automation,
-              including views, snapshots, quotas, and more.
+              Create and modify files in Jupyter notebooks using standard Python file operations.
+              Files are written to NFS mount and immediately accessible via S3 API - demonstrating
+              VAST's multiprotocol access.
             </p>
             <Button
               onClick={handleOpenJupyter}
               className="gap-2"
             >
               <ExternalLink className="h-4 w-4" />
-              Open VASTPy Examples
+              Open Jupyter Notebooks
             </Button>
           </div>
         </div>

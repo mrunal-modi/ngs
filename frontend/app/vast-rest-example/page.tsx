@@ -25,8 +25,8 @@ interface StepData {
 const WORKFLOW_STEPS: StepData[] = [
   {
     id: 1,
-    title: 'Browser (Client)',
-    subtitle: 'Your laptop/desktop',
+    title: 'Browser',
+    subtitle: 'Your laptop',
     icon: Monitor,
     bgColor: 'bg-blue-100 dark:bg-blue-900/30',
     borderColor: 'border-blue-500 dark:border-blue-400',
@@ -34,8 +34,8 @@ const WORKFLOW_STEPS: StepData[] = [
   },
   {
     id: 2,
-    title: 'Server - NGINX',
-    subtitle: 'Routes API requests',
+    title: 'NGINX',
+    subtitle: 'Port 80',
     icon: Server,
     bgColor: 'bg-orange-100 dark:bg-orange-900/30',
     borderColor: 'border-orange-500 dark:border-orange-400',
@@ -43,8 +43,8 @@ const WORKFLOW_STEPS: StepData[] = [
   },
   {
     id: 3,
-    title: 'VAST API Container',
-    subtitle: 'vast-api:8000',
+    title: 'VAST API',
+    subtitle: 'Port 8000',
     icon: Box,
     bgColor: 'bg-indigo-100 dark:bg-indigo-900/30',
     borderColor: 'border-indigo-500 dark:border-indigo-400',
@@ -52,12 +52,12 @@ const WORKFLOW_STEPS: StepData[] = [
   },
   {
     id: 4,
-    title: 'VAST REST API',
-    subtitle: 'Management operations',
+    title: 'VAST Data',
+    subtitle: 'REST API',
     icon: Database,
-    bgColor: 'bg-purple-100 dark:bg-purple-900/30',
-    borderColor: 'border-purple-500 dark:border-purple-400',
-    iconColor: 'text-purple-600 dark:text-purple-400',
+    bgColor: 'bg-green-100 dark:bg-green-900/30',
+    borderColor: 'border-green-500 dark:border-green-400',
+    iconColor: 'text-green-600 dark:text-green-400',
   },
 ];
 

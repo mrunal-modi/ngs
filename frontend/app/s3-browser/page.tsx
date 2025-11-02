@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import {
-  Monitor, Server, FolderOpen, Database, ArrowDown
+  Monitor, Server, FolderOpen, Database, ArrowDown, Code
 } from 'lucide-react';
 
 // Step data interface
@@ -25,43 +25,43 @@ interface VastView {
   bucket: string;
 }
 
-// Define the 4 steps in the S3 Browser workflow
+// Define the workflow steps showing multiprotocol access
 const WORKFLOW_STEPS: StepData[] = [
   {
     id: 1,
-    title: 'Browser (Client)',
-    subtitle: 'Your laptop/desktop',
-    icon: Monitor,
-    bgColor: 'bg-blue-100 dark:bg-blue-900/30',
-    borderColor: 'border-blue-500 dark:border-blue-400',
-    iconColor: 'text-blue-600 dark:text-blue-400',
+    title: 'Jupyter (Write)',
+    subtitle: 'VASTPy → NFS mount',
+    icon: Code,
+    bgColor: 'bg-purple-100 dark:bg-purple-900/30',
+    borderColor: 'border-purple-500 dark:border-purple-400',
+    iconColor: 'text-purple-600 dark:text-purple-400',
   },
   {
     id: 2,
-    title: 'Server - NGINX',
-    subtitle: 'Routes requests',
-    icon: Server,
-    bgColor: 'bg-orange-100 dark:bg-orange-900/30',
-    borderColor: 'border-orange-500 dark:border-orange-400',
-    iconColor: 'text-orange-600 dark:text-orange-400',
+    title: 'VAST Storage',
+    subtitle: 'Multiprotocol (S3 + NFS)',
+    icon: Database,
+    bgColor: 'bg-green-100 dark:bg-green-900/30',
+    borderColor: 'border-green-500 dark:border-green-400',
+    iconColor: 'text-green-600 dark:text-green-400',
   },
   {
     id: 3,
-    title: 'S3 Browser Container',
-    subtitle: 'boto3 (Direct S3 API)',
-    icon: FolderOpen,
+    title: 'S3 Browser (Read)',
+    subtitle: 'boto3 → S3 API',
+    icon: Server,
     bgColor: 'bg-amber-100 dark:bg-amber-900/30',
     borderColor: 'border-amber-500 dark:border-amber-400',
     iconColor: 'text-amber-600 dark:text-amber-400',
   },
   {
     id: 4,
-    title: 'VAST Storage',
-    subtitle: 'S3 + NFS',
-    icon: Database,
-    bgColor: 'bg-green-100 dark:bg-green-900/30',
-    borderColor: 'border-green-500 dark:border-green-400',
-    iconColor: 'text-green-600 dark:text-green-400',
+    title: 'Your Browser',
+    subtitle: 'View via Web UI',
+    icon: Monitor,
+    bgColor: 'bg-blue-100 dark:bg-blue-900/30',
+    borderColor: 'border-blue-500 dark:border-blue-400',
+    iconColor: 'text-blue-600 dark:text-blue-400',
   },
 ];
 
@@ -181,9 +181,9 @@ export default function S3BrowserPage() {
   return (
     <div className="container mx-auto max-w-7xl h-[calc(100vh-12rem)] flex flex-col">
       <div className="mb-1.5">
-        <h1 className="text-lg font-bold mb-0.5">S3 Browser (Multiprotocol Access)</h1>
+        <h1 className="text-lg font-bold mb-0.5">S3 Browser (Multiprotocol Demo)</h1>
         <p className="text-xs text-muted-foreground">
-          Browse data via S3 API | Same files as <a href="/jupyter-trino" className="text-primary hover:underline">Jupyter NFS</a>
+          Read files via S3 → VAST Storage → Written via NFS | <a href="/jupyter-vastpy" className="text-primary hover:underline">Write files in Jupyter</a>
         </p>
       </div>
 

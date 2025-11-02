@@ -16,12 +16,12 @@ interface StepData {
   iconColor: string;
 }
 
-// Define the 4 steps in the Trino workflow
+// Define the Trino SQL query workflow
 const WORKFLOW_STEPS: StepData[] = [
   {
     id: 1,
-    title: 'Browser (Client)',
-    subtitle: 'Your laptop/desktop',
+    title: 'Browser',
+    subtitle: 'Your laptop',
     icon: Monitor,
     bgColor: 'bg-blue-100 dark:bg-blue-900/30',
     borderColor: 'border-blue-500 dark:border-blue-400',
@@ -29,8 +29,8 @@ const WORKFLOW_STEPS: StepData[] = [
   },
   {
     id: 2,
-    title: 'Server - NGINX',
-    subtitle: 'Routes requests',
+    title: 'NGINX',
+    subtitle: 'Port 80',
     icon: Server,
     bgColor: 'bg-orange-100 dark:bg-orange-900/30',
     borderColor: 'border-orange-500 dark:border-orange-400',
@@ -38,21 +38,39 @@ const WORKFLOW_STEPS: StepData[] = [
   },
   {
     id: 3,
-    title: 'Jupyter Container',
-    subtitle: 'jupyter:8888',
+    title: 'Jupyter',
+    subtitle: 'SQL Magic → trino-python',
     icon: Code,
+    bgColor: 'bg-purple-100 dark:bg-purple-900/30',
+    borderColor: 'border-purple-500 dark:border-purple-400',
+    iconColor: 'text-purple-600 dark:text-purple-400',
+  },
+  {
+    id: 4,
+    title: 'Trino',
+    subtitle: 'Query Engine :8080',
+    icon: Database,
     bgColor: 'bg-cyan-100 dark:bg-cyan-900/30',
     borderColor: 'border-cyan-500 dark:border-cyan-400',
     iconColor: 'text-cyan-600 dark:text-cyan-400',
   },
   {
-    id: 4,
-    title: 'VAST Storage',
-    subtitle: 'Trino SQL + NFS',
+    id: 5,
+    title: 'VastDB',
+    subtitle: 'S3 Connector',
     icon: Database,
     bgColor: 'bg-green-100 dark:bg-green-900/30',
     borderColor: 'border-green-500 dark:border-green-400',
     iconColor: 'text-green-600 dark:text-green-400',
+  },
+  {
+    id: 6,
+    title: 'Query Results',
+    subtitle: 'Back to Browser',
+    icon: Monitor,
+    bgColor: 'bg-blue-100 dark:bg-blue-900/30',
+    borderColor: 'border-blue-500 dark:border-blue-400',
+    iconColor: 'text-blue-600 dark:text-blue-400',
   },
 ];
 
@@ -91,9 +109,9 @@ export default function JupyterTrinoPage() {
   return (
     <div className="container mx-auto max-w-7xl h-[calc(100vh-12rem)] flex flex-col">
       <div className="mb-1.5">
-        <h1 className="text-lg font-bold mb-0.5">Trino SQL Query Examples</h1>
+        <h1 className="text-lg font-bold mb-0.5">Trino SQL (via VastDB)</h1>
         <p className="text-xs text-muted-foreground">
-          SQL query examples with VASTDB | <a href="/vast-rest-example" className="text-primary hover:underline">REST API Demo</a>
+          Jupyter → Trino Container → VastDB S3 Connector | <a href="/jupyter-vastpy" className="text-primary hover:underline">File Access Demo</a>
         </p>
       </div>
 
@@ -122,17 +140,18 @@ export default function JupyterTrinoPage() {
         <div className="flex flex-col gap-2 overflow-y-auto">
           <div className="bg-card border border-border rounded-lg p-4 flex-1 flex flex-col items-center justify-center min-h-0">
             <Database className="h-16 w-16 text-cyan-600 dark:text-cyan-400 mb-4" />
-            <h2 className="text-base font-semibold mb-2">Trino SQL Examples</h2>
+            <h2 className="text-base font-semibold mb-2">Query Data via Trino SQL</h2>
             <p className="text-xs text-muted-foreground text-center mb-4 max-w-md">
-              Explore interactive Jupyter notebooks with Trino SQL examples for querying VAST storage,
-              including catalog operations, table queries, and data analysis.
+              Run SQL queries from Jupyter notebooks using Trino's distributed query engine.
+              Queries are executed by the Trino container, which connects to VastDB via the S3 connector
+              to read data from VAST storage.
             </p>
             <Button
               onClick={handleOpenJupyter}
               className="gap-2"
             >
               <ExternalLink className="h-4 w-4" />
-              Open Trino Examples
+              Open Trino SQL Notebooks
             </Button>
           </div>
         </div>
