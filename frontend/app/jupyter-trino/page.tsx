@@ -47,9 +47,9 @@ export default function JupyterTrinoPage() {
   return (
     <div className="container mx-auto max-w-7xl h-[calc(100vh-12rem)] flex flex-col">
       <div className="mb-1.5">
-        <h1 className="text-lg font-bold mb-0.5">Trino SQL (via VastDB)</h1>
+        <h1 className="text-lg font-bold mb-0.5">Trino SQL with Query Pushdown</h1>
         <p className="text-xs text-muted-foreground">
-          Jupyter → Trino Container → VastDB S3 Connector | <a href="/jupyter-vastpy" className="text-primary hover:underline">File Access Demo</a>
+          <strong>SQL Pushdown:</strong> Queries execute IN VAST storage, not in Trino - only results transferred | <a href="/jupyter-vastpy" className="text-primary hover:underline">VASTPy SDK Demo</a>
         </p>
       </div>
 
@@ -57,7 +57,8 @@ export default function JupyterTrinoPage() {
         {/* Left Panel: Workflow Diagram */}
         <div className="flex flex-col overflow-hidden">
           <div className="bg-card border border-border rounded-lg p-2 flex-1 flex flex-col overflow-hidden">
-            <h2 className="text-xs font-semibold mb-1">SQL Query Workflow</h2>
+            <h2 className="text-xs font-semibold mb-1">SQL Pushdown Workflow</h2>
+            <p className="text-[10px] text-muted-foreground mb-2">Filters execute in storage, not in Trino!</p>
 
             <div className="flex flex-col items-center justify-center flex-1 space-y-3">
               {/* Container Layer: Jupyter and Trino side by side with arrow between */}
@@ -90,18 +91,18 @@ export default function JupyterTrinoPage() {
                 }} />
               </div>
 
-              {/* Arrow from Trino to VAST */}
+              {/* Arrow from Trino to VAST - Pushdown */}
               <div className="flex flex-col items-center text-gray-400">
-                <div className="text-[10px] font-semibold text-center">VastDB Connector</div>
-                <div className="text-[9px] text-cyan-600 dark:text-cyan-400 font-bold">S3 API</div>
+                <div className="text-[10px] font-semibold text-center">Query Pushdown</div>
+                <div className="text-[9px] text-green-600 dark:text-green-400 font-bold">Executed IN Storage</div>
                 <div className="text-2xl">↓</div>
               </div>
 
               {/* VAST Data at bottom */}
               <WorkflowStep step={{
                 id: 3,
-                title: 'VAST Data',
-                subtitle: 'VastDB (S3)',
+                title: 'VAST Storage',
+                subtitle: 'Query Execution',
                 icon: Database,
                 bgColor: 'bg-green-100 dark:bg-green-900/30',
                 borderColor: 'border-green-500 dark:border-green-400',

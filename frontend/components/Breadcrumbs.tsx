@@ -128,7 +128,7 @@ export default function Breadcrumbs({
     : breadcrumbItems;
 
   return (
-    <div className={`h-12 border-b border-border bg-background px-4 sm:px-6 flex items-center ${className || ''}`}>
+    <div className={`h-14 border-b border-border bg-background px-4 sm:px-6 flex items-center ${className || ''}`}>
       <Breadcrumb className="hidden sm:flex">
         <BreadcrumbList>
           {visibleItems.map((item, index) => {
