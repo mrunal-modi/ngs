@@ -47,7 +47,7 @@ export default function JupyterVastPyPage() {
   return (
     <div className="container mx-auto max-w-7xl h-[calc(100vh-12rem)] flex flex-col">
       <div className="mb-1.5">
-        <h1 className="text-lg font-bold mb-0.5">Jupyter Notebooks (Multiprotocol Demo)</h1>
+        <h1 className="text-lg font-bold mb-0.5">Jupyter Notebooks (VASTPY Demo)</h1>
         <p className="text-xs text-muted-foreground">
           Write files via NFS → VAST Storage → Read via S3 | <a href="/s3-browser" className="text-primary hover:underline">View in S3 Browser</a>
         </p>

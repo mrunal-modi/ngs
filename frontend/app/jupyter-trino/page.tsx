@@ -47,7 +47,7 @@ export default function JupyterTrinoPage() {
   return (
     <div className="container mx-auto max-w-7xl h-[calc(100vh-12rem)] flex flex-col">
       <div className="mb-1.5">
-        <h1 className="text-lg font-bold mb-0.5">Trino SQL with Query Pushdown</h1>
+        <h1 className="text-lg font-bold mb-0.5">Jupyter Notebooks (Trino - VASTDB Catalog Demo)</h1>
         <p className="text-xs text-muted-foreground">
           <strong>SQL Pushdown:</strong> Queries execute IN VAST storage, not in Trino - only results transferred | <a href="/jupyter-vastpy" className="text-primary hover:underline">VASTPy SDK Demo</a>
         </p>

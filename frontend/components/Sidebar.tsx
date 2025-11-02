@@ -2,6 +2,7 @@
 
 import React, { useState, useRef } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { ChevronLeft, ChevronRight, ChevronRight as ArrowForward } from 'lucide-react';
 import { getSidebarApps, type AppDefinition } from '@/lib/apps';
@@ -134,7 +135,11 @@ export default function Sidebar({ isOpen, toggleSidebar, closeSidebar, isMobile 
         <div className="flex items-center justify-between p-2 h-14 border-b border-border">
           {isOpen && (
             <Link href="/" className="flex items-center gap-2 px-2">
-              <span className="font-bold text-lg">VAST</span>
+              <img
+                src="/128px-VAST_Data_logo.svg.png"
+                alt="VAST Logo"
+                className="h-8 w-auto"
+              />
             </Link>
           )}
           <Button

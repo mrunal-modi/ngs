@@ -3,6 +3,7 @@
 import React, { useMemo } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { Home } from 'lucide-react';
 import {
   Breadcrumb,
   BreadcrumbList,
@@ -110,7 +111,7 @@ export default function Breadcrumbs({
       };
     });
 
-    return [{ label: 'Home', href: '/', isLast: false }, ...items];
+    return [{ label: '/', href: '/', isLast: false }, ...items];
   }, [pathname, customLabels, showOnHome]);
 
   // Don't render if no breadcrumbs
@@ -151,7 +152,9 @@ export default function Breadcrumbs({
                     <BreadcrumbPage>{item.label}</BreadcrumbPage>
                   ) : (
                     <BreadcrumbLink asChild>
-                      <Link href={item.href}>{item.label}</Link>
+                      <Link href={item.href}>
+                        {item.href === '/' ? <Home size={16} /> : item.label}
+                      </Link>
                     </BreadcrumbLink>
                   )}
                 </BreadcrumbItem>

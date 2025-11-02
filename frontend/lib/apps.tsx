@@ -1,7 +1,7 @@
 /**
  * App definitions for VAST Demo Stack
  */
-import { Database, Server, FileText, BarChart3, FolderOpen, Camera, DollarSign, Code, BookOpen } from 'lucide-react';
+import { Database, Server, FileText, BarChart3, FolderOpen, Camera, DollarSign, Code, BookOpen, Home, Send } from 'lucide-react';
 import type { ReactElement } from 'react';
 
 export interface AppDefinition {
@@ -23,23 +23,23 @@ export const vastApps: AppDefinition[] = [
     id: 'home',
     title: 'Home',
     description: 'Dashboard and overview',
-    icon: <BarChart3 size={18} />,
+    icon: <Home size={18} />,
     path: '/',
     color: '#3b82f6',
-    showInSidebar: true,
+    showInSidebar: false,
   },
   {
     id: 'vast-rest-example',
     title: 'VAST REST API',
     description: 'Interactive REST API automation example',
-    icon: <FileText size={18} />,
+    icon: <Server size={18} />,
     path: '/vast-rest-example',
     color: '#6366f1',
     showInSidebar: true,
   },
   {
     id: 'jupyter-vastpy',
-    title: 'Python SDK',
+    title: 'VASTPY SDK',
     description: 'VASTPy SDK automation examples',
     icon: <Code size={18} />,
     path: '/jupyter-vastpy',
@@ -48,7 +48,7 @@ export const vastApps: AppDefinition[] = [
   },
   {
     id: 'jupyter-trino',
-    title: 'Trino SQL',
+    title: 'VAST Trino',
     description: 'SQL query examples with VASTDB',
     icon: <Database size={18} />,
     path: '/jupyter-trino',
