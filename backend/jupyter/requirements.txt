@@ -6,10 +6,11 @@ seaborn
 jupyter
 plotly
 
-# SQL magic for Jupyter notebooks (pinned to 0.5.0 - newer versions have prettytable bugs)
-ipython-sql==0.5.0
+# SQL magic for Jupyter notebooks - using jupysql (modern replacement for ipython-sql)
+jupysql
 sqlalchemy>=2.0.0
 trino[sqlalchemy]>=0.328.0
+sqlalchemy-trino
 
 # VAST libraries
 vastpy>=0.3.17

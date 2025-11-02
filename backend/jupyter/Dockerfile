@@ -24,14 +24,16 @@ RUN wget -q https://github.com/brentp/mosdepth/releases/download/v${MOSDEPTH_VER
 COPY requirements.txt /tmp/requirements.txt
 RUN pip install --no-cache-dir -r /tmp/requirements.txt
 
-# Copy config loader
+# Copy config loader and IPython startup script
 COPY config.py /home/jovyan/config.py
+COPY ipython_startup.py /home/jovyan/ipython_startup.py
 
 # Copy example notebooks (these will be copied to NFS on startup)
 COPY vastpy-examples/ /home/jovyan/vastpy-examples/
 COPY trino-examples/ /home/jovyan/trino-examples/
 RUN chown -R jovyan:users /home/jovyan/vastpy-examples && \
-    chown -R jovyan:users /home/jovyan/trino-examples
+    chown -R jovyan:users /home/jovyan/trino-examples && \
+    chown jovyan:users /home/jovyan/ipython_startup.py
 
 # Copy startup scripts
 COPY copy-examples.sh /usr/local/bin/copy-examples.sh
