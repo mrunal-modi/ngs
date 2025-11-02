@@ -128,6 +128,8 @@ const UnifiedArchitectureDiagram = () => {
       <h2 className="text-lg font-bold mb-2">VAST Demo Stack Architecture</h2>
       <p className="text-xs text-muted-foreground mb-4">
         <strong>Multiprotocol Convergence:</strong> Same data, multiple access patterns
+        <br />
+        <strong>SQL Pushdown:</strong> Trino queries execute in VAST storage (not in Trino!) - only results transferred
       </p>
 
       <div className="space-y-4">
@@ -275,7 +277,8 @@ const UnifiedArchitectureDiagram = () => {
 
           {/* Arrow from Trino to VAST */}
           <div className="flex flex-col items-center text-gray-400">
-            <div className="text-[10px] font-semibold text-center">SQL (VASTDB)</div>
+            <div className="text-[10px] font-semibold text-center">SQL Pushdown</div>
+            <div className="text-[9px] text-cyan-600 dark:text-cyan-400 font-bold">Queries IN Storage</div>
             <div className="text-2xl">↙</div>
           </div>
 
