@@ -40,7 +40,7 @@ s3:
 # Trino Configuration
 # Used by Jupyter notebooks and frontend to connect to Trino service
 trino:
-  host: "trino"                       # Trino hostname ("trino" for Docker network, or IP for external access)
+  host: "vast-trino"                  # Trino hostname (container name on Docker network)
   port: 8080                          # Trino coordinator port
   user: "admin"                       # Trino username
   catalog: "vast"                     # Default VAST catalog name
