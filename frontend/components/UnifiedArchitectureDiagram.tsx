@@ -189,7 +189,7 @@ const UnifiedArchitectureDiagram = () => {
                 stepNumber={getStepNumber('rest')}
               />
               <div className="mt-1 text-center">
-                <span className="text-[9px] text-indigo-600 dark:text-indigo-400 hover:underline">Click to explore →</span>
+                <span className="text-[9px] text-indigo-600 dark:text-indigo-400 hover:underline">REST API demo →</span>
               </div>
             </Link>
           </div>
@@ -210,7 +210,7 @@ const UnifiedArchitectureDiagram = () => {
                 stepNumber={getStepNumber('vastpy')}
               />
               <div className="mt-1 text-center">
-                <span className="text-[9px] text-purple-600 dark:text-purple-400 hover:underline">Multiprotocol demo →</span>
+                <span className="text-[9px] text-purple-600 dark:text-purple-400 hover:underline">VASTPy SDK →</span>
               </div>
             </Link>
           </div>
@@ -270,13 +270,13 @@ const UnifiedArchitectureDiagram = () => {
           <div className="flex flex-col items-center text-gray-400">
             <div className="text-[10px] font-semibold text-center">SDK (HTTPS)</div>
             <div className="text-[9px] text-green-600 dark:text-green-400 font-bold">+ NFS Write</div>
-            <div className="text-2xl">↓</div>
+            <div className="text-2xl">↘</div>
           </div>
 
           {/* Arrow from Trino to VAST */}
           <div className="flex flex-col items-center text-gray-400">
             <div className="text-[10px] font-semibold text-center">SQL (VASTDB)</div>
-            <div className="text-2xl">↓</div>
+            <div className="text-2xl">↙</div>
           </div>
 
           {/* Arrow from S3 Browser - boto3 Direct Access */}
