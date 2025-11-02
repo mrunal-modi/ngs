@@ -201,9 +201,9 @@ export default function VastPyExamplePage() {
           <div className="bg-card border border-border rounded-lg p-2 flex-1 flex flex-col overflow-hidden">
             <h2 className="text-xs font-semibold mb-1">Workflow Diagram</h2>
 
-            <div className="space-y-1 overflow-y-auto flex-1 pt-3">
+            <div className="flex flex-col items-center justify-center flex-1 space-y-1">
               {WORKFLOW_STEPS.map((step, index) => (
-                <div key={step.id}>
+                <div key={step.id} className="flex flex-col items-center">
                   <WorkflowStep
                     step={step}
                     status={getStepStatus(step.id)}

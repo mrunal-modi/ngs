@@ -17,55 +17,6 @@ interface StepData {
   iconColor: string;
 }
 
-// Define the Trino SQL query workflow
-const WORKFLOW_STEPS: StepData[] = [
-  {
-    id: 1,
-    title: 'Browser',
-    subtitle: 'Your laptop',
-    icon: Monitor,
-    bgColor: 'bg-blue-100 dark:bg-blue-900/30',
-    borderColor: 'border-blue-500 dark:border-blue-400',
-    iconColor: 'text-blue-600 dark:text-blue-400',
-  },
-  {
-    id: 2,
-    title: 'NGINX',
-    subtitle: 'Port 80',
-    icon: Server,
-    bgColor: 'bg-orange-100 dark:bg-orange-900/30',
-    borderColor: 'border-orange-500 dark:border-orange-400',
-    iconColor: 'text-orange-600 dark:text-orange-400',
-  },
-  {
-    id: 3,
-    title: 'Jupyter',
-    subtitle: 'SQL Magic',
-    icon: Code,
-    bgColor: 'bg-purple-100 dark:bg-purple-900/30',
-    borderColor: 'border-purple-500 dark:border-purple-400',
-    iconColor: 'text-purple-600 dark:text-purple-400',
-  },
-  {
-    id: 4,
-    title: 'Trino',
-    subtitle: 'Query Engine',
-    icon: Database,
-    bgColor: 'bg-cyan-100 dark:bg-cyan-900/30',
-    borderColor: 'border-cyan-500 dark:border-cyan-400',
-    iconColor: 'text-cyan-600 dark:text-cyan-400',
-  },
-  {
-    id: 5,
-    title: 'VAST Data',
-    subtitle: 'VastDB (S3)',
-    icon: Database,
-    bgColor: 'bg-green-100 dark:bg-green-900/30',
-    borderColor: 'border-green-500 dark:border-green-400',
-    iconColor: 'text-green-600 dark:text-green-400',
-  },
-];
-
 // Workflow Step Component
 function WorkflowStep({ step }: { step: StepData }) {
   const Icon = step.icon;
@@ -73,11 +24,6 @@ function WorkflowStep({ step }: { step: StepData }) {
   return (
     <div className="flex flex-col items-center">
       <div className="relative">
-        {/* Step number indicator */}
-        <div className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-gray-400 text-white flex items-center justify-center text-[10px] font-medium z-10">
-          {step.id}
-        </div>
-
         {/* Main step icon container */}
         <div className={`w-12 h-12 rounded-lg ${step.bgColor} ${step.borderColor} border-2 flex items-center justify-center`}>
           <Icon className={`w-6 h-6 ${step.iconColor}`} />
@@ -111,19 +57,56 @@ export default function JupyterTrinoPage() {
         {/* Left Panel: Workflow Diagram */}
         <div className="flex flex-col overflow-hidden">
           <div className="bg-card border border-border rounded-lg p-2 flex-1 flex flex-col overflow-hidden">
-            <h2 className="text-xs font-semibold mb-1">Workflow Diagram</h2>
+            <h2 className="text-xs font-semibold mb-1">SQL Query Workflow</h2>
 
-            <div className="space-y-1 overflow-y-auto flex-1 pt-3">
-              {WORKFLOW_STEPS.map((step, index) => (
-                <div key={step.id}>
-                  <WorkflowStep step={step} />
-                  {index < WORKFLOW_STEPS.length - 1 && (
-                    <div className="flex justify-center my-0.5">
-                      <ArrowDown className="h-3 w-3 text-gray-300" />
-                    </div>
-                  )}
+            <div className="flex flex-col items-center justify-center flex-1 space-y-3">
+              {/* Container Layer: Jupyter and Trino side by side with arrow between */}
+              <div className="flex items-center justify-center gap-3">
+                <WorkflowStep step={{
+                  id: 1,
+                  title: 'Jupyter',
+                  subtitle: 'SQL Magic',
+                  icon: Code,
+                  bgColor: 'bg-purple-100 dark:bg-purple-900/30',
+                  borderColor: 'border-purple-500 dark:border-purple-400',
+                  iconColor: 'text-purple-600 dark:text-purple-400',
+                }} />
+
+                {/* Arrow between Jupyter and Trino */}
+                <div className="flex flex-col items-center text-gray-400">
+                  <div className="text-[10px] font-semibold text-center">IPython Magic</div>
+                  <div className="text-[9px] text-purple-600 dark:text-purple-400 font-bold">%%sql</div>
+                  <div className="text-2xl">→</div>
                 </div>
-              ))}
+
+                <WorkflowStep step={{
+                  id: 2,
+                  title: 'Trino',
+                  subtitle: 'Query Engine',
+                  icon: Database,
+                  bgColor: 'bg-cyan-100 dark:bg-cyan-900/30',
+                  borderColor: 'border-cyan-500 dark:border-cyan-400',
+                  iconColor: 'text-cyan-600 dark:text-cyan-400',
+                }} />
+              </div>
+
+              {/* Arrow from Trino to VAST */}
+              <div className="flex flex-col items-center text-gray-400">
+                <div className="text-[10px] font-semibold text-center">VastDB Connector</div>
+                <div className="text-[9px] text-cyan-600 dark:text-cyan-400 font-bold">S3 API</div>
+                <div className="text-2xl">↓</div>
+              </div>
+
+              {/* VAST Data at bottom */}
+              <WorkflowStep step={{
+                id: 3,
+                title: 'VAST Data',
+                subtitle: 'VastDB (S3)',
+                icon: Database,
+                bgColor: 'bg-green-100 dark:bg-green-900/30',
+                borderColor: 'border-green-500 dark:border-green-400',
+                iconColor: 'text-green-600 dark:text-green-400',
+              }} />
             </div>
           </div>
         </div>
