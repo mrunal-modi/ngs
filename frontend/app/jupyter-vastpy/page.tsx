@@ -1,5 +1,6 @@
 'use client';
 
+import React from 'react';
 import {
   Monitor, Server, Code, Database, ArrowDown, ExternalLink
 } from 'lucide-react';
@@ -20,39 +21,39 @@ interface StepData {
 const WORKFLOW_STEPS: StepData[] = [
   {
     id: 1,
-    title: 'Jupyter (Write)',
-    subtitle: 'VASTPy → NFS mount',
+    title: 'Browser',
+    subtitle: 'Your laptop',
+    icon: Monitor,
+    bgColor: 'bg-blue-100 dark:bg-blue-900/30',
+    borderColor: 'border-blue-500 dark:border-blue-400',
+    iconColor: 'text-blue-600 dark:text-blue-400',
+  },
+  {
+    id: 2,
+    title: 'NGINX',
+    subtitle: 'Port 80',
+    icon: Server,
+    bgColor: 'bg-orange-100 dark:bg-orange-900/30',
+    borderColor: 'border-orange-500 dark:border-orange-400',
+    iconColor: 'text-orange-600 dark:text-orange-400',
+  },
+  {
+    id: 3,
+    title: 'Jupyter',
+    subtitle: 'VASTPy SDK',
     icon: Code,
     bgColor: 'bg-purple-100 dark:bg-purple-900/30',
     borderColor: 'border-purple-500 dark:border-purple-400',
     iconColor: 'text-purple-600 dark:text-purple-400',
   },
   {
-    id: 2,
-    title: 'VAST Storage',
-    subtitle: 'Multiprotocol (S3 + NFS)',
+    id: 4,
+    title: 'VAST Data',
+    subtitle: 'NFS Write',
     icon: Database,
     bgColor: 'bg-green-100 dark:bg-green-900/30',
     borderColor: 'border-green-500 dark:border-green-400',
     iconColor: 'text-green-600 dark:text-green-400',
-  },
-  {
-    id: 3,
-    title: 'S3 Browser (Read)',
-    subtitle: 'boto3 → S3 API',
-    icon: Server,
-    bgColor: 'bg-amber-100 dark:bg-amber-900/30',
-    borderColor: 'border-amber-500 dark:border-amber-400',
-    iconColor: 'text-amber-600 dark:text-amber-400',
-  },
-  {
-    id: 4,
-    title: 'Your Browser',
-    subtitle: 'View via Web UI',
-    icon: Monitor,
-    bgColor: 'bg-blue-100 dark:bg-blue-900/30',
-    borderColor: 'border-blue-500 dark:border-blue-400',
-    iconColor: 'text-blue-600 dark:text-blue-400',
   },
 ];
 

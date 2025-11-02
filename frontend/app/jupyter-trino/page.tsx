@@ -1,5 +1,6 @@
 'use client';
 
+import React from 'react';
 import {
   Monitor, Server, Code, Database, ArrowDown, ExternalLink
 } from 'lucide-react';
@@ -39,7 +40,7 @@ const WORKFLOW_STEPS: StepData[] = [
   {
     id: 3,
     title: 'Jupyter',
-    subtitle: 'SQL Magic → trino-python',
+    subtitle: 'SQL Magic',
     icon: Code,
     bgColor: 'bg-purple-100 dark:bg-purple-900/30',
     borderColor: 'border-purple-500 dark:border-purple-400',
@@ -48,7 +49,7 @@ const WORKFLOW_STEPS: StepData[] = [
   {
     id: 4,
     title: 'Trino',
-    subtitle: 'Query Engine :8080',
+    subtitle: 'Query Engine',
     icon: Database,
     bgColor: 'bg-cyan-100 dark:bg-cyan-900/30',
     borderColor: 'border-cyan-500 dark:border-cyan-400',
@@ -56,21 +57,12 @@ const WORKFLOW_STEPS: StepData[] = [
   },
   {
     id: 5,
-    title: 'VastDB',
-    subtitle: 'S3 Connector',
+    title: 'VAST Data',
+    subtitle: 'VastDB (S3)',
     icon: Database,
     bgColor: 'bg-green-100 dark:bg-green-900/30',
     borderColor: 'border-green-500 dark:border-green-400',
     iconColor: 'text-green-600 dark:text-green-400',
-  },
-  {
-    id: 6,
-    title: 'Query Results',
-    subtitle: 'Back to Browser',
-    icon: Monitor,
-    bgColor: 'bg-blue-100 dark:bg-blue-900/30',
-    borderColor: 'border-blue-500 dark:border-blue-400',
-    iconColor: 'text-blue-600 dark:text-blue-400',
   },
 ];
 
