@@ -7,6 +7,7 @@ No FUSE, no filesystem emulation - direct object storage API
 
 from fastapi import FastAPI, HTTPException, Response, UploadFile, File
 from fastapi.responses import StreamingResponse, HTMLResponse
+from fastapi.middleware.cors import CORSMiddleware
 import boto3
 from botocore.exceptions import ClientError
 import yaml
@@ -15,6 +16,15 @@ from pathlib import Path
 from typing import Optional
 
 app = FastAPI(title="VAST S3 Browser")
+
+# CORS middleware (allow frontend to call backend during local development)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # In production, restrict to specific origins
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 # Load configuration (same pattern as other services)
 def load_config():
