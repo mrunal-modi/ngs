@@ -28,35 +28,37 @@ make run                              # Rebuild with your configuration
 └──────┬──────┘
        │ HTTP
        ▼
-┌─────────────────────────────────────────────────────────────┐
-│                        SERVER                               │
-│  ┌───────────────────────────────────────────────────────┐ │
-│  │                     Nginx :80                         │ │
-│  │  Routes all traffic to correct service               │ │
-│  └─┬──────────┬────────────┬──────────┬─────────────────┘ │
-│    │          │            │          │                    │
-│    ▼          ▼            ▼          ▼                    │
-│  ┌────┐   ┌─────┐     ┌──────┐   ┌────────┐              │
-│  │Next│   │VAST │     │Trino │   │Jupyter │              │
-│  │.js │   │ API │     │:8080 │   │  :8888 │              │
-│  │:3000   │:8000│     └───┬──┘   └───┬────┘              │
-│  └────┘   └──┬──┘         │          │                    │
-│             │              │          │                    │
-└─────────────┼──────────────┼──────────┼────────────────────┘
-              │              │          │
-              ▼              ▼          ▼
-        ┌──────────────────────────────────┐
-        │      VAST Storage Cluster        │
-        │  ┌──────────┬──────────────────┐ │
-        │  │REST API  │  Trino/VASTDB    │ │
-        │  │  :443    │    Catalog       │ │
-        │  └──────────┴──────────────────┘ │
-        │                                  │
-        │  • NFS/SMB (file access)        │
-        │  • S3 (object storage)          │
-        │  • REST API (management)        │
-        │  • VASTDB (metadata queries)    │
-        └──────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────┐
+│                        SERVER                                   │
+│  ┌───────────────────────────────────────────────────────────┐ │
+│  │                     Nginx :80                             │ │
+│  │  Routes all traffic to correct service                   │ │
+│  └─┬──────────┬────────────┬──────────┬──────────┬──────────┘ │
+│    │          │            │          │          │             │
+│    ▼          ▼            ▼          ▼          ▼             │
+│  ┌────┐   ┌─────┐     ┌──────┐   ┌────────┐ ┌────────┐       │
+│  │Next│   │VAST │     │S3    │   │Trino   │ │Jupyter │       │
+│  │.js │   │ API │     │Brows │   │ :8080  │ │ :8888  │       │
+│  │:3000   │:8000│     │:8081 │   └───┬────┘ └───┬────┘       │
+│  └────┘   └──┬──┘     └──┬───┘       │          │             │
+│             │             │           │          │             │
+└─────────────┼─────────────┼───────────┼──────────┼─────────────┘
+              │             │           │          │
+              │(REST API)   │(S3 boto3) │(SQL)     │(NFS mount)
+              ▼             ▼           ▼          ▼
+        ┌──────────────────────────────────────────────┐
+        │      VAST Storage Cluster (340TB)           │
+        │  ┌────────────┬────────────┬──────────────┐ │
+        │  │ REST API   │  S3 :80    │ Trino/VASTDB │ │
+        │  │   :443     │  (boto3)   │   Catalog    │ │
+        │  └────────────┴────────────┴──────────────┘ │
+        │                                              │
+        │  • NFS mount: /mmodi/jupyter-notebooks      │
+        │  • S3 bucket: s3://mmodi-jupyter-notebooks/ │
+        │  • SAME DATA (multiprotocol access!)        │
+        │  • REST API (management)                    │
+        │  • VASTDB (metadata queries)                │
+        └──────────────────────────────────────────────┘
 ```
 
 ---
@@ -69,6 +71,8 @@ make run                              # Rebuild with your configuration
 **Routes**:
 - `/` → Frontend (Next.js UI)
 - `/api/vast/*` → VAST API (REST proxy)
+- `/api/s3/*` → VAST API (S3 config)
+- `/api/s3-browser/*` → S3 Browser (boto3 APIs: list, download, delete)
 - `/api/trino/*` → Trino (SQL queries)
 - `/jupyter/*` → Jupyter (notebooks)
 
@@ -79,7 +83,7 @@ make run                              # Rebuild with your configuration
 
 **Pages**:
 - Dashboard - Overview and navigation
-- S3 Browser - Upload/download files
+- S3 Browser - Multiprotocol demo (NFS write → S3 read)
 - VAST REST API - Views, snapshots, quotas
 - Jupyter VASTPy - Python SDK examples
 - Jupyter Trino - SQL query examples
@@ -125,6 +129,23 @@ make run                              # Rebuild with your configuration
 - JupyterLab interface
 
 **Access**: Embedded iframe in frontend or direct URL
+
+### 6. S3 Browser (boto3) - Port 8081 (Internal)
+**Purpose**: Demonstrate VAST multiprotocol access (NFS + S3 on same data)
+
+**Responsibilities**:
+- Reads S3 buckets via boto3 (AWS SDK for Python)
+- Provides JSON APIs for file listing, download, delete
+- Uses credentials from secrets.yaml (server-side only)
+- Demonstrates HPC pattern: direct S3 API access
+
+**Multiprotocol Demo**:
+- Jupyter writes `.ipynb` files via **NFS** (`/mnt/mmodi/jupyter-notebooks`)
+- S3 Browser reads same files via **S3** (`s3://mmodi-jupyter-notebooks/`)
+- Same storage, different protocols, zero replication
+- Proves VAST's multiprotocol capability
+
+**Language**: Python 3.11 + FastAPI + boto3
 
 ---
 
@@ -211,6 +232,22 @@ Browser → Nginx → Jupyter Container → %sql magic → Trino → VASTDB
 ```
 **Example**: `%%sql SELECT * FROM "bucket|schema".table`
 **Used by**: Trino example notebooks
+
+### Pattern 4: S3 Browser (Multiprotocol Demo)
+```
+Browser → Nginx → S3 Browser Container → boto3 → VAST S3 :80
+                                                      ↓
+                                          s3://mmodi-jupyter-notebooks/
+                                                      ↕
+                                               SAME STORAGE
+                                                      ↕
+                                        /mmodi/jupyter-notebooks (NFS)
+                                                      ↑
+                                  Jupyter Container (NFS mount)
+```
+**Example**: List/download notebooks written via NFS, read via S3
+**Used by**: S3 Browser page (demonstrates multiprotocol access)
+**Key Feature**: Same files accessible via both NFS and S3 protocols simultaneously
 
 ---
 
@@ -352,15 +389,31 @@ VAST Cluster → NFS Export → Server → Docker Volume → Jupyter Container
 - `scripts/fix-nfs-permissions.sh` - Fix ownership
 - `scripts/check-jupyter-setup.sh` - Diagnostic tool
 
-### S3 Access
+### S3 Access (Multiprotocol Demo)
 ```
-Browser → VAST API → boto3 → VAST S3 Endpoint (172.200.204.100:80)
+Browser → Nginx → S3 Browser Container → boto3 → VAST S3 Endpoint (172.200.204.100:80)
+                                                          ↓
+                                                   s3://mmodi-jupyter-notebooks/
+                                                          ↕
+                                                   SAME STORAGE
+                                                          ↕
+                                              /mmodi/jupyter-notebooks (NFS)
+                                                          ↑
+                                    Jupyter Container (NFS mount)
 ```
 
+**Multiprotocol Pattern** (Core Demo Feature):
+1. **Jupyter writes notebooks** → NFS protocol → `/home/jovyan/work` (mounted from VAST NFS)
+2. **S3 Browser reads same files** → S3 protocol via boto3 → `s3://mmodi-jupyter-notebooks/`
+3. **Same underlying data** → VAST Storage (172.200.204.100) serves both protocols simultaneously
+4. **Zero replication** → Write via NFS, read via S3, instant visibility
+
 **Features**:
-- Upload/download via frontend
-- Files stored in VAST S3 buckets
-- Credentials managed by VAST API container
+- Frontend: Next.js renders file browser UI
+- Backend: `vast-s3-browser` container uses boto3 (HPC pattern)
+- List/download/delete files via S3 API
+- Credentials managed server-side (never exposed to browser)
+- Demonstrates VAST's multiprotocol capability (NFS + S3 on same data)
 
 ---
 
@@ -525,6 +578,7 @@ All containers on same bridge network:
 | Nginx | 80 | 80 | Public |
 | Frontend | 3000 | - | Via Nginx |
 | VAST API | 8000 | - | Via Nginx |
+| S3 Browser | 8081 | - | Via Nginx |
 | Trino | 8080 | - | Via Nginx |
 | Jupyter | 8888 | - | Via Nginx |
 

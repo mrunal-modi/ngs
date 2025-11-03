@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import {
-  Monitor, Server, FolderOpen, Database, ArrowDown, Code
+  FolderOpen, Database, Code, File, Folder, Download, Trash2
 } from 'lucide-react';
 
 // Step data interface
@@ -23,6 +23,21 @@ interface VastView {
   path: string;
   protocol: string;
   bucket: string;
+}
+
+// S3 Object interfaces (from s3-browser backend)
+interface S3Object {
+  key: string;
+  size: number;
+  last_modified: string;
+}
+
+interface S3ListResponse {
+  bucket: string;
+  prefix: string;
+  prefixes: string[];
+  objects: S3Object[];
+  count: number;
 }
 
 // Workflow Step Component
@@ -57,6 +72,13 @@ export default function S3BrowserPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  // S3 browser state
+  const [currentPrefix, setCurrentPrefix] = useState<string>('');
+  const [s3Objects, setS3Objects] = useState<S3Object[]>([]);
+  const [s3Prefixes, setS3Prefixes] = useState<string[]>([]);
+  const [s3Loading, setS3Loading] = useState(false);
+  const [s3Error, setS3Error] = useState<string | null>(null);
+
   // Fetch S3-enabled views from VAST REST API
   useEffect(() => {
     const fetchViews = async () => {
@@ -65,7 +87,7 @@ export default function S3BrowserPage() {
         setError(null);
 
         // Fetch ALL views (we'll filter for S3-enabled ones client-side)
-        const response = await fetch('/api/vast/views?page_size=1000');
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || ''}/api/vast/views?page_size=1000`);
 
         if (!response.ok) {
           throw new Error(`Failed to fetch views: ${response.statusText}`);
@@ -81,7 +103,7 @@ export default function S3BrowserPage() {
         setFilteredViews(s3Views);
 
         // Fetch default bucket from config
-        const configResponse = await fetch('/api/s3/config');
+        const configResponse = await fetch(`${process.env.NEXT_PUBLIC_API_URL || ''}/api/s3/config`);
         const configData = await configResponse.json();
         const defaultBkt = configData.default_bucket || '';
         setDefaultBucket(defaultBkt);
@@ -124,13 +146,91 @@ export default function S3BrowserPage() {
     }
   }, [searchQuery, views]);
 
+  // Fetch S3 objects from s3-browser backend (boto3)
+  const fetchS3Objects = async (bucket: string, prefix: string = '') => {
+    if (!bucket) return;
+
+    try {
+      setS3Loading(true);
+      setS3Error(null);
+
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL || ''}/api/s3-browser/api/list?bucket=${encodeURIComponent(bucket)}&prefix=${encodeURIComponent(prefix)}`
+      );
+
+      if (!response.ok) {
+        throw new Error(`Failed to list S3 objects: ${response.statusText}`);
+      }
+
+      const data: S3ListResponse = await response.json();
+      setS3Objects(data.objects || []);
+      setS3Prefixes(data.prefixes || []);
+    } catch (err) {
+      console.error('Error fetching S3 objects:', err);
+      setS3Error(err instanceof Error ? err.message : 'Failed to load S3 objects');
+      setS3Objects([]);
+      setS3Prefixes([]);
+    } finally {
+      setS3Loading(false);
+    }
+  };
+
   // Update view path when bucket changes
   const handleBucketChange = (bucketName: string) => {
     setSelectedBucket(bucketName);
+    setCurrentPrefix('');
     const view = views.find(v => v.bucket === bucketName);
     if (view) {
       setSelectedViewPath(view.path);
     }
+  };
+
+  // Fetch S3 objects when bucket or prefix changes
+  useEffect(() => {
+    if (selectedBucket) {
+      fetchS3Objects(selectedBucket, currentPrefix);
+    }
+  }, [selectedBucket, currentPrefix]);
+
+  // Navigate to a folder
+  const navigateToPrefix = (prefix: string) => {
+    setCurrentPrefix(prefix);
+  };
+
+  // Download a file
+  const downloadFile = (key: string) => {
+    const url = `${process.env.NEXT_PUBLIC_API_URL || ''}/api/s3-browser/api/download?bucket=${encodeURIComponent(selectedBucket)}&key=${encodeURIComponent(key)}`;
+    window.open(url, '_blank');
+  };
+
+  // Delete a file
+  const deleteFile = async (key: string) => {
+    if (!confirm(`Delete ${key}?`)) return;
+
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL || ''}/api/s3-browser/api/delete?bucket=${encodeURIComponent(selectedBucket)}&key=${encodeURIComponent(key)}`,
+        { method: 'DELETE' }
+      );
+
+      if (!response.ok) {
+        throw new Error('Delete failed');
+      }
+
+      // Refresh the list
+      await fetchS3Objects(selectedBucket, currentPrefix);
+    } catch (err) {
+      alert(`Failed to delete: ${err instanceof Error ? err.message : 'Unknown error'}`);
+    }
+  };
+
+  // Format bytes to human-readable size
+  const formatBytes = (bytes: number): string => {
+    if (bytes === 0) return '0 B';
+    const k = 1024;
+    const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return `${Math.round((bytes / Math.pow(k, i)) * 100) / 100} ${sizes[i]}`;
   };
 
   return (
@@ -249,24 +349,122 @@ export default function S3BrowserPage() {
             )}
           </div>
 
-          {/* S3 Browser Iframe (HPC-Style boto3) */}
-          <div className="bg-card border border-border rounded-lg flex-1 overflow-hidden">
+          {/* S3 Browser (HPC-Style boto3) */}
+          <div className="bg-card border border-border rounded-lg flex-1 overflow-hidden flex flex-col">
             <div className="bg-blue-50 dark:bg-blue-900/20 border-b border-border p-1.5">
               <p className="text-[10px] text-blue-900 dark:text-blue-100">
-                <strong>Direct boto3 S3 API</strong> (same as: <code className="text-[9px]">aws s3 ls s3://{selectedBucket || 'bucket'}/</code>)
+                <strong>Direct boto3 S3 API</strong> (same as: <code className="text-[9px]">aws s3 ls s3://{selectedBucket || 'bucket'}/{currentPrefix}</code>)
               </p>
             </div>
-            {selectedBucket ? (
-              <iframe
-                src={`/api/s3-browser?bucket=${encodeURIComponent(selectedBucket)}`}
-                className="w-full border-0"
-                style={{ height: 'calc(100% - 32px)' }}
-                title="S3 Browser (boto3)"
-                key={selectedBucket}
-              />
-            ) : (
+
+            {!selectedBucket ? (
               <div className="flex items-center justify-center h-full text-xs text-muted-foreground">
                 Select an S3 bucket to browse
+              </div>
+            ) : s3Loading ? (
+              <div className="flex items-center justify-center h-full text-xs text-muted-foreground">
+                Loading files from S3...
+              </div>
+            ) : s3Error ? (
+              <div className="flex items-center justify-center h-full text-xs text-red-600 dark:text-red-400">
+                Error: {s3Error}
+              </div>
+            ) : (
+              <div className="flex-1 overflow-auto p-2">
+                {/* Breadcrumb navigation */}
+                {currentPrefix && (
+                  <div className="mb-2 text-[10px] text-muted-foreground">
+                    <span className="text-primary cursor-pointer hover:underline" onClick={() => navigateToPrefix('')}>
+                      {selectedBucket}
+                    </span>
+                    {currentPrefix.split('/').filter(Boolean).map((part, idx, arr) => (
+                      <span key={idx}>
+                        {' / '}
+                        <span
+                          className="text-primary cursor-pointer hover:underline"
+                          onClick={() => navigateToPrefix(arr.slice(0, idx + 1).join('/') + '/')}
+                        >
+                          {part}
+                        </span>
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                {/* File listing */}
+                <div className="space-y-0.5">
+                  {/* Parent directory navigation */}
+                  {currentPrefix && (
+                    <div
+                      className="flex items-center gap-2 p-1.5 hover:bg-accent rounded cursor-pointer text-xs"
+                      onClick={() => {
+                        const parts = currentPrefix.split('/').filter(Boolean);
+                        const parentPrefix = parts.slice(0, -1).join('/');
+                        navigateToPrefix(parentPrefix ? parentPrefix + '/' : '');
+                      }}
+                    >
+                      <Folder className="w-4 h-4 text-muted-foreground" />
+                      <span className="font-semibold">..</span>
+                    </div>
+                  )}
+
+                  {/* Directories (prefixes) */}
+                  {s3Prefixes.map((prefix) => {
+                    const dirName = prefix.split('/').slice(-2)[0];
+                    return (
+                      <div
+                        key={prefix}
+                        className="flex items-center gap-2 p-1.5 hover:bg-accent rounded cursor-pointer text-xs"
+                        onClick={() => navigateToPrefix(prefix)}
+                      >
+                        <Folder className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                        <span className="font-semibold">{dirName}/</span>
+                      </div>
+                    );
+                  })}
+
+                  {/* Files (objects) */}
+                  {s3Objects
+                    .filter(obj => !obj.key.endsWith('/'))
+                    .map((obj) => {
+                      const fileName = obj.key.split('/').pop() || obj.key;
+                      const date = new Date(obj.last_modified).toLocaleString();
+                      return (
+                        <div
+                          key={obj.key}
+                          className="flex items-center gap-2 p-1.5 hover:bg-accent rounded text-xs group"
+                        >
+                          <File className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                          <span className="flex-1 truncate">{fileName}</span>
+                          <span className="text-[10px] text-muted-foreground">{formatBytes(obj.size)}</span>
+                          <span className="text-[10px] text-muted-foreground hidden lg:inline">{date}</span>
+                          <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <button
+                              onClick={() => downloadFile(obj.key)}
+                              className="p-1 hover:bg-background rounded"
+                              title="Download"
+                            >
+                              <Download className="w-3 h-3 text-blue-600 dark:text-blue-400" />
+                            </button>
+                            <button
+                              onClick={() => deleteFile(obj.key)}
+                              className="p-1 hover:bg-background rounded"
+                              title="Delete"
+                            >
+                              <Trash2 className="w-3 h-3 text-red-600 dark:text-red-400" />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+
+                  {/* Empty state */}
+                  {s3Prefixes.length === 0 && s3Objects.length === 0 && (
+                    <div className="text-center py-8 text-xs text-muted-foreground">
+                      No files or folders found
+                    </div>
+                  )}
+                </div>
               </div>
             )}
           </div>

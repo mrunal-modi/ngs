@@ -41,7 +41,7 @@ function WorkflowStep({ step }: { step: StepData }) {
 
 export default function JupyterVastPyPage() {
   const handleOpenJupyter = () => {
-    window.open('/jupyter/lab', '_blank');
+    window.open(`${process.env.NEXT_PUBLIC_API_URL || ''}/jupyter/lab`, '_blank');
   };
 
   return (
