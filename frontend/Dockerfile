@@ -34,9 +34,11 @@ RUN addgroup --system --gid 1001 nodejs
 RUN adduser --system --uid 1001 nextjs
 
 # Copy built application
-# Copy public folder if it exists (optional)
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+
+# Copy public folder (contains VAST logo and other static assets)
+COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 
 USER nextjs
 
