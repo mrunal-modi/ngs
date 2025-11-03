@@ -17,14 +17,21 @@ try:
     with open('/etc/vast/secrets.yaml', 'r') as f:
         secrets = yaml.safe_load(f)
 
-    # Export S3/VastDB credentials
+    # Export VastDB credentials (separate from S3 credentials)
     if 's3_endpoint' in secrets:
         print(f"export VASTDB_ENDPOINT='{secrets['s3_endpoint']}'")
     if 's3_data_endpoints' in secrets:
         print(f"export VASTDB_DATA_ENDPOINTS='{secrets['s3_data_endpoints']}'")
-    if 's3_access_key' in secrets:
+
+    # Try new vastdb_access_key first, fallback to s3_access_key for backward compatibility
+    if 'vastdb_access_key' in secrets:
+        print(f"export VASTDB_ACCESS_KEY='{secrets['vastdb_access_key']}'")
+    elif 's3_access_key' in secrets:
         print(f"export VASTDB_ACCESS_KEY='{secrets['s3_access_key']}'")
-    if 's3_secret_key' in secrets:
+
+    if 'vastdb_secret_key' in secrets:
+        print(f"export VASTDB_SECRET_KEY='{secrets['vastdb_secret_key']}'")
+    elif 's3_secret_key' in secrets:
         print(f"export VASTDB_SECRET_KEY='{secrets['s3_secret_key']}'")
 
     # Debug: Print success message
