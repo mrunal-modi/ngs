@@ -1,27 +1,27 @@
 # Credentials Update Instructions
 
 ## Context
-Separating S3 credentials from VASTDB credentials to avoid policy conflicts and enable proper permissions.
+Switching to new S3 access key to resolve upload permission issues.
 
 ## What Changed
 
-### Before (Single Credential Set)
-- One access key (`0TQEBZXURB7V5O1DZCR5`) used for both S3 and VASTDB operations
-- Policies: `mmodi-data-query` + `mmodi-s3-policy` (potential conflict)
+### Before
+- Access key: `0TQEBZXURB7V5O1DZCR5`
+- Policies: `mmodi-data-query` + `mmodi-s3-policy`
+- Issue: Upload operations failing with AccessDenied
 
-### After (Separate Credentials)
-- **VASTDB credentials**: Existing key (`0TQEBZXURB7V5O1DZCR5`) with `mmodi-data-query` policy
-  - Used by: Trino SQL queries, Jupyter notebooks accessing VASTDB
-- **S3 credentials**: New key with `mmodi-s3-policy` only
-  - Used by: S3 Browser uploads/downloads, direct S3 access
+### After
+- Access key: `MEFW51YXS35P7JIUVDPT` (new key)
+- Policies: Same user, same policies (`mmodi-data-query` + `mmodi-s3-policy`)
+- Benefit: Fresh key without policy propagation issues, better for auditing
 
 ## Steps to Update
 
-### 1. Create New S3 Access Key in VAST UI
-1. Go to VAST UI → Users → Select your user (mrunal modi)
-2. Create a **new S3 access key**
-3. Assign **ONLY** the `mmodi-s3-policy` to this new key
-4. Copy the new access key and secret key
+### 1. New S3 Access Key Created ✅
+- Access Key: `MEFW51YXS35P7JIUVDPT`
+- Secret Key: `uDbS7jDj6NyPddP5o09rpeHQB6c+od3dzriAY4kD`
+- Same user, same policies as before
+- Already added to `backend/secrets.sample.yaml`
 
 ### 2. Update secrets.yaml on Server
 SSH to server and edit `/home/mrunal.modi/vast-demo-stack/backend/secrets.yaml`:
@@ -38,15 +38,11 @@ Update the file to:
 # VAST Management API password
 vast_password: "123456"
 
-# S3 Credentials (for S3 Browser and direct S3 operations)
+# S3 / VastDB Credentials (shared for all S3-based operations)
 s3_endpoint: "http://172.200.204.100:80"
 s3_data_endpoints: "http://172.200.204.100:80"
-s3_access_key: "<YOUR_NEW_S3_ACCESS_KEY>"    # New key with mmodi-s3-policy
-s3_secret_key: "<YOUR_NEW_S3_SECRET_KEY>"    # New secret
-
-# VastDB Credentials (for Trino SQL queries)
-vastdb_access_key: "0TQEBZXURB7V5O1DZCR5"    # Existing key with mmodi-data-query
-vastdb_secret_key: "JpAViusIeu5m7AnsjX1XrgQ2RfLDcuYwdITBiETL"
+s3_access_key: "MEFW51YXS35P7JIUVDPT"
+s3_secret_key: "uDbS7jDj6NyPddP5o09rpeHQB6c+od3dzriAY4kD"
 ```
 
 ### 3. Rebuild and Restart Containers
@@ -71,12 +67,13 @@ This will:
 ## Files Modified
 
 ### `/backend/secrets.sample.yaml`
-- Added `vastdb_access_key` and `vastdb_secret_key` fields
-- Updated comments to clarify which credentials are used where
+- Updated to use new access key: `MEFW51YXS35P7JIUVDPT`
+- Updated secret key
+- Simplified to single credential set (both S3 and VASTDB use same credentials)
 
 ### `/backend/trino/trino-entrypoint.sh`
-- Updated to load `vastdb_access_key` and `vastdb_secret_key` for Trino
-- Falls back to `s3_access_key` for backward compatibility
+- Added support for separate `vastdb_access_key` field (optional)
+- Falls back to `s3_access_key` if `vastdb_access_key` not present (used in this case)
 
 ### `/backend/s3-browser/app.py`
 - No changes needed - already uses `s3_access_key` and `s3_secret_key`
@@ -105,12 +102,18 @@ After updating and restarting:
 
 ## Rollback
 
-If something goes wrong, revert `secrets.yaml` to use `s3_access_key` for both:
+If something goes wrong, revert `secrets.yaml` to use the old access key:
 
 ```yaml
 s3_access_key: "0TQEBZXURB7V5O1DZCR5"
 s3_secret_key: "JpAViusIeu5m7AnsjX1XrgQ2RfLDcuYwdITBiETL"
-# Comment out vastdb_* fields - trino-entrypoint.sh will fall back to s3_*
 ```
 
 Then run `make restart`.
+
+## Why This Might Fix the Issue
+
+Even though both keys belong to the same user with the same policies, using a fresh key can resolve:
+1. **Policy propagation delays**: Old key might have cached old policy state
+2. **Stale credentials**: New key has clean state from creation
+3. **Better auditing**: Can track which operations use which key
