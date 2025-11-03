@@ -411,7 +411,9 @@ async def delete_object(bucket: str, key: str):
         return {"success": True, "bucket": bucket, "key": key}
 
     except ClientError as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        error_msg = f"S3 delete failed: {str(e)}"
+        print(f"❌ DELETE ERROR - Bucket: {bucket}, Key: {key}, Error: {e}")
+        raise HTTPException(status_code=500, detail=error_msg)
 
 
 @app.get("/health")
