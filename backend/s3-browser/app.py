@@ -41,15 +41,12 @@ def load_config():
             with open(secrets_file) as f:
                 secrets = yaml.safe_load(f)
 
-            # Get S3 credentials from vastdb section (same as Trino uses)
-            vastdb = secrets.get('vastdb', {})
-
             return {
                 'endpoint': config['s3']['endpoint'],
                 'region': config['s3'].get('region', 'us-east-1'),
                 'verify_ssl': config['s3'].get('verify_ssl', False),
-                'access_key': vastdb.get('access_key', ''),
-                'secret_key': vastdb.get('secret_key', ''),
+                'access_key': secrets.get('s3_access_key', ''),
+                'secret_key': secrets.get('s3_secret_key', ''),
                 'default_bucket': config['s3'].get('default_bucket', '')
             }
 
