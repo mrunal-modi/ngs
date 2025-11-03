@@ -386,11 +386,15 @@ async def upload_object(bucket: str, key: str, file: UploadFile = File(...)):
         # Upload to S3
         s3_client.put_object(Bucket=bucket, Key=key, Body=file_content)
 
+        print(f"✅ UPLOAD SUCCESS - Bucket: {bucket}, Key: {key}, Size: {len(file_content)} bytes")
         return {"success": True, "bucket": bucket, "key": key, "size": len(file_content)}
 
     except ClientError as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        error_msg = f"S3 upload failed: {str(e)}"
+        print(f"❌ UPLOAD ERROR - Bucket: {bucket}, Key: {key}, Error: {e}")
+        raise HTTPException(status_code=500, detail=error_msg)
     except Exception as e:
+        print(f"❌ UPLOAD ERROR - Bucket: {bucket}, Key: {key}, Error: {e}")
         raise HTTPException(status_code=500, detail=f"Upload failed: {str(e)}")
 
 
