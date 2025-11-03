@@ -1,7 +1,59 @@
 # VAST Demo Stack - Architecture Guide
 
-**Last Updated**: 2025-11-01
+**Last Updated**: 2025-11-03
 **Status**: Production Ready
+
+---
+
+## ⚠️ IMPORTANT: Development Workflow
+
+### DO NOT BUILD CONTAINERS LOCALLY
+
+This project uses a **server-based development workflow**:
+
+**✅ Correct Approach:**
+```bash
+# On your laptop (local development)
+cd frontend/
+npm install
+npm run dev                    # Frontend runs on localhost:3000
+
+# Edit code in your IDE (VSCode, etc.)
+# Frontend hot-reloads automatically
+# API calls go to server via NEXT_PUBLIC_API_URL
+```
+
+**On Server (10.143.11.111):**
+```bash
+# Deploy backend containers to server
+make run                       # Builds all backend containers on server
+# All backend services (API, S3 browser, Trino, Jupyter) run here
+```
+
+**❌ Wrong Approach:**
+- Building Docker containers on your laptop
+- Running `docker-compose up` locally
+- Trying to run the full stack locally
+
+### Why This Architecture?
+
+1. **Backend requires server resources**: VAST cluster access, NFS mounts, 340TB storage
+2. **Frontend development speed**: Hot-reload with `npm run dev` is faster than container rebuilds
+3. **CORS enabled**: Backend containers have CORS middleware for local frontend development
+4. **Simple deployment**: One `make run` command deploys everything to server
+
+### Configuration
+
+**Local `.env.local` (frontend only):**
+```bash
+NEXT_PUBLIC_API_URL=http://10.143.11.111
+```
+
+**Server (backend containers):**
+- `backend/config.yaml` - Application settings
+- `backend/secrets.yaml` - Credentials (gitignored)
+
+---
 
 ## Quick Reference
 
@@ -138,6 +190,7 @@ make run                              # Rebuild with your configuration
 - Provides JSON APIs for file listing, download, delete
 - Uses credentials from secrets.yaml (server-side only)
 - Demonstrates HPC pattern: direct S3 API access
+- **CORS enabled** for local frontend development
 
 **Multiprotocol Demo**:
 - Jupyter writes `.ipynb` files via **NFS** (`/mnt/mmodi/jupyter-notebooks`)
@@ -145,7 +198,7 @@ make run                              # Rebuild with your configuration
 - Same storage, different protocols, zero replication
 - Proves VAST's multiprotocol capability
 
-**Language**: Python 3.11 + FastAPI + boto3
+**Language**: Python 3.11 + FastAPI + boto3 + CORS middleware
 
 ---
 
