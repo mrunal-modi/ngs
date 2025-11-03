@@ -5,7 +5,7 @@ Uses boto3 (AWS SDK) - same as HPC users would use in their workflows
 No FUSE, no filesystem emulation - direct object storage API
 """
 
-from fastapi import FastAPI, HTTPException, Response, UploadFile, File
+from fastapi import FastAPI, HTTPException, Response
 from fastapi.responses import StreamingResponse, HTMLResponse
 from fastapi.middleware.cors import CORSMiddleware
 import boto3
@@ -365,37 +365,6 @@ async def download_object(bucket: str, key: str):
 
     except ClientError as e:
         raise HTTPException(status_code=404, detail=str(e))
-
-
-@app.post("/api/upload")
-async def upload_object(bucket: str, key: str, file: UploadFile = File(...)):
-    """
-    Upload object to S3
-    HPC Pattern: s3_client.put_object(Bucket='...', Key='...', Body=...)
-    """
-    if not s3_client:
-        raise HTTPException(status_code=500, detail="S3 not configured")
-
-    if not bucket or bucket == "default":
-        bucket = DEFAULT_BUCKET
-
-    try:
-        # Read file content
-        file_content = await file.read()
-
-        # Upload to S3
-        s3_client.put_object(Bucket=bucket, Key=key, Body=file_content)
-
-        print(f"✅ UPLOAD SUCCESS - Bucket: {bucket}, Key: {key}, Size: {len(file_content)} bytes")
-        return {"success": True, "bucket": bucket, "key": key, "size": len(file_content)}
-
-    except ClientError as e:
-        error_msg = f"S3 upload failed: {str(e)}"
-        print(f"❌ UPLOAD ERROR - Bucket: {bucket}, Key: {key}, Error: {e}")
-        raise HTTPException(status_code=500, detail=error_msg)
-    except Exception as e:
-        print(f"❌ UPLOAD ERROR - Bucket: {bucket}, Key: {key}, Error: {e}")
-        raise HTTPException(status_code=500, detail=f"Upload failed: {str(e)}")
 
 
 @app.delete("/api/delete")

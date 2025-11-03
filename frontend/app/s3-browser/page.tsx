@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import {
-  FolderOpen, Database, Code, File, Folder, Download, Upload
+  FolderOpen, Database, Code, File, Folder, Download
 } from 'lucide-react';
 
 // Step data interface
@@ -78,8 +78,6 @@ export default function S3BrowserPage() {
   const [s3Prefixes, setS3Prefixes] = useState<string[]>([]);
   const [s3Loading, setS3Loading] = useState(false);
   const [s3Error, setS3Error] = useState<string | null>(null);
-  const [uploading, setUploading] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Fetch S3-enabled views from VAST REST API
   useEffect(() => {
@@ -203,53 +201,6 @@ export default function S3BrowserPage() {
   const downloadFile = (key: string) => {
     const url = `${process.env.NEXT_PUBLIC_API_URL || ''}/api/s3-browser/api/download?bucket=${encodeURIComponent(selectedBucket)}&key=${encodeURIComponent(key)}`;
     window.open(url, '_blank');
-  };
-
-  // Upload files
-  const uploadFiles = async (files: FileList) => {
-    if (!selectedBucket) return;
-
-    setUploading(true);
-    try {
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        const key = currentPrefix + file.name;
-
-        const formData = new FormData();
-        formData.append('file', file);
-
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL || ''}/api/s3-browser/api/upload?bucket=${encodeURIComponent(selectedBucket)}&key=${encodeURIComponent(key)}`,
-          {
-            method: 'POST',
-            body: formData,
-          }
-        );
-
-        if (!response.ok) {
-          throw new Error(`Upload failed for ${file.name}`);
-        }
-      }
-
-      // Refresh the list
-      await fetchS3Objects(selectedBucket, currentPrefix);
-    } catch (err) {
-      alert(`Upload failed: ${err instanceof Error ? err.message : 'Unknown error'}`);
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  // Handle drag and drop
-  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    if (e.dataTransfer.files.length > 0) {
-      uploadFiles(e.dataTransfer.files);
-    }
-  };
-
-  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
   };
 
   // Format bytes to human-readable size
@@ -418,34 +369,6 @@ export default function S3BrowserPage() {
                     ))}
                   </div>
                 )}
-
-                {/* Upload dropzone */}
-                <div
-                  className="mb-3 border-2 border-dashed border-border rounded-lg p-4 text-center cursor-pointer hover:border-primary hover:bg-accent/50 transition-colors"
-                  onDrop={handleDrop}
-                  onDragOver={handleDragOver}
-                  onClick={() => fileInputRef.current?.click()}
-                >
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    multiple
-                    className="hidden"
-                    onChange={(e) => e.target.files && uploadFiles(e.target.files)}
-                  />
-                  {uploading ? (
-                    <div className="flex items-center justify-center gap-2 text-xs">
-                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary"></div>
-                      <span>Uploading...</span>
-                    </div>
-                  ) : (
-                    <div className="flex flex-col items-center gap-1">
-                      <Upload className="w-5 h-5 text-muted-foreground" />
-                      <p className="text-xs font-semibold">Drop files here or click to select</p>
-                      <p className="text-[10px] text-muted-foreground">Upload to {currentPrefix || selectedBucket}</p>
-                    </div>
-                  )}
-                </div>
 
                 {/* File listing */}
                 <div className="space-y-0.5">
