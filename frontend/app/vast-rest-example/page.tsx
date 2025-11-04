@@ -190,7 +190,7 @@ export default function VastPyExamplePage() {
   return (
     <div className="container mx-auto max-w-7xl h-[calc(100vh-12rem)] flex flex-col">
       <div className="mb-1.5">
-        <h1 className="text-lg font-bold mb-0.5">VAST REST API: Manage VAST DATASTORE</h1>
+        <h1 className="text-lg font-bold mb-0.5">VAST REST API</h1>
         <p className="text-xs text-muted-foreground">
           Control views, snapshots, and quotas via REST API → <strong>VAST DATASTORE</strong> management | <a href="/jupyter-vastpy" className="text-primary hover:underline">VASTPy SDK Examples</a>
         </p>

@@ -48,9 +48,9 @@ export default function JupyterVastPyPage() {
   return (
     <div className="container mx-auto max-w-7xl h-[calc(100vh-12rem)] flex flex-col">
       <div className="mb-1.5">
-        <h1 className="text-lg font-bold mb-0.5">Jupyter + VASTPy SDK: VAST DATASTORE Multiprotocol</h1>
+        <h1 className="text-lg font-bold mb-0.5">Jupyter + VASTPy SDK</h1>
         <p className="text-xs text-muted-foreground">
-          <strong>Write via NFS</strong> → <strong>VAST DATASTORE</strong> → <strong>Read via S3</strong> (same data, zero replication) | <a href="/s3-browser" className="text-primary hover:underline">View in S3 Browser</a>
+          Write via NFS → VAST DATASTORE → Read via S3 (same data, zero replication) | <a href="/s3-browser" className="text-primary hover:underline">View in S3 Browser</a>
         </p>
       </div>
 
@@ -64,7 +64,7 @@ export default function JupyterVastPyPage() {
         <div className="flex flex-col gap-2 overflow-y-auto">
           <div className="bg-card border border-border rounded-lg p-4 flex-1 flex flex-col items-center justify-center min-h-0">
             <Code className="h-16 w-16 text-purple-600 dark:text-purple-400 mb-4" />
-            <h2 className="text-base font-semibold mb-2">VAST DATASTORE Multiprotocol Demo</h2>
+            <h2 className="text-base font-semibold mb-2">Workflow</h2>
             <p className="text-xs text-muted-foreground text-center mb-4 max-w-md">
               Write files in Jupyter via <strong className="text-green-600 dark:text-green-400">NFS</strong>,
               instantly read them via <strong className="text-blue-600 dark:text-blue-400">S3</strong> in the S3 Browser.

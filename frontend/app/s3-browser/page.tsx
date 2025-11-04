@@ -216,9 +216,9 @@ export default function S3BrowserPage() {
   return (
     <div className="container mx-auto max-w-7xl h-[calc(100vh-12rem)] flex flex-col">
       <div className="mb-1.5">
-        <h1 className="text-lg font-bold mb-0.5">S3 Browser: VAST DATASTORE Multiprotocol Demo</h1>
+        <h1 className="text-lg font-bold mb-0.5">S3 Browser</h1>
         <p className="text-xs text-muted-foreground">
-          <strong>Read via S3</strong> → <strong>VAST DATASTORE</strong> → <strong>Written via NFS</strong> (same data, zero replication) | <a href="/jupyter-vastpy" className="text-primary hover:underline">Write files in Jupyter</a>
+          Read via S3 → VAST DATASTORE → Written via NFS (same data, zero replication) | <a href="/jupyter-vastpy" className="text-primary hover:underline">Write files in Jupyter</a>
         </p>
       </div>
 

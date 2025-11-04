@@ -48,9 +48,9 @@ export default function JupyterTrinoPage() {
   return (
     <div className="container mx-auto max-w-7xl h-[calc(100vh-12rem)] flex flex-col">
       <div className="mb-1.5">
-        <h1 className="text-lg font-bold mb-0.5">Trino SQL: VAST DATABASE + DATAENGINE (Future)</h1>
+        <h1 className="text-lg font-bold mb-0.5">Trino</h1>
         <p className="text-xs text-muted-foreground">
-          Query <strong>VAST DATABASE</strong> (VASTDB Catalog) | <strong className="text-orange-600 dark:text-orange-400">Future:</strong> SQL execution inside <strong>VAST DATAENGINE</strong> | <a href="/jupyter-vastpy" className="text-primary hover:underline">VASTPy SDK Demo</a>
+          Query VAST DATABASE (VASTDB Catalog) | <a href="/jupyter-vastpy" className="text-primary hover:underline">VASTPy SDK Demo</a>
         </p>
       </div>
 

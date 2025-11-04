@@ -311,11 +311,9 @@ const VastMultiprotocolFlow = () => {
   return (
     <div className="w-full h-full bg-card border border-border rounded-lg flex flex-col">
       <div className="p-2 border-b border-border">
-        <h2 className="text-xs font-semibold">VAST DATASTORE Multiprotocol Demo</h2>
+        <h2 className="text-xs font-semibold">Workflow</h2>
         <p className="text-[10px] text-muted-foreground mt-0.5">
-          <strong className="text-green-600 dark:text-green-400">Write via NFS</strong> →{' '}
-          <strong className="text-blue-600 dark:text-blue-400">Read via S3</strong> →{' '}
-          <strong>Same data, zero replication</strong>
+          Write via NFS → Read via S3 (same data, zero replication)
         </p>
       </div>
       <div className="flex-1">

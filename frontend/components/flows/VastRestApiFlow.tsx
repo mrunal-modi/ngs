@@ -327,7 +327,7 @@ const VastRestApiFlow = ({ currentStep = 0, error = false }: VastRestApiFlowProp
   return (
     <div className="w-full h-full bg-card border border-border rounded-lg flex flex-col">
       <div className="p-2 border-b border-border">
-        <h2 className="text-xs font-semibold">Workflow: REST API to VAST DATASTORE</h2>
+        <h2 className="text-xs font-semibold">Workflow</h2>
         <p className="text-[10px] text-muted-foreground mt-0.5">
           Manage views, snapshots, quotas via REST API
         </p>

@@ -343,10 +343,9 @@ const VastTrinoFlow = () => {
   return (
     <div className="w-full h-full bg-card border border-border rounded-lg flex flex-col">
       <div className="p-2 border-b border-border">
-        <h2 className="text-xs font-semibold">VAST DATABASE + DATAENGINE (Future)</h2>
+        <h2 className="text-xs font-semibold">Workflow</h2>
         <p className="text-[10px] text-muted-foreground mt-0.5">
-          <strong className="text-green-600 dark:text-green-400">Today:</strong> Query VASTDB Catalog |{' '}
-          <strong className="text-orange-600 dark:text-orange-400">Future:</strong> SQL execution inside VAST storage (Trino embedded)
+          Trino Pushdown to VASTDB
         </p>
       </div>
       <div className="flex-1">
