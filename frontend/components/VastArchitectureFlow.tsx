@@ -24,13 +24,17 @@ const CustomNode = ({ data }: any) => {
 
   const nodeContent = (
     <>
-      <Handle type="target" position={Position.Top} />
+      <Handle type="target" position={Position.Top} id="top" />
+      <Handle type="target" position={Position.Left} id="left" style={{ opacity: 0 }} />
       <div className={`
         px-2 py-2 rounded-lg border-2 transition-all duration-200
         ${data.bgColor} ${data.borderColor}
         ${data.clickable ? 'cursor-pointer hover:shadow-lg hover:scale-105' : ''}
         ${isVastPillar ? 'min-w-[140px]' : 'min-w-[90px]'}
-      `}>
+        ${data.contentAtBottom ? 'flex flex-col justify-end' : ''}
+      `}
+      style={data.customHeight ? { minHeight: `${data.customHeight}px` } : undefined}
+      >
         <div className="flex flex-col items-center gap-1">
           <div className={`flex items-center gap-1 ${data.iconColor}`}>
             {Array.isArray(data.icons) ? (
@@ -52,7 +56,8 @@ const CustomNode = ({ data }: any) => {
           </div>
         </div>
       </div>
-      <Handle type="source" position={Position.Bottom} />
+      <Handle type="source" position={Position.Bottom} id="bottom" />
+      <Handle type="source" position={Position.Right} id="right" style={{ opacity: 0 }} />
     </>
   );
 
@@ -75,9 +80,11 @@ const VastArchitectureFlow = () => {
   const PILLAR_WIDTH = 140;
   const NODE_HEIGHT = 60; // Approximate height of nodes (reduced for smaller nodes)
   const GAP = 70; // Gap between nodes (increased for better visibility)
+  const CONTAINER_GAP = 90; // Gap between server containers (wider for edge label spacing)
+  const PILLAR_GAP = 100; // Gap between VAST pillars (wider for edge label spacing)
   const VERTICAL_GAP = 80; // Vertical gap between NGINX and containers (increased)
   const PANE_PADDING = 30; // Padding inside panes
-  const PANE_GAP = 50; // Gap between panes (increased)
+  const PANE_GAP = 40; // Gap between panes (reduced to give more room for DATA tier)
 
   // CLIENT TIER - Define nodes first
   const CLIENT_Y = PANE_PADDING;
@@ -94,12 +101,12 @@ const VastArchitectureFlow = () => {
 
   // SERVER TIER - Row 2: 4 Containers (centered as a group)
   const SERVER_ROW2_Y = SERVER_ROW1_Y + NODE_HEIGHT + VERTICAL_GAP;
-  const containersWidth = (4 * NODE_WIDTH) + (3 * GAP); // 4 nodes + 3 gaps
+  const containersWidth = (4 * NODE_WIDTH) + (3 * CONTAINER_GAP); // 4 nodes + 3 gaps
   const containersStartX = CANVAS_CENTER - containersWidth / 2;
-  const vastApiX = containersStartX;
-  const jupyterX = vastApiX + NODE_WIDTH + GAP;
-  const trinoX = jupyterX + NODE_WIDTH + GAP;
-  const s3BrowserX = trinoX + NODE_WIDTH + GAP;
+  const s3BrowserX = containersStartX;
+  const vastApiX = s3BrowserX + NODE_WIDTH + CONTAINER_GAP;
+  const jupyterX = vastApiX + NODE_WIDTH + CONTAINER_GAP;
+  const trinoX = jupyterX + NODE_WIDTH + CONTAINER_GAP;
 
   // SERVER PANE - Dynamic sizing based on content (2 rows of nodes)
   const SERVER_PANE_HEIGHT = PANE_PADDING + NODE_HEIGHT + VERTICAL_GAP + NODE_HEIGHT + PANE_PADDING;
@@ -107,14 +114,18 @@ const VastArchitectureFlow = () => {
   // DATA TIER - 3 pillars centered
   const DATA_PANE_Y = SERVER_PANE_Y + SERVER_PANE_HEIGHT + PANE_GAP;
   const DATA_Y = DATA_PANE_Y + PANE_PADDING;
-  const pillarsWidth = (3 * PILLAR_WIDTH) + (2 * GAP); // 3 pillars + 2 gaps
+  const pillarsWidth = (3 * PILLAR_WIDTH) + (2 * PILLAR_GAP); // 3 pillars + 2 gaps
   const pillarsStartX = CANVAS_CENTER - pillarsWidth / 2;
   const datastoreX = pillarsStartX;
-  const databaseX = datastoreX + PILLAR_WIDTH + GAP;
-  const dataengineX = databaseX + PILLAR_WIDTH + GAP;
+  const databaseX = datastoreX + PILLAR_WIDTH + PILLAR_GAP;
+  const dataengineX = databaseX + PILLAR_WIDTH + PILLAR_GAP;
 
-  // DATA PANE - Dynamic sizing based on content
-  const DATA_PANE_HEIGHT = PANE_PADDING + NODE_HEIGHT + PANE_PADDING;
+  // Position Trino inside DATAENGINE (centered within the pillar)
+  const trinoInDataengineX = dataengineX + (PILLAR_WIDTH - NODE_WIDTH) / 2;
+  const trinoInDataengineY = DATA_Y + 8; // Small offset from top of DATAENGINE box
+
+  // DATA PANE - Dynamic sizing based on content (taller to accommodate 130px pillars)
+  const DATA_PANE_HEIGHT = PANE_PADDING + 130 + PANE_PADDING;
 
   const initialNodes: Node[] = [
     // ===== TIER 1: CLIENT =====
@@ -179,21 +190,6 @@ const VastArchitectureFlow = () => {
       },
     },
     {
-      id: 'trino',
-      type: 'custom',
-      position: { x: trinoX, y: SERVER_ROW2_Y },
-      data: {
-        label: 'Trino',
-        subtitle: 'SQL Engine',
-        icon: Database,
-        bgColor: 'bg-cyan-100 dark:bg-cyan-900/30',
-        borderColor: 'border-cyan-500 dark:border-cyan-400',
-        iconColor: 'text-cyan-600 dark:text-cyan-400',
-        clickable: true,
-        path: '/jupyter-trino',
-      },
-    },
-    {
       id: 's3-browser',
       type: 'custom',
       position: { x: s3BrowserX, y: SERVER_ROW2_Y },
@@ -223,6 +219,7 @@ const VastArchitectureFlow = () => {
         borderColor: 'border-green-500 dark:border-green-400',
         iconColor: 'text-green-600 dark:text-green-400',
         pillar: true,
+        customHeight: 130, // Consistent height with other pillars
       },
     },
     {
@@ -237,6 +234,7 @@ const VastArchitectureFlow = () => {
         borderColor: 'border-green-500 dark:border-green-400',
         iconColor: 'text-green-600 dark:text-green-400',
         pillar: true,
+        customHeight: 130, // Consistent height with other pillars
       },
     },
     {
@@ -251,6 +249,27 @@ const VastArchitectureFlow = () => {
         borderColor: 'border-green-500 dark:border-green-400',
         iconColor: 'text-green-600 dark:text-green-400',
         pillar: true,
+        customHeight: 130, // Contains Trino node
+        contentAtBottom: true, // Position text at bottom to avoid overlap with Trino
+      },
+    },
+    // Trino embedded inside DATAENGINE (future state visualization)
+    {
+      id: 'trino',
+      type: 'custom',
+      position: { x: trinoInDataengineX, y: trinoInDataengineY },
+      data: {
+        label: 'Trino',
+        subtitle: 'Embedded SQL',
+        icon: Database,
+        bgColor: 'bg-cyan-100 dark:bg-cyan-900/30',
+        borderColor: 'border-cyan-500 dark:border-cyan-400',
+        iconColor: 'text-cyan-600 dark:text-cyan-400',
+        clickable: true,
+        path: '/jupyter-trino',
+      },
+      style: {
+        zIndex: 10, // Ensure Trino appears above DATAENGINE
       },
     },
 
@@ -411,6 +430,8 @@ const VastArchitectureFlow = () => {
       id: 'jupyter-trino',
       source: 'jupyter',
       target: 'trino',
+      sourceHandle: 'bottom',
+      targetHandle: 'top',
       animated: true,
       style: { stroke: '#a855f7', strokeWidth: 2, strokeDasharray: '5,5' },
       markerEnd: { type: MarkerType.ArrowClosed, color: '#a855f7' },
@@ -430,15 +451,15 @@ const VastArchitectureFlow = () => {
       labelStyle: { fontSize: 10, fontWeight: 600 },
       labelBgStyle: { fill: '#f1f5f9' },
     },
-    // Trino -> DATAENGINE (Future: embedded Trino)
+    // Trino -> DATABASE (Pushdown queries)
     {
-      id: 'trino-dataengine',
+      id: 'trino-database-pushdown',
       source: 'trino',
-      target: 'vast-dataengine',
+      target: 'vast-database',
       animated: true,
       style: { stroke: '#22c55e', strokeWidth: 2, strokeDasharray: '5,5' },
       markerEnd: { type: MarkerType.ArrowClosed, color: '#22c55e' },
-      label: 'Pushdown (Future)',
+      label: 'Pushdown',
       labelStyle: { fontSize: 10, fontWeight: 600 },
       labelBgStyle: { fill: '#f1f5f9' },
     },
@@ -450,9 +471,11 @@ const VastArchitectureFlow = () => {
       animated: true,
       style: { stroke: '#22c55e', strokeWidth: 2 },
       markerEnd: { type: MarkerType.ArrowClosed, color: '#22c55e' },
-      label: 'S3 API',
+      label: 'S3',
       labelStyle: { fontSize: 10, fontWeight: 600 },
       labelBgStyle: { fill: '#f1f5f9' },
+      labelBgPadding: [4, 6],
+      labelBgBorderRadius: 4,
     },
   ];
 
