@@ -1,6 +1,6 @@
 # VAST Demo Stack - Architecture Guide
 
-**Last Updated**: 2025-11-03
+**Last Updated**: 2025-11-04
 **Status**: Production Ready
 
 ---
@@ -73,17 +73,23 @@ make run                              # Rebuild with your configuration
 
 ## Architecture Overview
 
+The VAST Demo Stack uses a three-tier architecture visualized with interactive ReactFlow diagrams throughout the UI:
+
+### Three-Tier Architecture
+
 ```
-┌─────────────┐
-│   Browser   │  Your laptop/desktop
-│             │  http://10.143.11.111
-└──────┬──────┘
-       │ HTTP
-       ▼
 ┌─────────────────────────────────────────────────────────────────┐
-│                        SERVER                                   │
+│  TIER 1: CLIENT                                                 │
+│  ┌─────────────┐                                                │
+│  │   Browser   │  Your laptop/desktop                           │
+│  │             │  http://10.143.11.111                          │
+│  └──────┬──────┘                                                │
+└─────────┼───────────────────────────────────────────────────────┘
+          │ HTTP
+┌─────────▼───────────────────────────────────────────────────────┐
+│  TIER 2: SERVER (Docker containers)                            │
 │  ┌───────────────────────────────────────────────────────────┐ │
-│  │                     Nginx :80                             │ │
+│  │                     NGINX :80                             │ │
 │  │  Routes all traffic to correct service                   │ │
 │  └─┬──────────┬────────────┬──────────┬──────────┬──────────┘ │
 │    │          │            │          │          │             │
@@ -93,25 +99,44 @@ make run                              # Rebuild with your configuration
 │  │.js │   │ API │     │Brows │   │ :8080  │ │ :8888  │       │
 │  │:3000   │:8000│     │:8081 │   └───┬────┘ └───┬────┘       │
 │  └────┘   └──┬──┘     └──┬───┘       │          │             │
-│             │             │           │          │             │
 └─────────────┼─────────────┼───────────┼──────────┼─────────────┘
               │             │           │          │
-              │(REST API)   │(S3 boto3) │(SQL)     │(NFS mount)
-              ▼             ▼           ▼          ▼
-        ┌──────────────────────────────────────────────┐
-        │      VAST Storage Cluster (340TB)           │
-        │  ┌────────────┬────────────┬──────────────┐ │
-        │  │ REST API   │  S3 :80    │ Trino/VASTDB │ │
-        │  │   :443     │  (boto3)   │   Catalog    │ │
-        │  └────────────┴────────────┴──────────────┘ │
-        │                                              │
-        │  • NFS mount: /mmodi/jupyter-notebooks      │
-        │  • S3 bucket: s3://mmodi-jupyter-notebooks/ │
-        │  • SAME DATA (multiprotocol access!)        │
-        │  • REST API (management)                    │
-        │  • VASTDB (metadata queries)                │
-        └──────────────────────────────────────────────┘
+              │(REST API)   │(S3 boto3) │(SQL)     │(NFS+SDK)
+┌─────────────▼─────────────▼───────────▼──────────▼─────────────┐
+│  TIER 3: DATA (VAST Storage Platform)                          │
+│                                                                 │
+│      VAST Storage Cluster (340TB)                              │
+│  ┌────────────────────────────────────────────────────────┐    │
+│  │ VAST DATASTORE  │  VAST DATABASE  │ VAST DATAENGINE    │    │
+│  │ Multiprotocol   │  VASTDB Catalog │ SQL in Storage     │    │
+│  │ NFS + S3        │  Metadata       │ (Future: Trino)    │    │
+│  └────────────────────────────────────────────────────────┘    │
+│                                                                 │
+│  • NFS mount: /mmodi/jupyter-notebooks                         │
+│  • S3 bucket: s3://mmodi-jupyter-notebooks/                   │
+│  • SAME DATA (multiprotocol access!)                           │
+│  • REST API (management)                                       │
+│  • VASTDB (metadata queries)                                   │
+└─────────────────────────────────────────────────────────────────┘
 ```
+
+### VAST Product Messaging
+
+The architecture demonstrates three key VAST products:
+
+1. **VAST DATASTORE**: Multiprotocol storage (NFS + S3 on same data)
+   - Demonstrated in: S3 Browser and Jupyter VASTPy pages
+   - Write via NFS, read via S3 - zero replication
+
+2. **VAST DATABASE**: VASTDB Catalog for metadata queries
+   - Demonstrated in: Jupyter Trino page
+   - Query file metadata without scanning objects
+   - 32 parallel splits for performance
+
+3. **VAST DATAENGINE**: SQL execution in storage (Future state)
+   - Visualized in: Architecture diagrams with embedded Trino
+   - Current: Trino container simulates future architecture
+   - Future: SQL execution runs directly inside VAST storage
 
 ---
 
@@ -134,13 +159,22 @@ make run                              # Rebuild with your configuration
 **Purpose**: Web UI for all features
 
 **Pages**:
-- Dashboard - Overview and navigation
+- Dashboard - Interactive architecture diagram with clickable components
 - S3 Browser - Multiprotocol demo (NFS write → S3 read)
-- VAST REST API - Views, snapshots, quotas
+- VAST REST API - Views, snapshots, quotas management
 - Jupyter VASTPy - Python SDK examples
 - Jupyter Trino - SQL query examples
 
-**Tech**: Next.js 14, TypeScript, Tailwind CSS, shadcn/ui
+**Tech**: Next.js 14, TypeScript, Tailwind CSS, shadcn/ui, ReactFlow
+
+**Architecture Visualization**:
+- Interactive flow diagrams built with ReactFlow (v11.11.4)
+- Three-tier architecture layout: CLIENT → SERVER → DATA
+- Consistent design across all demo pages
+- Home page shows full stack with clickable navigation to demo pages
+- Demo pages show focused workflows for specific features
+- Animated edges showing data flow
+- Tier labels (CLIENT, SERVER, DATA) with color-coded backgrounds
 
 ### 3. VAST API (FastAPI) - Port 8000 (Internal)
 **Purpose**: Backend API proxy and credential manager
