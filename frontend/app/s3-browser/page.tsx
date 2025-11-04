@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import {
   FolderOpen, Database, Code, File, Folder, Download
 } from 'lucide-react';
+import VastMultiprotocolFlow from '@/components/flows/VastMultiprotocolFlow';
 
 // Step data interface
 interface StepData {
@@ -215,67 +216,16 @@ export default function S3BrowserPage() {
   return (
     <div className="container mx-auto max-w-7xl h-[calc(100vh-12rem)] flex flex-col">
       <div className="mb-1.5">
-        <h1 className="text-lg font-bold mb-0.5">S3 Browser (Multiprotocol Demo)</h1>
+        <h1 className="text-lg font-bold mb-0.5">S3 Browser: VAST DATASTORE Multiprotocol Demo</h1>
         <p className="text-xs text-muted-foreground">
-          Read files via S3 → VAST Storage → Written via NFS | <a href="/jupyter-vastpy" className="text-primary hover:underline">Write files in Jupyter</a>
+          <strong>Read via S3</strong> → <strong>VAST DATASTORE</strong> → <strong>Written via NFS</strong> (same data, zero replication) | <a href="/jupyter-vastpy" className="text-primary hover:underline">Write files in Jupyter</a>
         </p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5 flex-1 overflow-hidden">
         {/* Left Panel: Workflow Diagram */}
         <div className="flex flex-col overflow-hidden">
-          <div className="bg-card border border-border rounded-lg p-2 flex-1 flex flex-col overflow-hidden">
-            <h2 className="text-xs font-semibold mb-1">Multiprotocol Workflow</h2>
-
-            <div className="flex flex-col items-center justify-center flex-1 space-y-3">
-              {/* Container Layer: Jupyter and S3 Browser side by side */}
-              <div className="grid grid-cols-2 gap-4">
-                <WorkflowStep step={{
-                  id: 1,
-                  title: 'Jupyter',
-                  subtitle: 'NFS Write',
-                  icon: Code,
-                  bgColor: 'bg-purple-100 dark:bg-purple-900/30',
-                  borderColor: 'border-purple-500 dark:border-purple-400',
-                  iconColor: 'text-purple-600 dark:text-purple-400',
-                }} />
-                <WorkflowStep step={{
-                  id: 2,
-                  title: 'S3 Browser',
-                  subtitle: 'S3 Read',
-                  icon: FolderOpen,
-                  bgColor: 'bg-amber-100 dark:bg-amber-900/30',
-                  borderColor: 'border-amber-500 dark:border-amber-400',
-                  iconColor: 'text-amber-600 dark:text-amber-400',
-                }} />
-              </div>
-
-              {/* Arrows converging to VAST */}
-              <div className="grid grid-cols-2 gap-4">
-                <div className="flex flex-col items-center text-gray-400">
-                  <div className="text-[10px] font-semibold text-center">VASTPy SDK</div>
-                  <div className="text-[9px] text-green-600 dark:text-green-400 font-bold">+ NFS Write</div>
-                  <div className="text-2xl">↘</div>
-                </div>
-                <div className="flex flex-col items-center text-gray-400">
-                  <div className="text-[10px] font-semibold text-center">boto3 SDK</div>
-                  <div className="text-[9px] text-blue-600 dark:text-blue-400 font-bold">+ S3 Read</div>
-                  <div className="text-2xl">↙</div>
-                </div>
-              </div>
-
-              {/* VAST Data at bottom */}
-              <WorkflowStep step={{
-                id: 3,
-                title: 'VAST Data',
-                subtitle: 'Multiprotocol (S3 + NFS)',
-                icon: Database,
-                bgColor: 'bg-green-100 dark:bg-green-900/30',
-                borderColor: 'border-green-500 dark:border-green-400',
-                iconColor: 'text-green-600 dark:text-green-400',
-              }} />
-            </div>
-          </div>
+          <VastMultiprotocolFlow />
         </div>
 
         {/* Right Panel: S3 Browser */}

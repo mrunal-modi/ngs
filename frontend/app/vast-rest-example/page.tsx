@@ -6,6 +6,7 @@ import {
   Play, Loader2, CheckCircle2, Code
 } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import VastRestApiFlow from '@/components/flows/VastRestApiFlow';
 
 // Step status type
 type StepStatus = 'pending' | 'active' | 'complete' | 'error';
@@ -189,38 +190,16 @@ export default function VastPyExamplePage() {
   return (
     <div className="container mx-auto max-w-7xl h-[calc(100vh-12rem)] flex flex-col">
       <div className="mb-1.5">
-        <h1 className="text-lg font-bold mb-0.5">VAST REST API Workflow Demo</h1>
+        <h1 className="text-lg font-bold mb-0.5">VAST REST API: Manage VAST DATASTORE</h1>
         <p className="text-xs text-muted-foreground">
-          Browser → NGINX → API Container → VAST Management API | <a href="/jupyter-vastpy" className="text-primary hover:underline">VASTPy Examples</a>
+          Control views, snapshots, and quotas via REST API → <strong>VAST DATASTORE</strong> management | <a href="/jupyter-vastpy" className="text-primary hover:underline">VASTPy SDK Examples</a>
         </p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5 flex-1 overflow-hidden">
         {/* Left Panel: Workflow Diagram */}
         <div className="flex flex-col overflow-hidden">
-          <div className="bg-card border border-border rounded-lg p-2 flex-1 flex flex-col overflow-hidden">
-            <h2 className="text-xs font-semibold mb-1">Workflow Diagram</h2>
-
-            <div className="flex flex-col items-center justify-center flex-1 space-y-1">
-              {WORKFLOW_STEPS.map((step, index) => (
-                <div key={step.id} className="flex flex-col items-center">
-                  <WorkflowStep
-                    step={step}
-                    status={getStepStatus(step.id)}
-                  />
-                  {index < WORKFLOW_STEPS.length - 1 && (
-                    <div className="flex justify-center my-0.5">
-                      <ArrowDown className={`h-3 w-3 ${
-                        getStepStatus(step.id) === 'complete' || getStepStatus(step.id) === 'active'
-                          ? 'text-indigo-500 animate-pulse'
-                          : 'text-gray-300'
-                      }`} />
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
+          <VastRestApiFlow currentStep={currentStep} error={!!error} />
         </div>
 
         {/* Right Panel: Query API + Tabs */}

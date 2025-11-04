@@ -1,7 +1,7 @@
 'use client';
 
-import UnifiedArchitectureDiagram from '@/components/UnifiedArchitectureDiagram';
+import VastArchitectureFlow from '@/components/VastArchitectureFlow';
 
 export default function HomePage() {
-  return <UnifiedArchitectureDiagram />;
+  return <VastArchitectureFlow />;
 }

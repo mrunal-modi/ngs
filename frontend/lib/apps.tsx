@@ -31,7 +31,7 @@ export const vastApps: AppDefinition[] = [
   {
     id: 'vast-rest-example',
     title: 'VAST REST API',
-    description: 'Interactive REST API automation example',
+    description: 'Manage VAST DATASTORE via REST API',
     icon: <Server size={18} />,
     path: '/vast-rest-example',
     color: '#6366f1',
@@ -40,7 +40,7 @@ export const vastApps: AppDefinition[] = [
   {
     id: 'jupyter-vastpy',
     title: 'VASTPY SDK',
-    description: 'VASTPy SDK automation examples',
+    description: 'VAST DATASTORE multiprotocol demo',
     icon: <Code size={18} />,
     path: '/jupyter-vastpy',
     color: '#a855f7',
@@ -49,7 +49,7 @@ export const vastApps: AppDefinition[] = [
   {
     id: 'jupyter-trino',
     title: 'VAST Trino',
-    description: 'SQL query examples with VASTDB',
+    description: 'VAST DATABASE + DATAENGINE demo',
     icon: <Database size={18} />,
     path: '/jupyter-trino',
     color: '#06b6d4',
@@ -58,7 +58,7 @@ export const vastApps: AppDefinition[] = [
   {
     id: 's3-browser',
     title: 'S3 Browser',
-    description: 'Browse VAST S3 buckets',
+    description: 'VAST DATASTORE S3 access',
     icon: <FolderOpen size={18} />,
     path: '/s3-browser',
     color: '#10b981',
