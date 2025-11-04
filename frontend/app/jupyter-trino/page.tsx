@@ -1,44 +1,9 @@
 'use client';
 
 import React from 'react';
-import {
-  Monitor, Server, Code, Database, ArrowDown, ExternalLink
-} from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import VastTrinoFlow from '@/components/flows/VastTrinoFlow';
-
-// Step data interface
-interface StepData {
-  id: number;
-  title: string;
-  subtitle: string;
-  icon: React.ElementType;
-  bgColor: string;
-  borderColor: string;
-  iconColor: string;
-}
-
-// Workflow Step Component
-function WorkflowStep({ step }: { step: StepData }) {
-  const Icon = step.icon;
-
-  return (
-    <div className="flex flex-col items-center">
-      <div className="relative">
-        {/* Main step icon container */}
-        <div className={`w-12 h-12 rounded-lg ${step.bgColor} ${step.borderColor} border-2 flex items-center justify-center`}>
-          <Icon className={`w-6 h-6 ${step.iconColor}`} />
-        </div>
-      </div>
-
-      {/* Step title */}
-      <div className="mt-1 text-center">
-        <div className="text-xs font-semibold">{step.title}</div>
-        <div className="text-[10px] text-muted-foreground">{step.subtitle}</div>
-      </div>
-    </div>
-  );
-}
 
 export default function JupyterTrinoPage() {
   const handleOpenJupyter = () => {
@@ -60,25 +25,24 @@ export default function JupyterTrinoPage() {
           <VastTrinoFlow />
         </div>
 
-        {/* Right Panel: Open Jupyter Button */}
-        <div className="flex flex-col gap-2 overflow-y-auto">
-          <div className="bg-card border border-border rounded-lg p-4 flex-1 flex flex-col items-center justify-center min-h-0">
-            <Database className="h-16 w-16 text-cyan-600 dark:text-cyan-400 mb-4" />
-            <h2 className="text-base font-semibold mb-2">Query VAST DATABASE with SQL</h2>
-            <p className="text-xs text-muted-foreground text-center mb-4 max-w-md">
-              Run SQL queries against <strong className="text-green-600 dark:text-green-400">VAST DATABASE</strong> (VASTDB Catalog)
-              using Trino's distributed query engine.
-              <br /><br />
-              <strong className="text-orange-600 dark:text-orange-400">Future State:</strong> This Trino container
-              simulates <strong>VAST DATAENGINE</strong> - queries will execute directly inside VAST storage with
-              embedded Trino microserver.
-            </p>
+        {/* Right Panel: Embedded Jupyter */}
+        <div className="flex flex-col overflow-hidden">
+          <div className="bg-card border border-border rounded-lg overflow-hidden flex-1 relative min-h-0">
+            <iframe
+              src={`${process.env.NEXT_PUBLIC_API_URL || ''}/jupyter/lab`}
+              className="absolute inset-0 w-full h-full border-0"
+              title="Jupyter Notebooks"
+              allow="clipboard-read; clipboard-write"
+            />
+            {/* Floating button to open in new tab */}
             <Button
               onClick={handleOpenJupyter}
-              className="gap-2"
+              size="sm"
+              variant="secondary"
+              className="absolute top-2 right-2 gap-1.5 shadow-lg z-10 opacity-70 hover:opacity-100 transition-opacity"
             >
-              <ExternalLink className="h-4 w-4" />
-              Open Trino SQL Notebooks
+              <ExternalLink className="h-3 w-3" />
+              Open in New Tab
             </Button>
           </div>
         </div>

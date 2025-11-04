@@ -1,9 +1,14 @@
 'use client';
 
 import React from 'react';
+import { ExternalLink } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import VastMultiprotocolFlow from '@/components/flows/VastMultiprotocolFlow';
 
 export default function JupyterVastPyPage() {
+  const handleOpenJupyter = () => {
+    window.open(`${process.env.NEXT_PUBLIC_API_URL || ''}/jupyter/lab`, '_blank');
+  };
 
   return (
     <div className="container mx-auto max-w-7xl h-[calc(100vh-12rem)] flex flex-col">
@@ -29,6 +34,16 @@ export default function JupyterVastPyPage() {
               title="Jupyter Notebooks"
               allow="clipboard-read; clipboard-write"
             />
+            {/* Floating button to open in new tab */}
+            <Button
+              onClick={handleOpenJupyter}
+              size="sm"
+              variant="secondary"
+              className="absolute top-2 right-2 gap-1.5 shadow-lg z-10 opacity-70 hover:opacity-100 transition-opacity"
+            >
+              <ExternalLink className="h-3 w-3" />
+              Open in New Tab
+            </Button>
           </div>
         </div>
       </div>
