@@ -180,7 +180,7 @@ const VastArchitectureFlow = () => {
       position: { x: jupyterX, y: SERVER_ROW2_Y },
       data: {
         label: 'Jupyter',
-        subtitle: 'VASTPy SDK',
+        subtitle: 'VASTPY SDK',
         icon: Code,
         bgColor: 'bg-purple-100 dark:bg-purple-900/30',
         borderColor: 'border-purple-500 dark:border-purple-400',
@@ -413,7 +413,7 @@ const VastArchitectureFlow = () => {
       labelStyle: { fontSize: 10, fontWeight: 600 },
       labelBgStyle: { fill: '#f1f5f9' },
     },
-    // Jupyter -> DATASTORE (VASTPy SDK + NFS)
+    // Jupyter -> DATASTORE (VASTPY SDK + NFS)
     {
       id: 'jupyter-datastore',
       source: 'jupyter',
@@ -485,11 +485,9 @@ const VastArchitectureFlow = () => {
   return (
     <div className="w-full h-[calc(100vh-8rem)] bg-card border border-border rounded-lg flex flex-col">
       <div className="p-4 border-b border-border flex-shrink-0">
-        <h2 className="text-lg font-bold">VAST Demo Stack Architecture</h2>
+        <h2 className="text-lg font-bold">VAST Demo - Microservices Architecture</h2>
         <p className="text-xs text-muted-foreground mt-1">
-          <strong>VAST DATASTORE:</strong> Multiprotocol access (NFS + S3) |{' '}
-          <strong>VAST DATABASE:</strong> VASTDB Catalog metadata |{' '}
-          <strong>VAST DATAENGINE:</strong> SQL execution in storage (future)
+          VAST DATASTORE | VAST DATABASE | VAST DATAENGINE
         </p>
         <p className="text-[10px] text-muted-foreground mt-1 italic">
           Click on containers to explore each demo

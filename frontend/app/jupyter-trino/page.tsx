@@ -50,7 +50,7 @@ export default function JupyterTrinoPage() {
       <div className="mb-1.5">
         <h1 className="text-lg font-bold mb-0.5">Trino</h1>
         <p className="text-xs text-muted-foreground">
-          Query VAST DATABASE (VASTDB Catalog) | <a href="/jupyter-vastpy" className="text-primary hover:underline">VASTPy SDK Demo</a>
+          Query VAST DATABASE (VASTDB Catalog) | <a href="/jupyter-vastpy" className="text-primary hover:underline">VASTPY SDK Demo</a>
         </p>
       </div>
 

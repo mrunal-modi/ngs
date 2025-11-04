@@ -135,7 +135,7 @@ const VastMultiprotocolFlow = () => {
       position: { x: jupyterX, y: SERVER_ROW2_Y },
       data: {
         label: 'Jupyter',
-        subtitle: 'VASTPy SDK',
+        subtitle: 'VASTPY SDK',
         icon: Code,
         bgColor: 'bg-purple-100 dark:bg-purple-900/30',
         borderColor: 'border-purple-500 dark:border-purple-400',

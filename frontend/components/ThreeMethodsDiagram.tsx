@@ -123,10 +123,10 @@ const ThreeMethodsDiagram = () => {
           </div>
         </Link>
 
-        {/* Method 2: VASTPy SDK */}
+        {/* Method 2: VASTPY SDK */}
         <Link href="/jupyter-vastpy" className="group">
           <div className="bg-card border border-border rounded-lg p-3 hover:bg-muted/50 transition-colors cursor-pointer h-full">
-            <h3 className="text-sm font-semibold mb-2 text-purple-600 dark:text-purple-400">VASTPy SDK Workflow</h3>
+            <h3 className="text-sm font-semibold mb-2 text-purple-600 dark:text-purple-400">VASTPY SDK Workflow</h3>
 
             <div className="space-y-1">
               <WorkflowStep
@@ -176,7 +176,7 @@ const ThreeMethodsDiagram = () => {
               />
 
               <div className="flex justify-center">
-                <div className="text-[9px] text-muted-foreground">VASTPy SDK →</div>
+                <div className="text-[9px] text-muted-foreground">VASTPY SDK →</div>
               </div>
 
               <div className="flex justify-center">

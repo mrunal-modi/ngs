@@ -192,7 +192,7 @@ export default function VastPyExamplePage() {
       <div className="mb-1.5">
         <h1 className="text-lg font-bold mb-0.5">VAST REST API</h1>
         <p className="text-xs text-muted-foreground">
-          Control views, snapshots, and quotas via REST API → <strong>VAST DATASTORE</strong> management | <a href="/jupyter-vastpy" className="text-primary hover:underline">VASTPy SDK Examples</a>
+          Control views, snapshots, and quotas via REST API → <strong>VAST DATASTORE</strong> management | <a href="/jupyter-vastpy" className="text-primary hover:underline">VASTPY SDK Examples</a>
         </p>
       </div>
 

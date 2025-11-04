@@ -125,7 +125,7 @@ const UnifiedArchitectureDiagram = () => {
 
   return (
     <div className="w-full p-4 bg-card border border-border rounded-lg">
-      <h2 className="text-lg font-bold mb-2">VAST Demo Stack Architecture</h2>
+      <h2 className="text-lg font-bold mb-2">VAST Demo - Microservices Architecture</h2>
       <p className="text-xs text-muted-foreground mb-4">
         <strong>Multiprotocol Convergence:</strong> Same data, multiple access patterns
         <br />
@@ -212,7 +212,7 @@ const UnifiedArchitectureDiagram = () => {
                 stepNumber={getStepNumber('vastpy')}
               />
               <div className="mt-1 text-center">
-                <span className="text-[9px] text-purple-600 dark:text-purple-400 hover:underline">VASTPy SDK →</span>
+                <span className="text-[9px] text-purple-600 dark:text-purple-400 hover:underline">VASTPY SDK →</span>
               </div>
             </Link>
           </div>

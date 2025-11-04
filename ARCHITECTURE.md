@@ -125,11 +125,11 @@ The VAST Demo Stack uses a three-tier architecture visualized with interactive R
 The architecture demonstrates three key VAST products:
 
 1. **VAST DATASTORE**: Multiprotocol storage (NFS + S3 on same data)
-   - Demonstrated in: S3 Browser and Jupyter VASTPy pages
+   - Demonstrated in: S3 Browser and Jupyter + VASTPY SDK pages
    - Write via NFS, read via S3 - zero replication
 
 2. **VAST DATABASE**: VASTDB Catalog for metadata queries
-   - Demonstrated in: Jupyter Trino page
+   - Demonstrated in: Trino page
    - Query file metadata without scanning objects
    - 32 parallel splits for performance
 
@@ -162,8 +162,9 @@ The architecture demonstrates three key VAST products:
 - Dashboard - Interactive architecture diagram with clickable components
 - S3 Browser - Multiprotocol demo (NFS write → S3 read)
 - VAST REST API - Views, snapshots, quotas management
-- Jupyter VASTPy - Python SDK examples
-- Jupyter Trino - SQL query examples
+- Jupyter + VASTPY SDK - Python SDK examples
+- Trino - SQL query examples
+- Jupyter - Generic Jupyter Lab interface
 
 **Tech**: Next.js 14, TypeScript, Tailwind CSS, shadcn/ui, ReactFlow
 
@@ -246,8 +247,9 @@ The architecture demonstrates three key VAST products:
 ```yaml
 # VAST Cluster Connection
 vast:
-  vip: "10.143.11.111"
-  username: "admin"
+  address: "https://10.143.11.204"
+  user: "admin"
+  ssl_verify: false
   # password loaded from secrets.yaml
 
 # S3 Configuration
@@ -259,12 +261,13 @@ s3:
 
 # Jupyter Configuration
 jupyter:
-  workspace_path: "./jupyter-notebooks"  # Local path or NFS mount
+  workspace_path: "/mnt/mmodi/jupyter-notebooks"  # NFS mount path (use "./jupyter-notebooks" for local development)
 
 # Trino Connection
 trino:
   host: "vast-trino"  # Container name, not service name
   port: 8080
+  user: "admin"
   catalog: "vast"
 ```
 
@@ -274,16 +277,14 @@ trino:
 **Purpose**: Sensitive data (passwords, keys)
 
 ```yaml
-# VAST Cluster Credentials
-vast:
-  password: "your-password"
+# VAST Management API password
+vast_password: "your-password"
 
-# VASTDB S3 Credentials
-vastdb:
-  endpoint: "http://172.200.204.100:80"
-  data_endpoints: "172.200.204.100:80"
-  access_key: "your-access-key"
-  secret_key: "your-secret-key"
+# S3 / VastDB Credentials (shared for all S3-based operations)
+s3_endpoint: "http://172.200.204.100:80"
+s3_data_endpoints: "http://172.200.204.100:80"
+s3_access_key: "your-access-key"
+s3_secret_key: "your-secret-key"
 ```
 
 **Note**: Auto-created from `backend/secrets.sample.yaml` by Makefile if missing.
@@ -311,7 +312,7 @@ Browser → Nginx → VAST API Container → vastpy SDK → VAST REST API :443
 Browser → Nginx → Jupyter Container → vastpy SDK → VAST REST API :443
 ```
 **Example**: Notebooks using `VASTClient()`
-**Used by**: VASTPy example notebooks
+**Used by**: VASTPY example notebooks
 
 ### Pattern 3: Trino SQL (Jupyter)
 ```
@@ -588,34 +589,36 @@ make run
 **backend/config.yaml** (Non-sensitive application config):
 ```yaml
 vast:
-  vip: "10.143.11.111"
-  username: "admin"
+  address: "https://10.143.11.204"
+  user: "admin"
+  ssl_verify: false
 
 s3:
-  endpoint: "http://172.200.204.100:80"
+  endpoint: "https://172.200.204.100"
   region: "us-east-1"
-  default_bucket: "mmodi-jupyter-notebooks"
   verify_ssl: false
+  default_bucket: "mmodi-jupyter-notebooks"
+  compatibility:
+    path_style_addressing: true
 
 jupyter:
-  workspace_path: "./jupyter-notebooks"  # Local path or NFS mount
+  workspace_path: "/mnt/mmodi/jupyter-notebooks"  # NFS mount path
 
 trino:
   host: "vast-trino"
   port: 8080
+  user: "admin"
   catalog: "vast"
 ```
 
 **backend/secrets.yaml** (Sensitive credentials, gitignored):
 ```yaml
-vast:
-  password: "your-vast-password"
+vast_password: "your-vast-password"
 
-vastdb:
-  endpoint: "http://172.200.204.100:80"
-  data_endpoints: "172.200.204.100:80"
-  access_key: "your-s3-access-key"
-  secret_key: "your-s3-secret-key"
+s3_endpoint: "http://172.200.204.100:80"
+s3_data_endpoints: "http://172.200.204.100:80"
+s3_access_key: "your-s3-access-key"
+s3_secret_key: "your-s3-secret-key"
 ```
 
 ### Update/Rebuild

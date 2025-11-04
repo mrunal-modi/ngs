@@ -50,8 +50,8 @@ copy_notebooks() {
     fi
 }
 
-# Copy VASTPy examples
-copy_notebooks "$VASTPY_SOURCE" "$VASTPY_DEST" "VASTPy"
+# Copy VASTPY examples
+copy_notebooks "$VASTPY_SOURCE" "$VASTPY_DEST" "VASTPY"
 
 # Copy Trino examples
 copy_notebooks "$TRINO_SOURCE" "$TRINO_DEST" "Trino"
@@ -62,7 +62,7 @@ TRINO_COUNT=$(find "$TRINO_DEST" -name "*.ipynb" 2>/dev/null | wc -l)
 TOTAL_COUNT=$((VASTPY_COUNT + TRINO_COUNT))
 
 echo "✅ Example notebooks refreshed successfully"
-echo "📊 VASTPy notebooks: $VASTPY_COUNT"
+echo "📊 VASTPY notebooks: $VASTPY_COUNT"
 echo "📊 Trino notebooks: $TRINO_COUNT"
 echo "📊 Total notebooks: $TOTAL_COUNT"
 echo "💡 Example notebooks are refreshed on container restart"
