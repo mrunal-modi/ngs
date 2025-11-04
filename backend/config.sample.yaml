@@ -5,10 +5,10 @@
 
 # VAST Management API Configuration
 vast:
-  address: "https://10.143.11.204"     # UPDATE: Your VAST VMS IP (management network)
-                                       # This is the VMS IP, NOT the data VIP
-                                       # Use IP address if hostname DNS resolution issues in Docker
-                                       # Example with hostname: "https://var204.selab.vastdata.com"
+  address: "https://var204.selab.vastdata.com"  # UPDATE: Your VAST VMS hostname (management network)
+                                       # Use hostname matching SSL certificate (*.selab.vastdata.com)
+                                       # Fallback to IP if DNS issues: "https://10.143.11.204"
+                                       # This is the VMS address, NOT the data VIP
   user: "admin"                        # UPDATE: Your VAST admin username
   ssl_verify: false                    # Set to false for self-signed certificates, true for valid SSL certs
   path_filter: "/mmodi"                # OPTIONAL: Filter views by path prefix (e.g., "/mmodi")

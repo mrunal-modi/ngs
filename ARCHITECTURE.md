@@ -316,7 +316,7 @@ Nginx (:80) → routes /api/vast/*
 VAST API Container (:8000) → routers/views.py:call_vast_api()
   ↓ requests.get(base_url + '/views', auth=(user, password))
   ↓ base_url from config.yaml: vast.address
-VAST VMS (10.143.11.204:443) → /api/views endpoint
+VAST VMS (var204.selab.vastdata.com:443) → /api/views endpoint
   ↓ returns JSON response
 VAST API Container → transforms response
   ↓ returns paginated JSON
@@ -324,7 +324,10 @@ Browser → displays results
 ```
 
 **Configuration**:
-- VMS Address: `backend/config.yaml` → `vast.address: "https://10.143.11.204"`
+- VMS Address: `backend/config.yaml` → `vast.address: "https://var204.selab.vastdata.com"`
+  - **Important**: Use hostname that matches SSL certificate (not IP address)
+  - Certificate: `*.selab.vastdata.com` → Use `var204.selab.vastdata.com`
+  - Fallback: Use IP `https://10.143.11.204` if DNS not available (but iframe will have SSL warnings)
 - Path Filter (optional): `backend/config.yaml` → `vast.path_filter: "/mmodi"`
   - Filters views by path using `path__icontains` query parameter
   - Example API call: `GET /api/views/?path__icontains=/mmodi&fields=path,alias,...`
@@ -348,10 +351,10 @@ Nginx (:80) → routes /api/vast/swagger-redirect
   ↓ proxy_pass → vast_api_backend
 VAST API Container (:8000) → routers/views.py:swagger_redirect()
   ↓ vms_address = config.get_vast_api_url()
-  ↓ = "https://10.143.11.204/api" (from config.yaml)
+  ↓ = "https://var204.selab.vastdata.com/api" (from config.yaml)
   ↓ return RedirectResponse(url=vms_address, status_code=302)
 Browser iframe follows redirect
-  ↓ navigates to https://10.143.11.204/api
+  ↓ navigates to https://var204.selab.vastdata.com/api
 VAST VMS Swagger UI → displays interactive API documentation
 ```
 
