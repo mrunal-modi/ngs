@@ -307,6 +307,60 @@ Browser → Nginx → VAST API Container → vastpy SDK → VAST REST API :443
 **Example**: List views, snapshots, quotas
 **Used by**: Frontend UI pages
 
+**Detailed Flow**:
+```
+Browser (localhost:3000 or http://10.143.11.111)
+  ↓ fetch('/api/vast/views?page=1&page_size=5')
+Nginx (:80) → routes /api/vast/*
+  ↓ proxy_pass → vast_api_backend
+VAST API Container (:8000) → routers/views.py:call_vast_api()
+  ↓ requests.get(base_url + '/views', auth=(user, password))
+  ↓ base_url from config.yaml: vast.address
+VAST VMS (10.143.11.204:443) → /api/views endpoint
+  ↓ returns JSON response
+VAST API Container → transforms response
+  ↓ returns paginated JSON
+Browser → displays results
+```
+
+**Configuration**:
+- VMS Address: `backend/config.yaml` → `vast.address: "https://10.143.11.204"`
+- Path Filter (optional): `backend/config.yaml` → `vast.path_filter: "/mmodi"`
+  - Filters views by path using `path__icontains` query parameter
+  - Example API call: `GET /api/views/?path__icontains=/mmodi&fields=path,alias,...`
+  - Leave empty or comment out to show all views
+- Credentials: `backend/secrets.yaml` → `vast_password: "..."`
+- Frontend API URL: `.env.local` → `NEXT_PUBLIC_API_URL=http://10.143.11.111`
+
+### Pattern 1a: VAST Swagger UI (iframe Redirect)
+```
+Browser → Nginx → VAST API Container → HTTP 302 Redirect → VAST VMS Swagger UI
+```
+**Example**: Embedded Swagger documentation at `/vast-rest-example` page
+**Used by**: REST API demo page (top iframe section)
+
+**Detailed Flow**:
+```
+Browser (localhost:3000 or http://10.143.11.111)
+  ↓ iframe src="${NEXT_PUBLIC_API_URL}/api/vast/swagger-redirect"
+  ↓ = "http://10.143.11.111/api/vast/swagger-redirect"
+Nginx (:80) → routes /api/vast/swagger-redirect
+  ↓ proxy_pass → vast_api_backend
+VAST API Container (:8000) → routers/views.py:swagger_redirect()
+  ↓ vms_address = config.get_vast_api_url()
+  ↓ = "https://10.143.11.204/api" (from config.yaml)
+  ↓ return RedirectResponse(url=vms_address, status_code=302)
+Browser iframe follows redirect
+  ↓ navigates to https://10.143.11.204/api
+VAST VMS Swagger UI → displays interactive API documentation
+```
+
+**Key Features**:
+- Server-side redirect keeps VMS IP hidden from frontend code
+- Works with local development (`npm run dev`) and production deployment
+- Credentials never exposed to browser
+- Live, interactive API documentation embedded in demo UI
+
 ### Pattern 2: Python SDK (Jupyter)
 ```
 Browser → Nginx → Jupyter Container → vastpy SDK → VAST REST API :443

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import {
   Monitor, Server, Box, Database, ArrowDown,
-  Play, Loader2, CheckCircle2, Code
+  Play, Loader2, CheckCircle2, Code, ExternalLink
 } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import VastRestApiFlow from '@/components/flows/VastRestApiFlow';
@@ -202,79 +202,103 @@ export default function VastPyExamplePage() {
           <VastRestApiFlow currentStep={currentStep} error={!!error} />
         </div>
 
-        {/* Right Panel: Query API + Tabs */}
+        {/* Right Panel: Swagger UI + Tabs */}
         <div className="flex flex-col gap-2 overflow-hidden">
-          {/* Query API Card */}
-          <div className="bg-card border border-border rounded-lg p-2">
-            <h2 className="text-xs font-semibold mb-1">Query API</h2>
-
-            <div className="space-y-1.5">
-              {/* API Endpoint Dropdown */}
-              <div>
-                <label className="text-[10px] font-medium mb-0.5 block">Select API Endpoint</label>
-                <select
-                  value={selectedEndpoint.id}
-                  onChange={(e) => {
-                    const endpoint = API_ENDPOINTS.find(ep => ep.id === e.target.value);
-                    if (endpoint) setSelectedEndpoint(endpoint);
-                  }}
-                  className="w-full p-1.5 bg-muted rounded-md text-xs border border-border focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                >
-                  {API_ENDPOINTS.map(endpoint => (
-                    <option key={endpoint.id} value={endpoint.id}>
-                      {endpoint.name}
-                    </option>
-                  ))}
-                </select>
-                <p className="text-[9px] text-muted-foreground mt-0.5">{selectedEndpoint.description}</p>
-              </div>
-
-              {/* API Endpoint Display */}
-              <div>
-                <label className="text-[10px] font-medium mb-0.5 block">Endpoint</label>
-                <div className="bg-muted p-1.5 rounded-md font-mono text-[10px]">
-                  GET {selectedEndpoint.endpoint}
-                </div>
-              </div>
-
-              {/* Parameters */}
-              <div>
-                <label className="text-[10px] font-medium mb-0.5 block">Parameters</label>
-                <div className="bg-muted p-1.5 rounded-md font-mono text-[10px] space-y-0.5">
-                  {Object.entries(selectedEndpoint.params).map(([key, value]) => (
-                    <div key={key}>{key}: {value}</div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Execute Button */}
+          {/* VAST VMS Swagger UI Card */}
+          <div className="bg-card border border-border rounded-lg p-2 flex flex-col" style={{height: '300px'}}>
+            <div className="flex items-center justify-between mb-1">
+              <h2 className="text-xs font-semibold">VAST VMS Swagger UI</h2>
               <button
-                onClick={executeQuery}
-                disabled={loading}
-                className="w-full px-2 py-1.5 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5 text-xs font-medium transition-colors"
+                onClick={() => window.open(`${process.env.NEXT_PUBLIC_API_URL || ''}/api/vast/swagger-redirect`, '_blank')}
+                className="flex items-center gap-1 px-2 py-0.5 text-[10px] text-muted-foreground hover:text-foreground transition-colors rounded-md hover:bg-muted"
+                title="Open in new window"
               >
-                {loading ? (
-                  <>
-                    <Loader2 className="h-3 w-3 animate-spin" />
-                    Executing...
-                  </>
-                ) : (
-                  <>
-                    <Play className="h-3 w-3" />
-                    Execute Query
-                  </>
-                )}
+                <ExternalLink className="h-3 w-3" />
+                <span>Open</span>
               </button>
             </div>
+            <div className="flex-1 bg-white dark:bg-slate-900 rounded-md overflow-hidden">
+              <iframe
+                src={`${process.env.NEXT_PUBLIC_API_URL || ''}/api/vast/swagger-redirect`}
+                className="w-full h-full border-0"
+                title="VAST REST API Documentation"
+                sandbox="allow-same-origin allow-scripts allow-forms allow-popups"
+              />
+            </div>
+            <p className="text-[9px] text-muted-foreground mt-1">
+              Live VAST Management API documentation
+            </p>
           </div>
 
-          {/* Tabs for API Response and Rendered Output */}
+          {/* Tabs for Query API, Response, and Rendered Output */}
           <div className="bg-card border border-border rounded-lg p-2 flex-1 flex flex-col min-h-0 overflow-hidden">
-            <Tabs defaultValue="response" className="flex flex-col h-full">
+            <Tabs defaultValue="query" className="flex flex-col h-full">
               <TabsList>
+                <TabsTrigger value="query">Query API</TabsTrigger>
                 <TabsTrigger value="response">API Response</TabsTrigger>
                 <TabsTrigger value="rendered">Rendered Output</TabsTrigger>
               </TabsList>
+
+              <TabsContent value="query" className="flex-1 overflow-auto">
+                <div className="space-y-1.5">
+                  {/* API Endpoint Dropdown */}
+                  <div>
+                    <label className="text-[10px] font-medium mb-0.5 block">Select API Endpoint</label>
+                    <select
+                      value={selectedEndpoint.id}
+                      onChange={(e) => {
+                        const endpoint = API_ENDPOINTS.find(ep => ep.id === e.target.value);
+                        if (endpoint) setSelectedEndpoint(endpoint);
+                      }}
+                      className="w-full p-1.5 bg-muted rounded-md text-xs border border-border focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    >
+                      {API_ENDPOINTS.map(endpoint => (
+                        <option key={endpoint.id} value={endpoint.id}>
+                          {endpoint.name}
+                        </option>
+                      ))}
+                    </select>
+                    <p className="text-[9px] text-muted-foreground mt-0.5">{selectedEndpoint.description}</p>
+                  </div>
+
+                  {/* API Endpoint Display */}
+                  <div>
+                    <label className="text-[10px] font-medium mb-0.5 block">Endpoint</label>
+                    <div className="bg-muted p-1.5 rounded-md font-mono text-[10px]">
+                      GET {selectedEndpoint.endpoint}
+                    </div>
+                  </div>
+
+                  {/* Parameters */}
+                  <div>
+                    <label className="text-[10px] font-medium mb-0.5 block">Parameters</label>
+                    <div className="bg-muted p-1.5 rounded-md font-mono text-[10px] space-y-0.5">
+                      {Object.entries(selectedEndpoint.params).map(([key, value]) => (
+                        <div key={key}>{key}: {value}</div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Execute Button */}
+                  <button
+                    onClick={executeQuery}
+                    disabled={loading}
+                    className="w-full px-2 py-1.5 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5 text-xs font-medium transition-colors"
+                  >
+                    {loading ? (
+                      <>
+                        <Loader2 className="h-3 w-3 animate-spin" />
+                        Executing...
+                      </>
+                    ) : (
+                      <>
+                        <Play className="h-3 w-3" />
+                        Execute Query
+                      </>
+                    )}
+                  </button>
+                </div>
+              </TabsContent>
 
               <TabsContent value="response" className="flex-1 overflow-hidden flex flex-col">
                 <div className="bg-slate-950 text-slate-50 p-2 rounded-md overflow-auto flex-1 font-mono text-[10px]">

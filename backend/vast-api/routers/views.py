@@ -4,6 +4,7 @@ Endpoints for querying and managing VAST storage views
 """
 
 from fastapi import APIRouter, Query, HTTPException
+from fastapi.responses import RedirectResponse
 from typing import List, Dict, Any
 import logging
 import requests
@@ -18,13 +19,14 @@ router = APIRouter()
 logger = logging.getLogger(__name__)
 
 
-def call_vast_api(endpoint: str, method: str = "GET", **kwargs) -> Any:
+def call_vast_api(endpoint: str, method: str = "GET", params: dict = None, **kwargs) -> Any:
     """
     Call VAST REST API endpoint
 
     Args:
         endpoint: API endpoint path (e.g., "/views", "/snapshots")
         method: HTTP method (GET, POST, PUT, DELETE)
+        params: Query parameters to pass to the API
         **kwargs: Additional arguments to pass to requests
 
     Returns:
@@ -50,6 +52,7 @@ def call_vast_api(endpoint: str, method: str = "GET", **kwargs) -> Any:
             auth=auth,
             verify=verify_ssl,
             timeout=30,
+            params=params,
             **kwargs
         )
         response.raise_for_status()
@@ -94,8 +97,20 @@ async def get_vastpy_views(
     """
     all_views = []
     try:
+        # Build query parameters for VAST API
+        params = {}
+
+        # Add path filter if configured
+        path_filter = config.get_path_filter()
+        if path_filter:
+            params['path__icontains'] = path_filter
+            logger.info(f"Applying path filter: {path_filter}")
+
+        # Add fields parameter (like VMS browser does)
+        params['fields'] = 'path,alias,share,bucket,bucket_owner,policy,protocols,physical_capacity,logical_capacity,created,tenant_name,qos_policy,id,policy_id,qos_policy_id,tenant_id'
+
         # Call VAST REST API to get views
-        vast_response = call_vast_api("/views")
+        vast_response = call_vast_api("/views", params=params)
 
         # Handle different response formats from VAST API
         if isinstance(vast_response, list):
@@ -209,3 +224,32 @@ def _generate_mock_views() -> List[Dict[str, Any]]:
         })
 
     return mock_views
+
+
+@router.get("/swagger-redirect")
+async def swagger_redirect():
+    """
+    Redirect to VAST VMS Swagger UI
+
+    This endpoint returns a redirect to the VAST Management System's
+    Swagger API documentation at https://<VMS_IP>/api
+
+    The VMS address is read from config.yaml (vast.address setting)
+    """
+    try:
+        # Get VAST VMS address from config
+        vms_address = config.get_vast_api_url()  # Returns https://10.143.11.204/api
+
+        # The Swagger UI is at the /api endpoint (same as API base)
+        swagger_url = vms_address
+
+        logger.info(f"Redirecting to VAST Swagger UI at: {swagger_url}")
+
+        return RedirectResponse(url=swagger_url, status_code=302)
+
+    except Exception as e:
+        logger.error(f"Failed to get VAST Swagger URL: {e}")
+        raise HTTPException(
+            status_code=500,
+            detail=f"Cannot determine VAST VMS address: {e}"
+        )

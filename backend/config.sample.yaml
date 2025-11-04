@@ -11,6 +11,9 @@ vast:
                                        # Example with hostname: "https://var204.selab.vastdata.com"
   user: "admin"                        # UPDATE: Your VAST admin username
   ssl_verify: false                    # Set to false for self-signed certificates, true for valid SSL certs
+  path_filter: "/mmodi"                # OPTIONAL: Filter views by path prefix (e.g., "/mmodi")
+                                       # Uses path__icontains query parameter
+                                       # Leave empty or comment out to show all views
   # Password is stored in secrets.yaml
   # Note: VMS IP is typically on management network (e.g., 10.x.x.x)
   # Data VIP is on data network (e.g., 172.x.x.x) - used for NFS/S3 below

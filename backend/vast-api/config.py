@@ -42,6 +42,7 @@ class Config:
         self.VAST_USER = self._config.get("vast", {}).get("user", "admin")
         self.VAST_PASSWORD = self._secrets.get("vast_password", "")
         self.VAST_ADDRESS = self._config.get("vast", {}).get("address", "")
+        self.VAST_PATH_FILTER = self._config.get("vast", {}).get("path_filter", "")
 
         # VAST S3 Configuration
         self.VAST_S3_ENDPOINT = self._config.get("s3", {}).get("endpoint", "")
@@ -106,6 +107,11 @@ class Config:
     def get_ssl_verify(self) -> bool:
         """Get SSL verification setting"""
         return self._config.get("vast", {}).get("ssl_verify", True)
+
+    def get_path_filter(self) -> Optional[str]:
+        """Get path filter for views (if configured)"""
+        filter_value = self._config.get("vast", {}).get("path_filter", "")
+        return filter_value if filter_value else None
 
 # Global config instance
 config = Config()
