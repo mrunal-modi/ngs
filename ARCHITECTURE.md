@@ -169,12 +169,47 @@ The architecture demonstrates three key VAST products:
 *Backend REST API Endpoints:*
 - `/api/vast-proxy/*` → VAST API (HTTP proxy to VAST VMS REST API)
 - `/api/s3-sdk/*` → VAST API (boto3 SDK for S3 data operations)
+- `/s3-browser/api/*` → S3 Browser backend (boto3 internal APIs for file operations)
 
 *Interactive Web Applications:*
-- `/` → Frontend (Next.js UI)
+- `/` → Frontend (Next.js UI - dashboard, all demo pages)
+- `/s3-browser` → Frontend (Next.js page - S3 Browser UI with workflow diagram)
 - `/jupyter/*` → Jupyter Lab (embedded or standalone)
 - `/trino/*` → Trino Web UI
-- `/s3-browser/*` → S3 Browser Web App (boto3-based file browser)
+
+**IMPORTANT: S3 Browser Routing**
+
+The S3 Browser has **two components** with different routes:
+
+1. **Frontend UI** (`/s3-browser`) → Next.js page at [frontend/app/s3-browser/page.tsx](frontend/app/s3-browser/page.tsx)
+   - Shows React UI with VastMultiprotocolFlow diagram
+   - File browser interface with view selector
+   - Served by `vast-frontend:3000` container
+
+2. **Backend APIs** (`/s3-browser/api/*`) → FastAPI service at [backend/s3-browser/app.py](backend/s3-browser/app.py)
+   - Internal APIs: `/api/list`, `/api/download`, `/api/delete`
+   - Uses boto3 to access VAST S3
+   - Served by `vast-s3-browser:8081` container
+
+**Common Mistake**: Do NOT route `/s3-browser/` to the backend container! This will serve the old standalone HTML interface instead of the integrated Next.js UI. Only route `/s3-browser/api/*` to the backend.
+
+**nginx.conf routing order** (order matters!):
+```nginx
+# 1. S3 Browser backend APIs (specific match)
+location /s3-browser/api/ {
+    proxy_pass http://s3browser_backend/api/;
+}
+
+# 2. Next.js static assets
+location /_next/static/ {
+    proxy_pass http://frontend_backend;
+}
+
+# 3. All other routes (catch-all, includes /s3-browser page)
+location / {
+    proxy_pass http://frontend_backend;
+}
+```
 
 **Why**: Clear separation of APIs vs web apps, simplifies access, avoids CORS, enables SSL termination
 
@@ -250,18 +285,29 @@ The architecture demonstrates three key VAST products:
 
 **Access**: Embedded iframe in frontend (`/jupyter/*`) or direct URL
 
-### 6. S3 Browser (boto3) - Port 8081 (Internal)
-**Purpose**: Demonstrate VAST multiprotocol access (NFS + S3 on same data)
+### 6. S3 Browser - Backend APIs (boto3) - Port 8081 (Internal)
+**Purpose**: Provide boto3-based APIs for S3 operations (used by Next.js frontend)
 
 **Access Pattern**: **DATA PLANE** - S3 data access via boto3
 
+**Architecture**: This is a **backend-only service**. The UI is served by Next.js (see Section 2).
+
 **Responsibilities**:
-- Web application with HTML UI and internal JSON APIs
-- Reads S3 buckets via boto3 (AWS SDK for Python)
-- Provides APIs for file listing, download, delete
-- Uses credentials from secrets.yaml (server-side only)
-- Demonstrates HPC pattern: direct S3 API access
+- **Backend APIs only** (no web UI served from this container)
+- Provides internal APIs: `/api/list`, `/api/download`, `/api/delete`, `/api/default-bucket`
+- Uses boto3 (AWS SDK for Python) to access VAST S3
+- Credentials managed server-side via secrets.yaml (never exposed to browser)
+- Demonstrates HPC pattern: direct S3 API access (not HTTP REST)
 - **CORS enabled** for local frontend development
+
+**Data Flow**:
+```
+Browser → Next.js Frontend (/s3-browser page)
+           ↓ fetch('/s3-browser/api/list')
+nginx routes /s3-browser/api/* → vast-s3-browser:8081
+           ↓ boto3.client.list_objects_v2()
+         VAST S3 (172.200.204.100:80)
+```
 
 **Multiprotocol Demo** (Key Feature):
 - Jupyter writes `.ipynb` files via **NFS** (`/mnt/mmodi/jupyter-notebooks`)
@@ -271,7 +317,9 @@ The architecture demonstrates three key VAST products:
 
 **Language**: Python 3.11 + FastAPI + boto3
 
-**Access**: Web UI at `/s3-browser/*` route
+**Web UI Location**: See **Section 2: Frontend (Next.js)** - The S3 Browser page is at [frontend/app/s3-browser/page.tsx](frontend/app/s3-browser/page.tsx), NOT served by this container
+
+**nginx Route**: `/s3-browser/api/*` (APIs only) → This container. `/s3-browser` (page) → Next.js frontend
 
 ---
 
