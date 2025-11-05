@@ -252,6 +252,9 @@ const VastArchitectureFlow = () => {
         customHeight: 130, // Contains Trino node
         contentAtBottom: true, // Position text at bottom to avoid overlap with Trino
       },
+      style: {
+        zIndex: 1, // Lower zIndex so edges can appear above
+      },
     },
     // Trino embedded inside DATAENGINE (future state visualization)
     {
@@ -381,7 +384,9 @@ const VastArchitectureFlow = () => {
     {
       id: 'nginx-trino',
       source: 'nginx',
+      sourceHandle: 'right',
       target: 'trino',
+      targetHandle: 'top',
       animated: true,
       style: { stroke: '#06b6d4', strokeWidth: 2 },
       markerEnd: { type: MarkerType.ArrowClosed, color: '#06b6d4' },
@@ -438,18 +443,6 @@ const VastArchitectureFlow = () => {
       label: 'SQL (%sql)',
       labelStyle: { fontSize: 10, fontWeight: 600 },
       labelBgStyle: { fill: '#faf5ff' },
-    },
-    // Trino -> DATABASE (VASTDB Catalog)
-    {
-      id: 'trino-database',
-      source: 'trino',
-      target: 'vast-database',
-      animated: true,
-      style: { stroke: '#22c55e', strokeWidth: 2 },
-      markerEnd: { type: MarkerType.ArrowClosed, color: '#22c55e' },
-      label: 'SQL Query',
-      labelStyle: { fontSize: 10, fontWeight: 600 },
-      labelBgStyle: { fill: '#f1f5f9' },
     },
     // Trino -> DATABASE (Pushdown queries)
     {
