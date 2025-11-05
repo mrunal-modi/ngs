@@ -113,37 +113,27 @@ function WorkflowStep({
   );
 }
 
-// API endpoint options
-const API_ENDPOINTS = [
-  {
-    id: 'views',
-    name: 'Show Views',
-    endpoint: '/api/vast-proxy/views',
-    params: { page: 1, page_size: 5 },
-    description: 'List storage views and their capacity'
+// API endpoint configuration - focused on Views endpoint for VAST API demo
+const API_ENDPOINT = {
+  id: 'views',
+  name: 'Show Views',
+  endpoint: '/api/vast-proxy/views',
+  // Parameters sent from browser to our backend
+  browserToBackend: { page: 1, page_size: 5 },
+  // Additional parameters our backend adds when calling VAST API
+  backendToVast: {
+    'path__icontains': '/mmodi',
+    'fields': 'path,alias,share,bucket,bucket_owner,policy,protocols,physical_capacity,logical_capacity,created,tenant_name,qos_policy,id,policy_id,qos_policy_id,tenant_id'
   },
-  {
-    id: 'snapshots',
-    name: 'Show Snapshots',
-    endpoint: '/api/vast/snapshots',
-    params: { page: 1, page_size: 5 },
-    description: 'List all snapshots in the system'
-  },
-  {
-    id: 'quotas',
-    name: 'Show Quotas',
-    endpoint: '/api/vast/quotas',
-    params: { page: 1, page_size: 5 },
-    description: 'List quota policies and usage'
-  }
-];
+  description: 'List storage views and their capacity'
+};
 
 export default function VastPyExamplePage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [currentStep, setCurrentStep] = useState<number>(0);
   const [apiResponse, setApiResponse] = useState<any>(null);
-  const [selectedEndpoint, setSelectedEndpoint] = useState(API_ENDPOINTS[0]);
+  const [activeTab, setActiveTab] = useState<string>('query');
 
   // Execute API query
   const executeQuery = async () => {
@@ -159,9 +149,9 @@ export default function VastPyExamplePage() {
         await new Promise(resolve => setTimeout(resolve, 500)); // 500ms delay per step
       }
 
-      // Make actual API call
-      const params = new URLSearchParams(selectedEndpoint.params as any).toString();
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || ''}${selectedEndpoint.endpoint}?${params}`);
+      // Make actual API call (browser -> backend params)
+      const params = new URLSearchParams(API_ENDPOINT.browserToBackend as any).toString();
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || ''}${API_ENDPOINT.endpoint}?${params}`);
 
       if (!response.ok) {
         throw new Error('Failed to fetch data from VAST API');
@@ -169,6 +159,9 @@ export default function VastPyExamplePage() {
 
       const data = await response.json();
       setApiResponse(data);
+
+      // Switch to API Response tab after successful execution
+      setActiveTab('response');
 
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred');
@@ -234,49 +227,33 @@ export default function VastPyExamplePage() {
 
           {/* Tabs for Query API, Response, and Rendered Output */}
           <div className="bg-card border border-border rounded-lg p-2 flex-1 flex flex-col min-h-0 overflow-hidden">
-            <Tabs defaultValue="query" className="flex flex-col h-full">
+            <Tabs value={activeTab} onValueChange={setActiveTab} className="flex flex-col h-full">
               <TabsList>
                 <TabsTrigger value="query">Query API</TabsTrigger>
                 <TabsTrigger value="response">API Response</TabsTrigger>
                 <TabsTrigger value="rendered">Rendered Output</TabsTrigger>
               </TabsList>
 
-              <TabsContent value="query" className="flex-1 overflow-auto">
+              <TabsContent value="query" className="flex-1 overflow-auto mt-2">
                 <div className="space-y-1.5">
-                  {/* API Endpoint Dropdown */}
-                  <div>
-                    <label className="text-[10px] font-medium mb-0.5 block">Select API Endpoint</label>
-                    <select
-                      value={selectedEndpoint.id}
-                      onChange={(e) => {
-                        const endpoint = API_ENDPOINTS.find(ep => ep.id === e.target.value);
-                        if (endpoint) setSelectedEndpoint(endpoint);
-                      }}
-                      className="w-full p-1.5 bg-muted rounded-md text-xs border border-border focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                    >
-                      {API_ENDPOINTS.map(endpoint => (
-                        <option key={endpoint.id} value={endpoint.id}>
-                          {endpoint.name}
-                        </option>
-                      ))}
-                    </select>
-                    <p className="text-[9px] text-muted-foreground mt-0.5">{selectedEndpoint.description}</p>
-                  </div>
-
                   {/* API Endpoint Display */}
                   <div>
-                    <label className="text-[10px] font-medium mb-0.5 block">Endpoint</label>
+                    <label className="text-[10px] font-medium mb-0.5 block">API Endpoint</label>
                     <div className="bg-muted p-1.5 rounded-md font-mono text-[10px]">
-                      GET {selectedEndpoint.endpoint}
+                      GET {API_ENDPOINT.endpoint}
                     </div>
+                    <p className="text-[9px] text-muted-foreground mt-0.5">{API_ENDPOINT.description}</p>
                   </div>
 
                   {/* Parameters */}
                   <div>
-                    <label className="text-[10px] font-medium mb-0.5 block">Parameters</label>
+                    <label className="text-[10px] font-medium mb-0.5 block">Parameters sent to VAST API</label>
                     <div className="bg-muted p-1.5 rounded-md font-mono text-[10px] space-y-0.5">
-                      {Object.entries(selectedEndpoint.params).map(([key, value]) => (
-                        <div key={key}>{key}: {value}</div>
+                      {Object.entries(API_ENDPOINT.browserToBackend).map(([key, value]) => (
+                        <div key={key}>{key}: {String(value)}</div>
+                      ))}
+                      {Object.entries(API_ENDPOINT.backendToVast).map(([key, value]) => (
+                        <div key={key} className="break-words">{key}: {String(value)}</div>
                       ))}
                     </div>
                   </div>
@@ -302,7 +279,7 @@ export default function VastPyExamplePage() {
                 </div>
               </TabsContent>
 
-              <TabsContent value="response" className="flex-1 overflow-hidden flex flex-col">
+              <TabsContent value="response" className="flex-1 overflow-hidden flex flex-col mt-2">
                 <div className="bg-slate-950 text-slate-50 p-2 rounded-md overflow-auto flex-1 font-mono text-[10px]">
                   {error ? (
                     <div className="text-red-400">
@@ -318,7 +295,7 @@ export default function VastPyExamplePage() {
                 </div>
               </TabsContent>
 
-              <TabsContent value="rendered" className="flex-1 overflow-auto">
+              <TabsContent value="rendered" className="flex-1 overflow-auto mt-2">
                 {error ? (
                   <div className="bg-destructive/10 border border-destructive text-destructive px-2 py-1.5 rounded-md">
                     <p className="text-[10px] font-semibold">Error</p>
@@ -332,26 +309,22 @@ export default function VastPyExamplePage() {
                       <span className="text-[10px] font-medium">Query executed successfully</span>
                     </div>
 
-                    {/* Data Summary - Dynamic based on endpoint */}
+                    {/* Data Summary */}
                     <div className="grid grid-cols-2 gap-1.5 p-1.5 bg-muted rounded-lg">
                       <div>
-                        <div className="text-[9px] text-muted-foreground">
-                          {selectedEndpoint.id === 'views' && 'Total Views'}
-                          {selectedEndpoint.id === 'snapshots' && 'Total Snapshots'}
-                          {selectedEndpoint.id === 'quotas' && 'Total Quotas'}
-                        </div>
+                        <div className="text-[9px] text-muted-foreground">Total Views</div>
                         <div className="text-lg font-bold">{apiResponse.pagination?.total || 0}</div>
                       </div>
                       <div>
                         <div className="text-[9px] text-muted-foreground">Returned</div>
                         <div className="text-lg font-bold">
-                          {apiResponse.views?.length || apiResponse.snapshots?.length || apiResponse.quotas?.length || 0}
+                          {apiResponse.views?.length || 0}
                         </div>
                       </div>
                     </div>
 
                     {/* Views Table */}
-                    {selectedEndpoint.id === 'views' && apiResponse.views && apiResponse.views.length > 0 && (
+                    {apiResponse.views && apiResponse.views.length > 0 && (
                       <div>
                         <h3 className="text-[10px] font-semibold mb-1">Top 5 Views by Size:</h3>
                         <div className="overflow-x-auto">
@@ -383,85 +356,6 @@ export default function VastPyExamplePage() {
                                       <td className="p-1 text-right font-mono">{logicalGB}</td>
                                       <td className="p-1 text-right font-mono">{physicalGB}</td>
                                       <td className="p-1 text-right font-mono">{efficiency}%</td>
-                                    </tr>
-                                  );
-                                })}
-                            </tbody>
-                          </table>
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Snapshots Table */}
-                    {selectedEndpoint.id === 'snapshots' && apiResponse.snapshots && apiResponse.snapshots.length > 0 && (
-                      <div>
-                        <h3 className="text-[10px] font-semibold mb-1">Recent Snapshots:</h3>
-                        <div className="overflow-x-auto">
-                          <table className="w-full text-[10px] border-collapse">
-                            <thead>
-                              <tr className="border-b border-border">
-                                <th className="text-left p-1 font-semibold">#</th>
-                                <th className="text-left p-1 font-semibold">Name</th>
-                                <th className="text-left p-1 font-semibold">Path</th>
-                                <th className="text-right p-1 font-semibold">Created</th>
-                                <th className="text-right p-1 font-semibold">Size (GB)</th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {apiResponse.snapshots
-                                .slice(0, 5)
-                                .map((snap: any, index: number) => {
-                                  const sizeGB = ((snap.size || snap.logical_capacity || 0) / (1024**3)).toFixed(2);
-                                  const created = snap.created_at || snap.creation_time || 'N/A';
-
-                                  return (
-                                    <tr key={index} className="border-b border-border/50 hover:bg-muted/50">
-                                      <td className="p-1 text-muted-foreground">{index + 1}</td>
-                                      <td className="p-1 font-mono text-[9px]">{snap.name || snap.id}</td>
-                                      <td className="p-1 font-mono text-[9px]">{snap.path || snap.view_path || 'N/A'}</td>
-                                      <td className="p-1 text-right text-[9px]">{created}</td>
-                                      <td className="p-1 text-right font-mono">{sizeGB}</td>
-                                    </tr>
-                                  );
-                                })}
-                            </tbody>
-                          </table>
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Quotas Table */}
-                    {selectedEndpoint.id === 'quotas' && apiResponse.quotas && apiResponse.quotas.length > 0 && (
-                      <div>
-                        <h3 className="text-[10px] font-semibold mb-1">Active Quotas:</h3>
-                        <div className="overflow-x-auto">
-                          <table className="w-full text-[10px] border-collapse">
-                            <thead>
-                              <tr className="border-b border-border">
-                                <th className="text-left p-1 font-semibold">#</th>
-                                <th className="text-left p-1 font-semibold">Path</th>
-                                <th className="text-right p-1 font-semibold">Hard Limit (GB)</th>
-                                <th className="text-right p-1 font-semibold">Used (GB)</th>
-                                <th className="text-right p-1 font-semibold">Usage %</th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {apiResponse.quotas
-                                .slice(0, 5)
-                                .map((quota: any, index: number) => {
-                                  const hardLimitGB = ((quota.hard_limit || quota.capacity || 0) / (1024**3)).toFixed(2);
-                                  const usedGB = ((quota.used_capacity || quota.used || 0) / (1024**3)).toFixed(2);
-                                  const usagePercent = quota.hard_limit > 0
-                                    ? ((quota.used_capacity / quota.hard_limit) * 100).toFixed(1)
-                                    : 'N/A';
-
-                                  return (
-                                    <tr key={index} className="border-b border-border/50 hover:bg-muted/50">
-                                      <td className="p-1 text-muted-foreground">{index + 1}</td>
-                                      <td className="p-1 font-mono text-[9px]">{quota.path || quota.name}</td>
-                                      <td className="p-1 text-right font-mono">{hardLimitGB}</td>
-                                      <td className="p-1 text-right font-mono">{usedGB}</td>
-                                      <td className="p-1 text-right font-mono">{usagePercent}%</td>
                                     </tr>
                                   );
                                 })}
