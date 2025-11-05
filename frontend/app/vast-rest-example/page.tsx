@@ -118,7 +118,7 @@ const API_ENDPOINTS = [
   {
     id: 'views',
     name: 'Show Views',
-    endpoint: '/api/vast/views',
+    endpoint: '/api/vast-proxy/views',
     params: { page: 1, page_size: 5 },
     description: 'List storage views and their capacity'
   },
@@ -204,29 +204,31 @@ export default function VastPyExamplePage() {
 
         {/* Right Panel: Swagger UI + Tabs */}
         <div className="flex flex-col gap-2 overflow-hidden">
-          {/* VAST VMS Swagger UI Card */}
+          {/* VAST API Documentation Card */}
           <div className="bg-card border border-border rounded-lg p-2 flex flex-col" style={{height: '300px'}}>
             <div className="flex items-center justify-between mb-1">
-              <h2 className="text-xs font-semibold">VAST VMS Swagger UI</h2>
-              <button
-                onClick={() => window.open(`${process.env.NEXT_PUBLIC_API_URL || ''}/api/vast/swagger-redirect`, '_blank')}
-                className="flex items-center gap-1 px-2 py-0.5 text-[10px] text-muted-foreground hover:text-foreground transition-colors rounded-md hover:bg-muted"
-                title="Open in new window"
-              >
-                <ExternalLink className="h-3 w-3" />
-                <span>Open</span>
-              </button>
+              <h2 className="text-xs font-semibold">VAST API Documentation</h2>
             </div>
-            <div className="flex-1 bg-white dark:bg-slate-900 rounded-md overflow-hidden">
-              <iframe
-                src={`${process.env.NEXT_PUBLIC_API_URL || ''}/api/vast/swagger-proxy`}
-                className="w-full h-full border-0"
-                title="VAST REST API Documentation"
-                sandbox="allow-same-origin allow-scripts allow-forms allow-popups"
-              />
+            <div className="flex-1 bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-indigo-950 dark:to-purple-950 rounded-md overflow-hidden flex items-center justify-center">
+              <div className="text-center p-6">
+                <div className="mb-4">
+                  <Code className="h-12 w-12 mx-auto text-indigo-600 dark:text-indigo-400" />
+                </div>
+                <h3 className="text-sm font-semibold mb-2">VAST REST API</h3>
+                <p className="text-xs text-muted-foreground mb-4">
+                  Interactive Swagger documentation for VAST Management API
+                </p>
+                <button
+                  onClick={() => window.open('https://10.143.11.204/api', '_blank')}
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white text-xs font-medium rounded-md hover:bg-indigo-700 transition-colors"
+                >
+                  <ExternalLink className="h-3 w-3" />
+                  Open Swagger UI
+                </button>
+              </div>
             </div>
             <p className="text-[9px] text-muted-foreground mt-1">
-              Live VAST Management API documentation
+              View endpoints: /api/views, /api/quotas, /api/snapshots
             </p>
           </div>
 

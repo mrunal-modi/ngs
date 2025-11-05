@@ -42,10 +42,10 @@ app.add_middleware(
 )
 
 # Register modular VAST API routers
-app.include_router(views_router, prefix="/api/vast", tags=["VAST Views"])
-app.include_router(snapshots_router, prefix="/api/vast", tags=["VAST Snapshots"])
-app.include_router(quotas_router, prefix="/api/vast", tags=["VAST Quotas"])
-app.include_router(s3_router, prefix="/api", tags=["S3"])
+app.include_router(views_router, prefix="/api/vast-proxy", tags=["VAST Proxy"])
+app.include_router(snapshots_router, prefix="/api/vast-proxy", tags=["VAST Proxy"])
+app.include_router(quotas_router, prefix="/api/vast-proxy", tags=["VAST Proxy"])
+app.include_router(s3_router, prefix="/api/s3-sdk", tags=["S3 SDK"])
 
 # Configuration
 DATA_PATH = Path("/data")  # VAST mount point in container

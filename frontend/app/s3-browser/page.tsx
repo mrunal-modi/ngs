@@ -88,7 +88,7 @@ export default function S3BrowserPage() {
         setError(null);
 
         // Fetch ALL views (we'll filter for S3-enabled ones client-side)
-        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || ''}/api/vast/views?page_size=1000`);
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || ''}/api/vast-proxy/views?page_size=1000`);
 
         if (!response.ok) {
           throw new Error(`Failed to fetch views: ${response.statusText}`);
@@ -104,7 +104,7 @@ export default function S3BrowserPage() {
         setFilteredViews(s3Views);
 
         // Fetch default bucket from config
-        const configResponse = await fetch(`${process.env.NEXT_PUBLIC_API_URL || ''}/api/s3/config`);
+        const configResponse = await fetch(`${process.env.NEXT_PUBLIC_API_URL || ''}/api/s3-sdk/config`);
         const configData = await configResponse.json();
         const defaultBkt = configData.default_bucket || '';
         setDefaultBucket(defaultBkt);
@@ -156,7 +156,7 @@ export default function S3BrowserPage() {
       setS3Error(null);
 
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL || ''}/api/s3-browser/api/list?bucket=${encodeURIComponent(bucket)}&prefix=${encodeURIComponent(prefix)}`
+        `${process.env.NEXT_PUBLIC_API_URL || ''}/s3-browser/api/list?bucket=${encodeURIComponent(bucket)}&prefix=${encodeURIComponent(prefix)}`
       );
 
       if (!response.ok) {
@@ -200,7 +200,7 @@ export default function S3BrowserPage() {
 
   // Download a file
   const downloadFile = (key: string) => {
-    const url = `${process.env.NEXT_PUBLIC_API_URL || ''}/api/s3-browser/api/download?bucket=${encodeURIComponent(selectedBucket)}&key=${encodeURIComponent(key)}`;
+    const url = `${process.env.NEXT_PUBLIC_API_URL || ''}/s3-browser/api/download?bucket=${encodeURIComponent(selectedBucket)}&key=${encodeURIComponent(key)}`;
     window.open(url, '_blank');
   };
 

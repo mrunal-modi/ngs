@@ -13,10 +13,10 @@ export default function JupyterPage() {
     if (apiUrl) {
       // Local development - use server nginx proxy
       const serverUrl = new URL(apiUrl);
-      setJupyterUrl(`${serverUrl.protocol}//${serverUrl.hostname}/jupyter-proxy/`);
+      setJupyterUrl(`${serverUrl.protocol}//${serverUrl.hostname}/jupyter/`);
     } else {
       // Production - use relative URL through nginx proxy
-      setJupyterUrl('/jupyter-proxy/');
+      setJupyterUrl('/jupyter/');
     }
     setLoading(false);
   }, []);

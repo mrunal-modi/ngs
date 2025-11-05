@@ -33,10 +33,10 @@ graph TB
 
     user -->|"All requests"| nginx
     nginx -->|"/ pages"| frontend
-    nginx -->|"/api/s3"| vastapi
-    nginx -->|"/api/vast"| vastapi
-    nginx -->|"/api/trino"| trino
-    nginx -->|"/jupyter-proxy"| jupyter
+    nginx -->|"/api/s3-sdk"| vastapi
+    nginx -->|"/api/vast-proxy"| vastapi
+    nginx -->|"/trino"| trino
+    nginx -->|"/jupyter"| jupyter
 
     vastapi -->|"Method 1:<br/>REST API"| rest
     vastapi -->|"S3 operations"| s3api

@@ -30,10 +30,10 @@ def load_config():
     return {}
 
 
-@router.get("/s3/config")
+@router.get("/config")
 async def get_s3_config():
     """
-    Get S3 configuration (public, non-sensitive settings only)
+    Get S3 SDK configuration (public, non-sensitive settings only)
 
     Returns:
         JSON object with S3 endpoint and default bucket

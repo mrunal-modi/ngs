@@ -275,7 +275,7 @@ const VastMultiprotocolFlow = () => {
       animated: true,
       style: { stroke: '#f59e0b', strokeWidth: 2 },
       markerEnd: { type: MarkerType.ArrowClosed, color: '#f59e0b' },
-      label: '/api/s3-browser/*',
+      label: '/s3-browser/*',
       labelStyle: { fontSize: 9, fontWeight: 600 },
       labelBgStyle: { fill: '#f1f5f9' },
     },
