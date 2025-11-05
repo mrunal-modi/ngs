@@ -59,8 +59,9 @@ NEXT_PUBLIC_API_URL=http://10.143.11.111
 
 ### Access Points
 - **Web UI**: `http://10.143.11.111` (or server IP)
-- **Jupyter**: `http://10.143.11.111/jupyter`
-- **Trino**: Internal only via Jupyter notebooks
+- **Jupyter**: `http://10.143.11.111/jupyter` (embedded or standalone)
+- **Trino**: `http://10.143.11.111/trino` (web UI)
+- **S3 Browser**: `http://10.143.11.111/s3-browser` (web UI)
 
 ### Quick Deploy
 ```bash
@@ -101,7 +102,9 @@ The VAST Demo Stack uses a three-tier architecture visualized with interactive R
 │  └────┘   └──┬──┘     └──┬───┘       │          │             │
 └─────────────┼─────────────┼───────────┼──────────┼─────────────┘
               │             │           │          │
-              │(REST API)   │(S3 boto3) │(SQL)     │(NFS+SDK)
+        (CONTROL PLANE) (DATA PLANE)(DATA PLANE)(DATA+CONTROL)
+              │             │           │          │
+              │(REST API)   │(S3 boto3) │(SQL)     │(NFS+vastpy+boto3)
 ┌─────────────▼─────────────▼───────────▼──────────▼─────────────┐
 │  TIER 3: DATA (VAST Storage Platform)                          │
 │                                                                 │
@@ -112,11 +115,15 @@ The VAST Demo Stack uses a three-tier architecture visualized with interactive R
 │  │ NFS + S3        │  Metadata       │ (Future: Trino)    │    │
 │  └────────────────────────────────────────────────────────┘    │
 │                                                                 │
+│  CONTROL PLANE (Management):                                   │
+│  • VAST VMS REST API → Manage views, snapshots, quotas         │
+│  • vastpy SDK → Python automation for cluster management       │
+│                                                                 │
+│  DATA PLANE (Storage Access):                                  │
 │  • NFS mount: /mmodi/jupyter-notebooks                         │
 │  • S3 bucket: s3://mmodi-jupyter-notebooks/                   │
 │  • SAME DATA (multiprotocol access!)                           │
-│  • REST API (management)                                       │
-│  • VASTDB (metadata queries)                                   │
+│  • VASTDB (metadata queries via SQL)                           │
 └─────────────────────────────────────────────────────────────────┘
 ```
 
@@ -146,14 +153,18 @@ The architecture demonstrates three key VAST products:
 **Purpose**: Single entry point, routes all traffic
 
 **Routes**:
-- `/` → Frontend (Next.js UI)
-- `/api/vast/*` → VAST API (REST proxy)
-- `/api/s3/*` → VAST API (S3 config)
-- `/api/s3-browser/*` → S3 Browser (boto3 APIs: list, download, delete)
-- `/api/trino/*` → Trino (SQL queries)
-- `/jupyter/*` → Jupyter (notebooks)
 
-**Why**: Simplifies access, avoids CORS, enables SSL termination
+*Backend REST API Endpoints:*
+- `/api/vast-proxy/*` → VAST API (HTTP proxy to VAST VMS REST API)
+- `/api/s3-sdk/*` → VAST API (boto3 SDK for S3 data operations)
+
+*Interactive Web Applications:*
+- `/` → Frontend (Next.js UI)
+- `/jupyter/*` → Jupyter Lab (embedded or standalone)
+- `/trino/*` → Trino Web UI
+- `/s3-browser/*` → S3 Browser Web App (boto3-based file browser)
+
+**Why**: Clear separation of APIs vs web apps, simplifies access, avoids CORS, enables SSL termination
 
 ### 2. Frontend (Next.js) - Port 3000 (Internal)
 **Purpose**: Web UI for all features
@@ -181,13 +192,17 @@ The architecture demonstrates three key VAST products:
 **Purpose**: Backend API proxy and credential manager
 
 **Responsibilities**:
-- Stores VAST credentials securely (secrets.yaml)
-- Proxies REST API calls to VAST
-- Handles S3 operations via boto3
-- Manages file uploads/downloads
-- Never exposes credentials to browser
+- **CONTROL PLANE** (`/api/vast-proxy/*`): HTTP proxy to VAST VMS REST API
+  - Manages views, snapshots, quotas via VAST REST API
+  - Stores VAST credentials securely (secrets.yaml)
+  - Never exposes credentials to browser
 
-**Language**: Python 3.11
+- **DATA PLANE** (`/api/s3-sdk/*`): boto3 SDK for S3 operations
+  - List buckets, upload/download objects via boto3
+  - S3 data access (not management)
+  - Server-side S3 credentials
+
+**Language**: Python 3.11 + FastAPI
 
 ### 4. Trino (SQL Engine) - Port 8080 (Internal)
 **Purpose**: Query VASTDB catalogs with SQL
@@ -206,34 +221,90 @@ The architecture demonstrates three key VAST products:
 - G1GC with preventive GC disabled
 
 ### 5. Jupyter (Python Notebooks) - Port 8888 (Internal)
-**Purpose**: Interactive Python environment
+**Purpose**: Interactive Python environment for SDK demonstrations
 
 **Features**:
-- Pre-installed vastpy SDK
-- SQL magic for Trino queries
+- **CONTROL PLANE SDK**: vastpy (v0.3.17+)
+  - Manage VAST cluster: create views, snapshots, quotas
+  - Python automation for cluster management
+
+- **DATA PLANE SDKs**: boto3 (v1.34.0+), trino client
+  - boto3: S3 data access (upload/download objects)
+  - trino: SQL queries via Python client
+
 - Example notebooks (auto-copied on startup)
 - NFS-backed storage for persistence
 - JupyterLab interface
 
-**Access**: Embedded iframe in frontend or direct URL
+**Access**: Embedded iframe in frontend (`/jupyter/*`) or direct URL
 
 ### 6. S3 Browser (boto3) - Port 8081 (Internal)
 **Purpose**: Demonstrate VAST multiprotocol access (NFS + S3 on same data)
 
+**Access Pattern**: **DATA PLANE** - S3 data access via boto3
+
 **Responsibilities**:
+- Web application with HTML UI and internal JSON APIs
 - Reads S3 buckets via boto3 (AWS SDK for Python)
-- Provides JSON APIs for file listing, download, delete
+- Provides APIs for file listing, download, delete
 - Uses credentials from secrets.yaml (server-side only)
 - Demonstrates HPC pattern: direct S3 API access
 - **CORS enabled** for local frontend development
 
-**Multiprotocol Demo**:
+**Multiprotocol Demo** (Key Feature):
 - Jupyter writes `.ipynb` files via **NFS** (`/mnt/mmodi/jupyter-notebooks`)
 - S3 Browser reads same files via **S3** (`s3://mmodi-jupyter-notebooks/`)
 - Same storage, different protocols, zero replication
 - Proves VAST's multiprotocol capability
 
-**Language**: Python 3.11 + FastAPI + boto3 + CORS middleware
+**Language**: Python 3.11 + FastAPI + boto3
+
+**Access**: Web UI at `/s3-browser/*` route
+
+---
+
+## Control Plane vs Data Plane
+
+### Understanding the Distinction
+
+**CONTROL PLANE** (Management/Metadata):
+- **What**: Cluster management operations
+- **Examples**: Create views, manage snapshots, set quotas, configure policies
+- **Access Methods**:
+  - VAST VMS REST API (HTTP proxy at `/api/vast-proxy/*`)
+  - vastpy SDK (Python library in Jupyter notebooks)
+- **Endpoints**: `https://var204.selab.vastdata.com:443/api` (VAST VMS)
+- **Authentication**: Admin credentials (username/password)
+
+**DATA PLANE** (Storage Access):
+- **What**: Reading and writing actual data/files
+- **Examples**: Upload objects, download files, list buckets, SQL queries on data
+- **Access Methods**:
+  - NFS protocol (file system mount)
+  - S3 protocol via boto3 SDK (`/api/s3-sdk/*` + S3 Browser + Jupyter)
+  - SQL via Trino (queries file metadata and content)
+- **Endpoints**: `http://172.200.204.100:80` (VAST Data VIP)
+- **Authentication**: S3 access keys
+
+### Demo Architecture Mapping
+
+| Component | Plane | SDK/Protocol | Purpose |
+|-----------|-------|--------------|---------|
+| `/api/vast-proxy/*` | Control | HTTP REST | Proxy to VAST VMS API |
+| vastpy (in Jupyter) | Control | Python SDK | Cluster automation |
+| `/api/s3-sdk/*` | Data | boto3 SDK | S3 operations via REST API |
+| S3 Browser (`/s3-browser/*`) | Data | boto3 SDK | S3 file browser web app |
+| Jupyter NFS mount | Data | NFS protocol | File system access |
+| Trino | Data | SQL | Query file metadata/content |
+
+### Key Insight
+
+- **vastpy** = Manage the VAST cluster (create resources, set policies)
+- **boto3** = Access S3 data stored in VAST (upload/download files)
+- **NFS** = Access file data stored in VAST (read/write files)
+- **Trino** = Query data and metadata using SQL
+
+Same VAST cluster, different access patterns for different purposes.
 
 ---
 
@@ -300,18 +371,20 @@ s3_secret_key: "your-secret-key"
 
 ## Data Access Patterns
 
-### Pattern 1: REST API (Frontend)
+### Pattern 1: REST API Proxy (CONTROL PLANE)
 ```
-Browser → Nginx → VAST API Container → vastpy SDK → VAST REST API :443
+Browser → Nginx → VAST API Container → HTTP Proxy → VAST VMS REST API :443
 ```
+**Route**: `/api/vast-proxy/*`
 **Example**: List views, snapshots, quotas
-**Used by**: Frontend UI pages
+**Used by**: Frontend UI pages (VAST REST API demo page)
+**Access**: Management/configuration operations
 
 **Detailed Flow**:
 ```
 Browser (localhost:3000 or http://10.143.11.111)
-  ↓ fetch('/api/vast/views?page=1&page_size=5')
-Nginx (:80) → routes /api/vast/*
+  ↓ fetch('/api/vast-proxy/views?page=1&page_size=5')
+Nginx (:80) → routes /api/vast-proxy/*
   ↓ proxy_pass → vast_api_backend
 VAST API Container (:8000) → routers/views.py:call_vast_api()
   ↓ requests.get(base_url + '/views', auth=(user, password))
@@ -335,63 +408,49 @@ Browser → displays results
 - Credentials: `backend/secrets.yaml` → `vast_password: "..."`
 - Frontend API URL: `.env.local` → `NEXT_PUBLIC_API_URL=http://10.143.11.111`
 
-### Pattern 1a: VAST Swagger UI (iframe Redirect)
+### Pattern 2: S3 SDK Operations (DATA PLANE)
 ```
-Browser → Nginx → VAST API Container → HTTP 302 Redirect → VAST VMS Swagger UI
+Browser → Nginx → VAST API Container → boto3 SDK → VAST S3 :80
 ```
-**Example**: Embedded Swagger documentation at `/vast-rest-example` page
-**Used by**: REST API demo page (top iframe section)
+**Route**: `/api/s3-sdk/*`
+**Example**: List buckets, upload/download objects
+**Used by**: Frontend S3 Browser page (for config)
+**Access**: S3 data operations via boto3 SDK
 
-**Detailed Flow**:
+### Pattern 3: vastpy SDK (CONTROL PLANE)
 ```
-Browser (localhost:3000 or http://10.143.11.111)
-  ↓ iframe src="${NEXT_PUBLIC_API_URL}/api/vast/swagger-redirect"
-  ↓ = "http://10.143.11.111/api/vast/swagger-redirect"
-Nginx (:80) → routes /api/vast/swagger-redirect
-  ↓ proxy_pass → vast_api_backend
-VAST API Container (:8000) → routers/views.py:swagger_redirect()
-  ↓ vms_address = config.get_vast_api_url()
-  ↓ = "https://var204.selab.vastdata.com/api" (from config.yaml)
-  ↓ return RedirectResponse(url=vms_address, status_code=302)
-Browser iframe follows redirect
-  ↓ navigates to https://var204.selab.vastdata.com/api
-VAST VMS Swagger UI → displays interactive API documentation
+Browser → Nginx → Jupyter Container → vastpy SDK → VAST VMS REST API :443
 ```
-
-**Key Features**:
-- Server-side redirect keeps VMS IP hidden from frontend code
-- Works with local development (`npm run dev`) and production deployment
-- Credentials never exposed to browser
-- Live, interactive API documentation embedded in demo UI
-
-### Pattern 2: Python SDK (Jupyter)
-```
-Browser → Nginx → Jupyter Container → vastpy SDK → VAST REST API :443
-```
-**Example**: Notebooks using `VASTClient()`
+**Route**: `/jupyter/*` (Jupyter notebooks)
+**Example**: Notebooks using `VipPool()`, `create_view()`, `get_snapshots()`
 **Used by**: VASTPY example notebooks
+**Access**: Cluster management automation
 
-### Pattern 3: Trino SQL (Jupyter)
+### Pattern 4: Trino SQL (DATA PLANE)
 ```
 Browser → Nginx → Jupyter Container → %sql magic → Trino → VASTDB
 ```
+**Route**: `/jupyter/*` (Jupyter notebooks) + `/trino/*` (web UI)
 **Example**: `%%sql SELECT * FROM "bucket|schema".table`
 **Used by**: Trino example notebooks
+**Access**: SQL queries on file metadata and content
 
-### Pattern 4: S3 Browser (Multiprotocol Demo)
+### Pattern 5: S3 Browser (DATA PLANE - Multiprotocol Demo)
 ```
-Browser → Nginx → S3 Browser Container → boto3 → VAST S3 :80
-                                                      ↓
-                                          s3://mmodi-jupyter-notebooks/
-                                                      ↕
-                                               SAME STORAGE
-                                                      ↕
-                                        /mmodi/jupyter-notebooks (NFS)
-                                                      ↑
-                                  Jupyter Container (NFS mount)
+Browser → Nginx → S3 Browser Container → boto3 SDK → VAST S3 :80
+                                                           ↓
+                                               s3://mmodi-jupyter-notebooks/
+                                                           ↕
+                                                    SAME STORAGE
+                                                           ↕
+                                             /mmodi/jupyter-notebooks (NFS)
+                                                           ↑
+                                       Jupyter Container (NFS mount)
 ```
+**Route**: `/s3-browser/*` (web app)
 **Example**: List/download notebooks written via NFS, read via S3
 **Used by**: S3 Browser page (demonstrates multiprotocol access)
+**Access**: S3 data access via boto3
 **Key Feature**: Same files accessible via both NFS and S3 protocols simultaneously
 
 ---
