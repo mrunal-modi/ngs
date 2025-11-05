@@ -238,7 +238,7 @@ async def swagger_redirect():
     """
     try:
         # Get VAST VMS address from config
-        vms_address = config.get_vast_api_url()  # Returns https://10.143.11.204/api
+        vms_address = config.get_vast_api_url()  # Returns https://var204.selab.vastdata.com/api
 
         # The Swagger UI is at the /api endpoint (same as API base)
         swagger_url = vms_address
@@ -253,3 +253,49 @@ async def swagger_redirect():
             status_code=500,
             detail=f"Cannot determine VAST VMS address: {e}"
         )
+
+
+@router.get("/swagger-proxy")
+async def swagger_proxy():
+    """
+    Proxy VAST VMS Swagger UI to allow iframe embedding
+
+    This endpoint fetches the Swagger UI from VAST VMS and serves it
+    without X-Frame-Options headers, allowing it to be embedded in an iframe.
+    """
+    try:
+        from fastapi.responses import HTMLResponse
+
+        # Get VAST VMS address from config
+        vms_address = config.get_vast_api_url()
+        auth = config.get_vast_auth()
+        verify_ssl = config.get_ssl_verify()
+
+        # Disable SSL warnings if SSL verification is disabled
+        if not verify_ssl:
+            import urllib3
+            urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+
+        logger.info(f"Proxying VAST Swagger UI from: {vms_address}")
+
+        # Fetch the Swagger UI HTML
+        response = requests.get(
+            vms_address,
+            auth=auth,
+            verify=verify_ssl,
+            timeout=30
+        )
+        response.raise_for_status()
+
+        # Return HTML without X-Frame-Options headers
+        return HTMLResponse(content=response.text)
+
+    except requests.exceptions.HTTPError as e:
+        logger.error(f"VAST Swagger proxy HTTP error: {e}")
+        raise HTTPException(status_code=e.response.status_code, detail=str(e))
+    except requests.exceptions.ConnectionError as e:
+        logger.error(f"VAST Swagger proxy connection error: {e}")
+        raise HTTPException(status_code=503, detail=f"Cannot connect to VAST: {e}")
+    except Exception as e:
+        logger.error(f"VAST Swagger proxy error: {e}")
+        raise HTTPException(status_code=500, detail=f"Swagger proxy error: {e}")

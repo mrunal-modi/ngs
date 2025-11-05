@@ -219,7 +219,7 @@ export default function VastPyExamplePage() {
             </div>
             <div className="flex-1 bg-white dark:bg-slate-900 rounded-md overflow-hidden">
               <iframe
-                src={`${process.env.NEXT_PUBLIC_API_URL || ''}/api/vast/swagger-redirect`}
+                src={`${process.env.NEXT_PUBLIC_API_URL || ''}/api/vast/swagger-proxy`}
                 className="w-full h-full border-0"
                 title="VAST REST API Documentation"
                 sandbox="allow-same-origin allow-scripts allow-forms allow-popups"
