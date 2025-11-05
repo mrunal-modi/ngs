@@ -5,13 +5,15 @@
 
 ---
 
-## ⚠️ IMPORTANT: Development Workflow
+## ⚠️ IMPORTANT: Development & Deployment Workflow
 
-### DO NOT BUILD CONTAINERS LOCALLY
+### NEVER BUILD DOCKER CONTAINERS LOCALLY
 
-This project uses a **server-based development workflow**:
+This project uses a **server-based deployment workflow**. All Docker containers are ONLY built and run on the remote server.
 
-**✅ Correct Approach:**
+### Development Workflow
+
+#### Option 1: Frontend Development (Recommended for UI work)
 ```bash
 # On your laptop (local development)
 cd frontend/
@@ -20,38 +22,48 @@ npm run dev                    # Frontend runs on localhost:3000
 
 # Edit code in your IDE (VSCode, etc.)
 # Frontend hot-reloads automatically
-# API calls go to server via NEXT_PUBLIC_API_URL
+# API calls go to server via NEXT_PUBLIC_API_URL=http://10.143.11.111
 ```
 
-**On Server (10.143.11.111):**
+#### Option 2: Full Stack on Server (Recommended for backend/integration work)
 ```bash
-# Deploy backend containers to server
-make run                       # Builds all backend containers on server
-# All backend services (API, S3 browser, Trino, Jupyter) run here
+# 1. On your laptop: commit and push changes
+git add .
+git commit -m "Description of changes"
+git push origin main
+
+# 2. On remote server (10.143.11.111): deploy
+ssh vastdata@10.143.11.111
+cd /home/vastdata/vast-demo-stack
+git pull                       # Get latest code
+make run                       # Rebuild and restart ALL containers
+
+# Access the demo at http://10.143.11.111
 ```
 
-**❌ Wrong Approach:**
-- Building Docker containers on your laptop
-- Running `docker-compose up` locally
-- Trying to run the full stack locally
+### ❌ NEVER DO THIS
+- **DO NOT** run `make run` on your laptop
+- **DO NOT** run `docker build` locally
+- **DO NOT** run `docker-compose up` locally
+- **DO NOT** try to run backend containers on your laptop
 
 ### Why This Architecture?
 
-1. **Backend requires server resources**: VAST cluster access, NFS mounts, 340TB storage
-2. **Frontend development speed**: Hot-reload with `npm run dev` is faster than container rebuilds
-3. **CORS enabled**: Backend containers have CORS middleware for local frontend development
-4. **Simple deployment**: One `make run` command deploys everything to server
+1. **Backend requires server resources**: VAST cluster access (340TB storage), NFS mounts, S3 endpoints
+2. **Frontend development speed**: Hot-reload with `npm run dev` (local) is faster than container rebuilds
+3. **Production deployment**: All containers run on server for demos and testing
+4. **CORS enabled**: Backend containers have CORS middleware to support local frontend development
 
-### Configuration
+### Configuration Files
 
-**Local `.env.local` (frontend only):**
+**Local `.env.local` (frontend development only):**
 ```bash
 NEXT_PUBLIC_API_URL=http://10.143.11.111
 ```
 
 **Server (backend containers):**
-- `backend/config.yaml` - Application settings
-- `backend/secrets.yaml` - Credentials (gitignored)
+- `backend/config.yaml` - Application settings (VAST endpoints, S3 config, etc.)
+- `backend/secrets.yaml` - Credentials (gitignored, never commit)
 
 ---
 
@@ -611,6 +623,28 @@ Browser → Nginx → S3 Browser Container → boto3 → VAST S3 Endpoint (172.2
 2. **S3 Browser reads same files** → S3 protocol via boto3 → `s3://mmodi-jupyter-notebooks/`
 3. **Same underlying data** → VAST Storage (172.200.204.100) serves both protocols simultaneously
 4. **Zero replication** → Write via NFS, read via S3, instant visibility
+
+**IMPORTANT: View Policy Requirement**
+
+For multiprotocol access to work, the VAST view MUST use a policy with **"S3 Native" security flavor**:
+
+✅ **Correct Policy**: `s3_default_policy` (S3 Native security flavor)
+- Supports both NFS and S3 protocols simultaneously
+- Grants S3 access via S3-specific ACLs
+- Enables multiprotocol demo
+
+❌ **Incorrect Policy**: `default` or custom policies with "NFS" security flavor
+- Only supports NFS protocol
+- Blocks S3 access even with correct S3 IAM permissions
+- Causes "AccessDenied" errors in S3 Browser
+
+**How to Verify in VAST VMS UI**:
+1. Navigate to: VMS UI → Views → Select view (e.g., `/mmodi/jupyter-notebooks`)
+2. Check: "Policy Name" column shows `s3_default_policy`
+3. Check: "Protocols" column shows `NFSv3,S3 BUCKET`
+4. Verify: Policy details show "Security Flavor: S3 Native"
+
+**Note**: S3 IAM user policies (e.g., `mmodi-data-query`) define *what actions* are allowed. View policies define *which buckets/views* are accessible and via *which protocols*. Both must be configured correctly.
 
 **Features**:
 - Frontend: Next.js renders file browser UI
