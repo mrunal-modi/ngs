@@ -885,11 +885,6 @@ All containers on same bridge network:
 | GC Pauses | Frequent | Rare | 50%+ reduction |
 | Memory Errors | Yes | No | Eliminated |
 
-**Test Query** (3.9M rows):
-- Execution time: ~2 seconds
-- Parallel splits: 32
-- Memory: Stable, no allocation errors
-
 ---
 
 ## Troubleshooting
