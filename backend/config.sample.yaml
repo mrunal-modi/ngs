@@ -5,9 +5,9 @@
 
 # VAST Management API Configuration
 vast:
-  address: "https://var204.selab.vastdata.com"  # UPDATE: Your VAST VMS hostname (management network)
-                                       # Use hostname matching SSL certificate (*.selab.vastdata.com)
-                                       # Fallback to IP if DNS issues: "https://10.143.11.204"
+  address: "https://10.143.11.204"     # UPDATE: Your VAST VMS IP (management network)
+                                       # Use IP if DNS not available in Docker containers
+                                       # Alternative: Use hostname if DNS works: "https://var204.selab.vastdata.com"
                                        # This is the VMS address, NOT the data VIP
   user: "admin"                        # UPDATE: Your VAST admin username
   ssl_verify: false                    # Set to false for self-signed certificates, true for valid SSL certs
