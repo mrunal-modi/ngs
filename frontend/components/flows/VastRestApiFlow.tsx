@@ -178,7 +178,7 @@ const VastRestApiFlow = ({ currentStep = 0, error = false }: VastRestApiFlowProp
       position: { x: vastApiX, y: SERVER_ROW2_Y },
       data: {
         label: 'VAST API',
-        subtitle: 'Port 8000',
+        subtitle: 'REST Proxy',
         icon: Globe,
         bgColor: 'bg-indigo-100 dark:bg-indigo-900/30',
         borderColor: 'border-indigo-500 dark:border-indigo-400',

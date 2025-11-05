@@ -267,7 +267,7 @@ const VastMultiprotocolFlow = () => {
       labelStyle: { fontSize: 9, fontWeight: 600 },
       labelBgStyle: { fill: '#f1f5f9' },
     },
-    // NGINX to S3 Browser
+    // NGINX to S3 Browser Backend APIs
     {
       id: 'nginx-s3',
       source: 'nginx',
@@ -275,7 +275,7 @@ const VastMultiprotocolFlow = () => {
       animated: true,
       style: { stroke: '#f59e0b', strokeWidth: 2 },
       markerEnd: { type: MarkerType.ArrowClosed, color: '#f59e0b' },
-      label: '/s3-browser/*',
+      label: '/s3-browser/api/*',
       labelStyle: { fontSize: 9, fontWeight: 600 },
       labelBgStyle: { fill: '#f1f5f9' },
     },
